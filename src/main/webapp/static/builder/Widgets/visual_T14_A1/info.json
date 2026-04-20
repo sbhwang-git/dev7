@@ -1,0 +1,95 @@
+{
+  "target": "유치원",
+  "primaryCategory": "공통",
+  "secondaryCategory": "비주얼",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "유치원 01",
+          "colors": {
+            "colorBackground": "rgba(237, 249, 250, 1)",
+            "colorControl": "rgba(36, 103, 201, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "유치원 02",
+          "colors": {
+            "colorBackground": "rgba(239, 252, 223, 1)",
+            "colorControl": "rgba(9, 135, 101, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "초등학교 01",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 0)",
+            "colorControl": "rgba(38, 114, 227, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "초등학교 02",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 0)",
+            "colorControl": "rgba(9, 135, 101, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "중학교 01",
+          "colors": {
+            "colorBackground": "rgba(70, 67, 54, 1)",
+            "colorControl": "rgba(134, 129, 102, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "중학교 02",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 0)",
+            "colorControl": "rgba(80, 88, 94, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "고등학교 01",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 0)",
+            "colorControl": "rgba(244, 244, 244, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "고등학교 02",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 0)",
+            "colorControl": "rgba(80, 88, 94, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-image",
+      "name": "items",
+      "label": "슬라이드 관리"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "슬라이드 배경 색상",
+      "reference": "태블릿보다 작은 너비에서 적용되는 색상입니다. PC사이즈에서는 투명한 배경으로 적용됩니다."
+    },
+    {
+      "type": "color",
+      "name": "colorControl",
+      "label": "컨트롤 배경 색상"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "기타",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "교육원소식",
+      "maxLength": 5
+    },
+    {
+      "type": "form-list-gallery",
+      "name": "target",
+      "label": "게시판"
+    }
+  ]
+}

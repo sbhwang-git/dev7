@@ -1,0 +1,42 @@
+/* VAR */
+:root {
+
+  /* color : 아래 5개만 사용합니다. 그 이상 넘어갈 경우 디자이너에게 수정 요청해주세요. */
+  --colorUtilBackground: #022c56;
+  --colorUtilText: #fff;
+  --colorMenuBackground: #05a;
+  --colorMenuText: #fff;
+  --colorMenuTextActive: #ffffff40;
+}
+
+
+
+/* header */
+header.forTemplate .header-top-search {height: 2.5rem;}
+header.forTemplate .header-top-search .insert-group {border: 3px solid #cdd1d5;}
+header.forTemplate .header-top-search button {width: 2.5rem; height: 100%; border-radius: 0.25rem; background-color: var(--colorUtilBackground); font-size: 1rem; color: var(--colorUtilText); margin-left: 0.5rem;}
+header.forTemplate .header-top-util button {border-radius: 0.25rem; background-color: var(--colorUtilBackground); color: var(--colorUtilText);}
+header.forTemplate .header-bottom {border-top-color: var(--colorMenuBackground); border-bottom-color: var(--colorMenuBackground); background-color: var(--colorMenuBackground);}
+header.forTemplate .header-bottom-menu .depth-01 > li > a {color: var(--colorMenuText); transition: 0.3s;}
+header.forTemplate .header-bottom-menu .depth-01 > li > a span {padding: 0 2px; position: relative; z-index: 0;}
+header.forTemplate .header-bottom-menu .depth-01 > li > a span::after {content: ""; display: block; width: 0; height: 0.45em; border-radius: 0.225em; background-color: var(--colorMenuTextActive); position: absolute; right: 0; bottom: 0; z-index: -1; transition: 0.3s;}
+/* header : active */
+header.forTemplate .header-bottom-menu .depth-01 > li.on > a,
+header.forTemplate .header-bottom-menu .depth-01 > li.active > a span::after {width: 100%; left: 0; right: unset;}
+
+
+
+/* footer */
+footer .footer-link {background-color: var(--colorUtilBackground);}
+footer .footer-link-group li a {color: var(--colorUtilText);}
+footer .footer-link-group li a strong {color: rgba(255, 255, 255, 0.75);}
+footer .footer-link-report {background-color: var(--colorMenuBackground); color: var(--colorMenuText);}
+footer .footer-info {background-color: #e4e4e4;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* header */
+  header.forTemplate .header-util .btn-menu {background-color: var(--colorUtilBackground); color: var(--colorUtilText);}
+}

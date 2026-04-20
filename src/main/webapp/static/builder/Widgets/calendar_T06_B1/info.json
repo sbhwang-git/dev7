@@ -1,0 +1,103 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "코랄 레드",
+          "labelColor": "rgba(244, 91, 105, 1)",
+          "colors": {
+            "colorMain": "rgba(244, 91, 105, 1)",
+            "colorSub": "rgba(74, 144, 226, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "브릴리언트 블루",
+          "labelColor": "rgba(0, 129, 221, 1)",
+          "colors": {
+            "colorMain": "rgba(0, 129, 221, 1)",
+            "colorSub": "rgba(145, 251, 205, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "샤프란 오렌지",
+          "labelColor": "rgba(241, 151, 72, 1)",
+          "colors": {
+            "colorMain": "rgba(241, 151, 72, 1)",
+            "colorSub": "rgba(0, 151, 138, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "다크 청록",
+          "labelColor": "rgba(0, 116, 142, 1)",
+          "colors": {
+            "colorMain": "rgba(0, 116, 142, 1)",
+            "colorSub": "rgba(0, 116, 142, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "다크 브라운",
+          "labelColor": "rgba(93, 64, 55, 1)",
+          "colors": {
+            "colorMain": "rgba(93, 64, 55, 1)",
+            "colorSub": "rgba(255, 127, 80, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "딥 블루",
+          "labelColor": "rgba(4, 91, 150, 1)",
+          "colors": {
+            "colorMain": "rgba(4, 91, 150, 1)",
+            "colorSub": "rgba(4, 91, 150, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "미드나이트 네이비",
+          "labelColor": "rgba(2, 44, 86, 1)",
+          "colors": {
+            "colorMain": "rgba(2, 44, 86, 1)",
+            "colorSub": "rgba(50, 108, 196, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(40, 141, 243, 1)",
+          "colors": {
+            "colorMain": "rgba(40, 141, 243, 1)",
+            "colorSub": "rgba(34, 189, 162, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "학사일정"
+    },
+    {
+      "type": "color",
+      "name": "colorMain",
+      "label": "메인 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorSub",
+      "label": "서브 색상"
+    }
+  ]
+}

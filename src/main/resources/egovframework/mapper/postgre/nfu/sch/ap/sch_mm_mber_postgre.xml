@@ -1,0 +1,830 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_mm_mber">
+	<resultMap id="clobMap" type="egovMap">
+        <result property="CHILD_INFO" column="CHILD_INFO" jdbcType="VARCHAR" javaType="java.lang.String"/>
+	</resultMap>
+	<!-- 사용자관리 시스템  리스트 sql-->
+	<sql id ="selectMberSmListSql">
+	  SELECT   IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+	          ,SM.SYS_NM
+	          ,SM.SYS_TY
+              ,( <include refid="selectMberStats" />  ) AS TOTAL_CNT
+              ,( <include refid="selectMberStats" />  AND MT.CONFM_YN  = 'Y' ) AS CONFM_CNT 
+              ,( <include refid="selectMberStats" />  AND MT.CONFM_YN  = 'N' ) AS WAIT_CNT
+	    FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	   WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+         AND   SM.SYS_STTUS = 'O'
+	   <include refid="srchMberSmSql" /> 
+	ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!--  사용자관리 시스템  리스트 팝업 통계 sql-->
+	<sql id ="selectMberStats">
+		SELECT COUNT(*)
+          FROM TAP_MM_MBER_MANAGE MM, TAP_MM_MBER_TY MT
+         WHERE MM.MBER_ID = MT.MBER_ID
+         AND MT.INSTT_CODE = SM.INSTT_CODE
+	</sql>
+	
+	 <!--  사용자관리 시스템  리스트 검색조건 sql-->
+	<sql id ="srchMberSmSql">
+	
+		<include refid="sch_sm_sys.selectInsttInQry_SM" />
+	     <if test="@MybatisUtils@isNotEmpty(srchSmTxt)">
+	       AND  (  		 
+	       				 SM.SYS_NM like '%'||#{srchSmTxt}||'%'
+	              	  OR SM.SYS_TY like '%'||#{srchSmTxt}||'%' 
+	              	 
+	            )
+	    </if>
+	    
+	</sql>
+	
+	<!--  사용자관리 시스템  리스트  -->
+    <select id="selectMberSmList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectMberSmListSql" /> 
+	 </select>
+	 	
+	<!-- 사용자관리 시스템  리스트(페이징) -->
+    <select id="selectMberSmListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectMberSmListSql" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 사용자관리 시스템  리스트 (페이징 전체 카운트) -->
+    <select id="selectMberSmListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM  ( <include refid="selectMberSmListSql" /> ) A 
+    </select>
+	
+	<!-- 전체 사용자 목록 조회 -->
+	<sql id ="selectAllMberListSql">
+	  SELECT MBER_SEQ
+	        ,MBER_ID
+	        ,MBER_NM
+	        ,MBER_PASSWORD
+	        ,MBTLNUM
+	        ,TELNO
+	        ,EMAIL
+	        ,CI_KEY
+	        ,CERTI_KEY
+	        ,TO_CHAR(CREAT_DT, 'YYYY/MM/DD HH:MM') AS CREAT_DT
+	        ,CREAT_USIP
+	        ,( SELECT COUNT(*) FROM TAP_MM_MBER_TY WHERE MBER_ID = MM.MBER_ID ) AS INSTT_CNT
+	   FROM  TAP_MM_MBER_MANAGE MM
+	  WHERE	 1 = 1
+	  <if test="@MybatisUtils@isNotEmpty(srchMber)">
+		AND ( MBER_NM LIKE '%'||#{srchMber}||'%' OR MBER_ID LIKE '%'||#{srchMber}||'%' OR MBTLNUM LIKE '%'||#{srchMber}||'%' )
+	  </if>
+   ORDER BY  MBER_SEQ
+	</sql>
+	
+	<!--  전체 사용자 목록 -->
+    <select id="selectAllMberList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectAllMberListSql" /> 
+	</select>
+	
+	<!-- 전체 사용자 목록 (페이징) -->
+    <select id="selectAllMberListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectAllMberListSql" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 사용자관리 시스템  리스트 (페이징 전체 카운트) -->
+    <select id="selectAllMberListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM  ( <include refid="selectAllMberListSql" />  ) A 
+    </select>
+    
+    <!-- 사용자 기본정보 조회 -->
+	<select id ="selectMberBaseInfo" parameterType="map" resultType="egovMap">
+	  SELECT MBER_SEQ
+	        ,MBER_ID
+	        ,MBER_NM
+	        ,MBER_PASSWORD
+	        ,MBTLNUM
+	        ,TELNO
+	        ,EMAIL
+	        ,CI_KEY
+	        ,CERTI_KEY
+	        ,TO_CHAR(CREAT_DT, 'YYYY/MM/DD HH:MM') AS CREAT_DT
+	        ,CREAT_USIP
+	   FROM  TAP_MM_MBER_MANAGE
+	  WHERE	 1 = 1
+	 	AND  MBER_ID = #{mberId}
+   ORDER BY  MBER_SEQ
+   </select>
+    
+	<!-- 사용자 조회 -->
+	<sql id="selectMberListSql">
+		SELECT MM.MBER_SEQ
+		      ,MT.INSTT_NM
+		      ,MT.INSTT_CODE
+		      ,MM.MBER_ID
+		      ,MM.MBER_NM
+		      ,MM.MBER_PASSWORD
+		      ,MM.MBTLNUM
+		      ,MM.TELNO
+		      ,MM.EMAIL
+		      ,MM.CI_KEY
+		      ,MM.CERTI_KEY
+		      ,MT.MBER_TY_SEQ
+		      ,MT.MBER_TY      
+		      ,MT.INSTT_TY      
+		      ,MT.CLSF         
+		      ,MT.DEPT         
+		      ,MT.PRTCTOR_NM   
+		      ,MT.STDNT_NO     
+		      ,MT.CONFM_YN     
+		      ,MT.CONFM_MBER_NM
+		      ,MT.CONFM_MBER_ID
+		      ,TO_CHAR(MT.CONFM_DATE, 'YYYY/MM/DD HH:MM') AS CONFM_DATE
+		      ,SM.SYS_ID
+		      ,SM.SYS_NM
+		FROM TAP_MM_MBER_MANAGE MM, TAP_MM_MBER_TY MT, TAP_SM_SYS_MANAGE SM	
+	   WHERE MM.MBER_ID = MT.MBER_ID
+	   	 AND MT.INSTT_CODE = SM.INSTT_CODE
+	   	 <if test="@MybatisUtils@isNotEmpty(sysId)"> 
+	   	 AND SM.SYS_ID = #{sysId}
+	   	 </if>
+	   	 <if test="@MybatisUtils@isNotEmpty(srchMberId)"> 
+	   	 AND MM.MBER_ID = #{srchMberId}
+	   	 </if>
+		<if test="@MybatisUtils@isNotEmpty(confmYn)">
+		 AND MT.CONFM_YN = #{confmYn}
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(mberTy)">
+			<if test='mberTy =="2"'>
+				AND (MT.MBER_TY =  2 OR MT.MBER_TY = 7)
+			</if>
+			<if test='mberTy !="2"'>
+	  	 		AND MT.MBER_TY = #{mberTy}
+	  	 	</if>
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(clsf)">
+		 AND MT.CLSF = #{clsf}
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(dept)">
+		 AND MT.DEPT = #{dept}
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(inpSrchwrd)">
+		 AND (MM.MBER_NM LIKE '%'||#{inpSrchwrd}||'%' OR MM.MBER_ID LIKE '%'||#{inpSrchwrd}||'%' OR SM.SYS_NM LIKE '%'||#{inpSrchwrd}||'%')
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(mberIdList)">
+		AND MT.MBER_ID IN
+		<foreach collection="mberIdList" item="mberIdList" index="index" open="(" close=")" separator=",">
+			#{mberIdList}
+		</foreach>
+		
+		
+		</if>
+		
+    ORDER BY CONFM_YN,MM.MBER_SEQ DESC
+	</sql>
+	
+	<!-- 사용자 리스트 조회 -->
+    <select id="selectMberList" parameterType="egovMap" resultType="egovMap">
+		<include refid="selectMberListSql" />
+    </select>
+    
+    
+    <!-- 사용자 리스트 조회(페이징) -->
+    <select id="selectMberListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectMberListSql" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 사용자 리스트 조회 (페이징 전체 카운트) -->
+    <select id="selectMberListPagingCount" parameterType="map" resultType="int">
+    	SELECT COUNT(*)
+	      FROM ( <include refid="selectMberListSql" /> ) A  
+    </select>
+    
+    <!-- 사용자 정보 조회 -->
+    <select id="selectMberInfo" parameterType="egovMap" resultType="egovMap">
+		SELECT MM.MBER_SEQ
+		      ,MT.INSTT_NM
+		      ,MT.INSTT_CODE
+		      ,SM.SYS_ID
+		      ,SM.SYS_NM
+		      ,MM.MBER_ID
+		      ,MM.MBER_NM
+		      ,MM.MBER_PASSWORD
+		      ,MM.MBTLNUM
+		      ,MM.TELNO
+		      ,MM.EMAIL
+		      ,MM.CI_KEY
+		      ,MM.CERTI_KEY
+		      ,MT.MBER_TY_SEQ
+		      ,MT.MBER_TY      
+		      ,MT.INSTT_TY      
+		      ,MT.CLSF         
+		      ,MT.DEPT         
+		      ,MT.PRTCTOR_NM   
+		      ,MT.STDNT_NO     
+		      ,MT.CONFM_YN     
+		      ,MT.CONFM_MBER_NM
+		      ,MT.CONFM_MBER_ID
+		      ,MT.CONFM_DATE
+		      ,MT.MEMO_CN
+		 FROM TAP_MM_MBER_MANAGE MM ,TAP_MM_MBER_TY MT, TAP_SM_SYS_MANAGE SM
+	    WHERE MM.MBER_ID = MT.MBER_ID
+	      AND MT.INSTT_CODE = SM.INSTT_CODE
+		  AND MM.MBER_ID = #{mberId}
+		  AND SM.SYS_ID = #{sysId} 		 
+    </select>
+    
+    <!-- 사용자 정보 조회 -->
+    <select id="selectMberInfos" parameterType="egovMap" resultType="egovMap">
+		SELECT 
+		      MT.MBER_ID
+			  ,MT.INSTT_NM
+		      ,MT.INSTT_CODE
+		      ,MT.MBER_TY_SEQ
+		      ,MT.MBER_TY      
+		      ,MT.INSTT_TY      
+		      ,MT.CLSF         
+		      ,MT.DEPT         
+		      ,MT.PRTCTOR_NM   
+		      ,MT.STDNT_NO     
+		      ,MT.CONFM_YN     
+		      ,MT.CONFM_MBER_NM
+		      ,MT.CONFM_MBER_ID
+		      ,MT.CONFM_DATE
+		      ,MT.MEMO_CN
+		 FROM TAP_MM_MBER_TY MT
+	    WHERE MT.MBER_ID = #{mberId}
+	    AND	  MT.INSTT_CODE = 'GNS10000000'
+    </select>
+    
+	<!-- 사용자 승인 -->
+    <update id="updateMberConfm" parameterType="egovMap">
+		UPDATE TAP_MM_MBER_TY
+		   SET CONFM_YN = #{confmYn}
+		      ,CONFM_MBER_NM = #{confmMberNm}
+		      ,CONFM_MBER_ID = #{confmMberId}
+		      ,CONFM_DATE = CURRENT_TIMESTAMP
+		      ,MEMO_CN = #{memoCn}
+		 WHERE MBER_ID = #{mberId}
+		 AND INSTT_CODE = (SELECT INSTT_CODE FROM TAP_SM_SYS_MANAGE WHERE SYS_ID = #{sysId} LIMIT 1)
+    </update>
+    
+	<!-- 사용자 정보 수정 ( 학년(직급) / 반(부서) ) -->
+    <update id="updateMberClsfInfo" parameterType="egovMap">
+		UPDATE TAP_MM_MBER_TY
+		   SET CLSF = #{clsf},
+		   	   DEPT = #{dept},
+		   	   MBER_TY = #{mberTy}
+		   	   <if test="@MybatisUtils@isNotEmpty(stdntNo)">
+				 ,STDNT_NO = #{stdntNo}
+			   </if>
+		 WHERE MBER_ID = #{mberId}
+		   AND INSTT_CODE = #{insttCode}
+    </update>
+    
+     <!--사용자구분 (소속기관명) 수정 -->
+     <update id="updateMberTyInsttNmInfo" parameterType ="map">
+	   UPDATE  TAP_MM_MBER_TY
+		  SET  INSTT_NM       = #{insttNm}
+	    WHERE  INSTT_CODE     = #{insttCode}
+	</update>
+	
+	<!-- 비밀번호 변경, 초기화 -->
+    <update id="updatePasswordInfo" parameterType="egovMap">
+		UPDATE TAP_MM_MBER_MANAGE
+		   SET MBER_PASSWORD = #{newPassword}
+		 WHERE MBER_ID = #{mberId}
+    </update>
+    
+    
+    <!-- 사용자 정보 삭제 -->
+    <delete id="deleteMberInfo" parameterType="egovMap">
+    	DELETE FROM TAP_MM_MBER_MANAGE
+    	 WHERE MBER_ID = #{mberId} 
+    </delete>
+    
+    <!-- 사용자 구분 정보 삭제 -->
+    <delete id="deleteMberTyInfo" parameterType="egovMap">
+    	DELETE FROM TAP_MM_MBER_TY
+    	WHERE MBER_ID = #{mberId}
+    	<if test="@MybatisUtils@isNotEmpty(sysId)">
+    	AND INSTT_CODE = (SELECT INSTT_CODE FROM TAP_SM_SYS_MANAGE WHERE SYS_ID = #{sysId} LIMIT 1) 
+    	</if>
+    </delete>
+	
+	<!-- 사용자 구분 정보 조회 -->
+    <select id="selectMberTyInfo" parameterType="egovMap" resultType="egovMap">
+    	SELECT 
+	    	 MBER_TY_SEQ
+			,MBER_ID
+			,MBER_TY
+			,CLSF
+			,DEPT
+			,PRTCTOR_NM
+			,STDNT_NO
+			,CONFM_YN
+			,CONFM_MBER_NM
+			,CONFM_MBER_ID
+			,CONFM_DATE
+			,INSTT_TY
+			,INSTT_NM
+			,INSTT_CODE
+			,SKLSTF_TY
+    	FROM TAP_MM_MBER_TY
+    	WHERE MBER_ID = #{mberId}
+    	<if test="@MybatisUtils@isNotEmpty(sysId)">
+    	AND INSTT_CODE = (
+            SELECT INSTT_CODE 
+            FROM TAP_SM_SYS_MANAGE 
+            WHERE SYS_ID = #{sysId} 
+            LIMIT 1
+        ) 
+    	</if>
+    </select>
+	
+	<!-- 회원승인목록 조회 -->
+	<select id="selectMberConfmInfo" parameterType="egovMap" resultType="egovMap">
+		SELECT 
+			Q.*
+			,Q.CMMN_CODE_NM
+			,W.ATMC_CONFM_AT
+		FROM
+		(
+			SELECT
+			    A.*
+			    ,B.CMMN_CODE_NM
+			FROM
+			    TAP_CD_CMMNCODE_DETAIL A,
+			    TAP_CD_CMMNCODE_MANAGE B
+			WHERE
+			    A.CMMN_CODE = B.CMMN_CODE
+			    AND A.USE_AT = 'Y'
+			    AND B.USE_AT = 'Y'
+			    AND A.CMMN_CODE = 'memberType'
+			ORDER BY
+			    A.CMMN_DETAIL_CODE_ORDR
+			
+		) Q LEFT OUTER JOIN
+		(
+		    SELECT * FROM TAP_MC_MBER_CONFM WHERE SYS_ID = #{sysId}
+		) W ON Q.CMMN_DETAIL_CODE = W.MBER_TY	 
+	</select>
+	
+	<!-- 회원대상승인조회(한건) -->
+	<select  id="selectMberConfm" parameterType="egovMap" resultType="egovMap">
+		SELECT * 
+		FROM TAP_MC_MBER_CONFM 
+		WHERE SYS_ID = #{sysId}
+		AND MBER_TY = #{mberConfmTy}
+	</select>
+	
+	<!-- 회원승인목록 삭제 -->
+	<delete id="deleteMberConfm" parameterType="egovMap">
+		DELETE FROM TAP_MC_MBER_CONFM
+		WHERE SYS_ID = #{sysId}
+	</delete>
+	
+	<insert id="insertMberConfm" parameterType="egovMap">
+		INSERT INTO TAP_MC_MBER_CONFM(
+		    SYS_ID
+		    ,MBER_TY
+		    ,ATMC_CONFM_AT
+		)VALUES(
+		    #{sysId}
+		    ,#{cmmnDetailCode}
+		    ,'Y'
+		)
+	</insert>
+	
+	<!-- 사용자 자녀 조회 -->
+    <select id="selectChldrnList" parameterType="egovMap" resultType="egovMap">
+		SELECT SYS_ID
+			  ,STDNPRNT_SN
+			  ,MBER_ID
+			  ,CREAT_USID
+			  ,CREAT_USNM
+			  ,CREAT_USIP
+		  	  ,CREAT_DT
+		  	  ,STDNPRNT_CHLDRN_ID
+		  	  ,CHLDRN_NM
+		  	  ,CHLDRN_GRADE AS CHLDRN_CLSF
+		  	  ,CHLDRN_CLAS AS CHLDRN_DEPT
+		  	  ,(SELECT CLSF FROM TAP_MM_MBER_TY B WHERE A.STDNPRNT_CHLDRN_ID = B.MBER_ID AND INSTT_CODE=#{insttCode}
+		  	   ) AS CHLDRN_GRADE
+       		  ,(SELECT DEPT FROM TAP_MM_MBER_TY B WHERE A.STDNPRNT_CHLDRN_ID = B.MBER_ID AND INSTT_CODE=#{insttCode}
+       		   ) AS CHLDRN_CLAS
+       		  ,(SELECT COUNT(*) FROM TAP_MM_MBER_TY B WHERE A.STDNPRNT_CHLDRN_ID = B.MBER_ID AND INSTT_CODE=#{insttCode}
+       		   ) AS MBER_CNT
+       		  ,(SELECT MBER_TY FROM TAP_MM_MBER_TY B WHERE A.STDNPRNT_CHLDRN_ID = B.MBER_ID AND INSTT_CODE=#{insttCode}
+       		   ) AS MBER_TY
+		  	  ,(SELECT CLAS_GROUP_CLASS FROM TAP_CL_CLAS_MANAGE WHERE SYS_ID = #{sysId} AND (CHLDRN_GRADE = CLAS_GRADE_CODE AND CHLDRN_CLAS = CLAS_NM)) AS CLAS_GROUP_CLASS
+		 FROM TAP_MM_STDNPRNT_CHLDRN A
+	    WHERE MBER_ID = #{mberId}
+			  AND SYS_ID = #{sysId}
+    </select>
+    
+    <!-- 사용자 자녀 조회(포탈) -->
+    <select id="selectChldrnListP" parameterType="egovMap" resultType="egovMap">
+		SELECT A.SYS_ID
+			  ,A.STDNPRNT_SN
+			  ,A.MBER_ID
+			  ,A.CREAT_USID
+			  ,A.CREAT_USNM
+			  ,A.CREAT_USIP
+		  	  ,A.CREAT_DT
+		  	  ,A.STDNPRNT_CHLDRN_ID
+		  	  ,A.CHLDRN_NM
+		  	  ,A.CHLDRN_GRADE AS CHLDRN_CLSF
+		  	  ,A.CHLDRN_CLAS AS CHLDRN_DEPT
+		  	  ,B.CLSF AS CHLDRN_GRADE
+       		  ,B.DEPT AS CHLDRN_CLAS
+       		  ,B.INSTT_NM
+		 FROM TAP_MM_STDNPRNT_CHLDRN A, TAP_MM_MBER_TY B
+	    WHERE A.STDNPRNT_CHLDRN_ID = B.MBER_ID
+	    AND A.MBER_ID = #{mberId}
+	    AND B.MBER_TY = '5'
+    </select>
+	
+	<!-- 사용자 학부모 조회 -->
+    <select id="selectParentsInfo" parameterType="egovMap" resultType="egovMap">
+		SELECT SYS_ID
+			  ,STDNPRNT_SN
+			  ,MBER_ID
+			  ,CHLDRN_GRADE
+			  ,CHLDRN_CLAS
+			  ,CHLDRN_NM
+			  ,CREAT_USID
+			  ,CREAT_USNM
+			  ,CREAT_USIP
+		  	  ,CREAT_DT
+		  	  ,STDNPRNT_CHLDRN_ID
+		 FROM TAP_MM_STDNPRNT_CHLDRN
+	    WHERE STDNPRNT_CHLDRN_ID = #{mberId}
+	    <if test="@MybatisUtils@isNotEmpty(chldrnGrade) and @MybatisUtils@isNotEmpty(chldrnGrade)">
+		    AND CHLDRN_GRADE = #{chldrnGrade}
+		    AND CHLDRN_CLAS = #{chldrnClas}
+	    </if>
+		  AND SYS_ID = #{sysId} 		 
+    </select>
+    
+		<!-- 사용자 최근 로그인 일자 투데이 조회  -->
+	<select id ="selectTodayLoginInfo" parameterType="egovMap" resultType="egovMap">
+	 SELECT * FROM 
+		         (SELECT  ST.CONECTR_ID,
+		                  ST.INSTT_CODE,
+		                  TO_CHAR( ST.CONECT_DATE , 'YYYY/MM/DD HH24:mi') AS CONECT_DATE,
+                          PVTESBL_IP
+		          FROM TAP_ST_MBER_ACCES_TODAY ST , TAP_SM_SYS_MANAGE SM
+				  WHERE ST.INSTT_CODE = SM.INSTT_CODE
+				  <if test="@MybatisUtils@isNotEmpty(sysId)">
+                  AND  SYS_ID = #{sysId}
+                  </if>
+                  AND CONECTR_ID= #{mberId}
+                  AND CONECT_TY = 'SSO'
+                  ORDER BY CONECT_DATE DESC
+                  ) ST
+     LIMIT 1
+    </select>
+    
+    	<!-- 사용자 최근 로그인 일자  조회  -->
+    <select id ="selectLoginInfo" parameterType="egovMap" resultType="egovMap">
+	 SELECT * FROM 
+		         (SELECT  ST.CONECTR_ID,
+		                  ST.INSTT_CODE,
+		                  TO_CHAR( ST.CONECT_DATE , 'YYYY/MM/DD HH24:mi') AS CONECT_DATE,
+                          PVTESBL_IP
+		          FROM TAP_ST_MBER_ACCES ST , TAP_SM_SYS_MANAGE SM
+				  WHERE ST.INSTT_CODE = SM.INSTT_CODE
+                  <if test="@MybatisUtils@isNotEmpty(sysId)">
+                  AND  SYS_ID = #{sysId}
+                  </if>
+                  AND CONECTR_ID= #{mberId}
+                  AND CONECT_TY = 'SSO'
+                  ORDER BY CONECT_DATE DESC
+                  ) ST
+     LIMIT 1
+    </select>
+    
+		<!-- 가입 일자 조회 -->
+	 <select id ="selectSrbdeInfo" parameterType="egovMap" resultType="egovMap">
+		  SELECT * FROM 
+		         (SELECT  MM.MBER_ID,
+		                  MM.INSTT_CODE,
+		                  TO_CHAR(MM.HIST_DT , 'YYYY/MM/DD HH24:MM') AS HIST_DT 
+		          FROM TAP_MM_MBER_HIST MM, TAP_SM_SYS_MANAGE SM
+				  WHERE MM.INSTT_CODE = SM.INSTT_CODE
+                  AND  SYS_ID = #{sysId}
+                  AND MBER_ID= #{mberId}
+                  AND HIST_TY = 'I'
+                  ORDER BY HIST_DT DESC
+                  ) ST
+         LIMIT 1
+    </select>
+    
+	<insert id="insertBanMber" parameterType="egovMap">
+		INSERT INTO TAP_MM_BAN_MANAGE(
+			BAN_SN,
+			SYS_ID,
+			BAN_ID,
+			BAN_NM,
+			REG_DT,
+			REG_ID,
+			BAN_RSN
+		)VALUES(
+			NEXTVAL('SEQ_BAN_SN')
+			,#{sysId}
+			,#{banId}
+			,#{banNm}
+			,CURRENT_TIMESTAMP
+			,#{regId}
+			,#{banRsn}
+		)
+	</insert>
+
+		<!-- 가입 차단 대상 조회  -->
+	<select id ="selectBanMber" parameterType="egovMap" resultType="egovMap">
+		SELECT	*
+		FROM	TAP_MM_BAN_MANAGE
+		WHERE	SYS_ID = #{sysId}
+		AND		BAN_ID = #{banId}
+	</select>
+	
+		<!-- 가입 차단 여부 확인 -->
+	<select id ="selectBanMberCo" parameterType="egovMap" resultType="int">
+		SELECT	COUNT(*)
+		FROM	TAP_MM_BAN_MANAGE
+		WHERE	SYS_ID = #{sysId}
+		AND		BAN_ID = #{banId}
+	</select>
+
+	<insert id="insertBanHist" parameterType="egovMap">
+		INSERT INTO TAP_MM_BAN_HIST(
+			HIST_SN,
+			BAN_SN,
+			SYS_ID,
+			BAN_ID,
+			BAN_NM,
+			REG_DT,
+			REG_ID,
+			HIST_TY,
+			HIST_DT,
+			HIST_ID,
+			HIST_NM,
+			HIST_IP
+			
+		)VALUES(
+			NEXTVAL('SEQ_BAN_HIST_SN')
+			,#{banSn}
+			,#{sysId}
+			,#{banId}
+			,#{banNm}
+			,#{regDt}
+			,#{regId}
+			,#{histTy}
+			,CURRENT_TIMESTAMP
+			,#{histId}
+			,#{histNm}
+			,#{histIp}
+		)
+	</insert>
+	
+	
+	<!-- 차단 사용자 조회 SQL-->
+	<sql id="selectBanMberListSql">
+		SELECT	*
+		FROM 	TAP_MM_BAN_MANAGE
+		WHERE	SYS_ID = #{sysId}
+		ORDER	BY BAN_SN
+	</sql>
+	
+	<!-- 차단 사용자 리스트 조회 -->
+	<select id="selectBanMberList" parameterType="egovMap" resultType="egovMap">
+		<include refid="selectBanMberListSql" />
+	</select>
+	
+	<!-- 차단 사용자 리스트 조회(페이징) -->
+	<select id="selectBanMberListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+			PL.*
+		FROM (
+			SELECT 
+				PO.*
+				,ROW_NUMBER() OVER() as RSN
+				,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectBanMberListSql" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	<!-- 차단 사용자 리스트 조회 (페이징 전체 카운트) -->
+	<select id="selectBanMberListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+	      FROM ( <include refid="selectBanMberListSql" /> ) A  
+	</select>
+	
+	<!-- 사용자 정보 삭제 -->
+	<delete id="deleteBanMberInfo" parameterType="egovMap">
+		DELETE	FROM TAP_MM_BAN_MANAGE
+		 WHERE	BAN_ID = #{banId}
+		 AND	SYS_ID = #{sysId}
+	</delete>
+	
+	<!-- 담임교사인증 회원가입 대기 목록 조회 SQL-->
+	<sql id="selectSbscrbMberListSql">
+		SELECT	 MS.REQST_SN
+				,MS.SYS_ID
+				,MS.CLAS_CODE
+				,MS.MBER_ID
+				,MS.MBER_NM
+				,MS.BIRTHDAY
+				,MS.BIRTHDAY_CALENDAR
+				,MS.WRITNG_DE
+				,MS.MBTLNUM
+				,MS.EMAIL
+				,MS.SCHUL_NM
+				,MS.SCHUL_AREA_NM
+				,CM.CLAS_GRADE_CODE
+				,CM.CLAS_NM
+				,CM.CLAS_NO
+		FROM	TAD_MS_SBSCRB_MBER MS,
+				TAP_CL_CLAS_MANAGE CM
+		WHERE	MS.SYS_ID = #{sysId}
+		AND		MS.CLAS_CODE = CM.CLAS_CODE
+	</sql>
+	
+	<!-- 담임교사인증 회원가입 대기 목록 조회 -->
+	<select id="selectSbscrbMberList" parameterType="egovMap" resultType="egovMap">
+		<include refid="selectSbscrbMberListSql" />
+	</select>
+	
+	<!-- 담임교사인증 회원가입 대기 목록 조회(페이징) -->
+	<select id="selectSbscrbMberListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+			PL.*
+		FROM (
+			SELECT 
+				PO.*
+				,ROW_NUMBER() OVER() as RSN
+				,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectSbscrbMberListSql" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	<!-- 담임교사인증 회원가입 대기 목록 조회 (페이징 전체 카운트) -->
+	<select id="selectSbscrbMberListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+	      FROM ( <include refid="selectSbscrbMberListSql" /> ) A  
+	</select>
+	
+    <!--학부모 회원 자녀인적사항 조회 -->
+    <select id="selectChildInfoList" parameterType="map" resultMap="clobMap">
+       	  SELECT  *
+		    FROM  TAP_MM_CHILD_INFO	
+		   WHERE  MBER_ID = #{mberId}
+		   AND	  MBER_TY_SEQ = #{mberTySeq}::NUMERIC
+    </select>
+    
+    <!-- 배치테이블에 회원 정보 존재여부 체크 -->
+	<select id="selectBachInfo" parameterType="map" resultType="egovMap">
+		SELECT
+			BATCH_SN
+			, MBER_ID
+			, KAKAO_ID
+			, GOOGLE_ID
+			, NAVER_ID
+			, ITALK_ID
+			, REG_DT
+			, BATCH_YN
+			, BATCH_DT
+		FROM TAP_MM_MBER_BATCH
+		WHERE MBER_ID = #{mberId}
+	</select>
+
+	<!-- 회원 SNS계정 배치테이블 등록 -->
+	<insert id="insertMberBachInfo" parameterType="egovMap">
+		INSERT INTO TAP_MM_MBER_BATCH (
+			BATCH_SN
+			, MBER_ID
+			, KAKAO_ID
+			, GOOGLE_ID
+			, NAVER_ID
+			, ITALK_ID
+			, REG_DT
+			, BATCH_YN
+			, BATCH_DT
+		) VALUES (
+			NEXTVAL('SEQ_MM_BACH_SN')
+			, #{mberId}
+			, NULLIF(#{kakaoId},'null')
+			, NULLIF(#{googleId},'null')
+			, NULLIF(#{naverId},'null')
+			, NULLIF(#{italkId},'null')
+			, NOW()
+			, 'N'
+			, NULL
+		)
+	</insert>
+	
+	<!-- 회원 SNS계정 배치테이블 수정 -->
+	<update id="updateMberBachInfo" parameterType="egovMap">
+		UPDATE TAP_MM_MBER_BATCH
+		SET
+			KAKAO_ID = NULLIF(#{kakaoId},'null')
+			, GOOGLE_ID = NULLIF(#{googleId},'null')
+			, NAVER_ID = NULLIF(#{naverId},'null')
+			, ITALK_ID = NULLIF(#{italkId},'null')
+			, REG_DT = NOW()
+			, BATCH_YN = 'N'
+			, BATCH_DT = NULL
+		WHERE MBER_ID = #{mberId}
+	</update>
+	
+	<!-- 총괄관리자 여부 조회 -->
+	<select id="selectTopAdminAuth" parameterType="map" resultType="egovMap">
+		select *
+			from tap_au_author_mber
+			where mber_id = #{mberId}
+			and author_code = '0'
+			and sys_id = 'apple'
+	</select>
+	
+	<!-- 기관관리자 여부 조회 -->
+	<select id="selectAgencyAdminGroup" parameterType="map" resultType="egovMap">
+		select *
+			from tap_gr_group_mber
+			where mber_id = #{mberId}
+			and group_code = '15754'
+			and sys_id = 'help'
+	</select>
+	
+	<!-- 학교관리자 여부 조회 -->
+	<select id="selectSchoolAdminGroup" parameterType="map" resultType="egovMap">
+		select *
+			from tap_gr_group_mber
+			where mber_id = #{mberId}
+			and group_code = '12443'
+			and sys_id = 'help'
+	</select>
+	
+</mapper>

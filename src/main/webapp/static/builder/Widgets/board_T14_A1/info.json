@@ -1,0 +1,129 @@
+{
+  "target": "유치원",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "75%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(85, 182, 255, 1)",
+          "colors": {
+            "colorBackground": "rgba(85, 182, 255, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorActiveBackground": "rgba(0, 129, 194, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "에메랄드 그린",
+          "labelColor": "rgba(9, 135, 101, 1)",
+          "colors": {
+            "colorBackground": "rgba(9, 135, 101, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorActiveBackground": "rgba(4, 67, 50, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "로열 퍼플",
+          "labelColor": "rgba(118, 84, 243, 1)",
+          "colors": {
+            "colorBackground": "rgba(118, 84, 243, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorActiveBackground": "rgba(81, 46, 211, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "페일 옐로",
+          "labelColor": "rgba(255, 246, 216, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 246, 216, 1)",
+            "colorText": "rgba(51, 51, 51, 1)",
+            "colorActiveBackground": "rgba(255, 210, 77, 1)",
+            "colorActiveText": "rgba(51, 51, 51, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "샌드 옐로",
+          "labelColor": "rgba(255, 246, 232, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 246, 232, 1)",
+            "colorText": "rgba(17, 17, 17, 1)",
+            "colorActiveBackground": "rgba(255, 220, 124, 1)",
+            "colorActiveText": "rgba(17, 17, 17, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "라이트 틸",
+          "labelColor": "rgba(255, 250, 201, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 250, 201, 1)",
+            "colorText": "rgba(17, 17, 17, 1)",
+            "colorActiveBackground": "rgba(255, 235, 119, 1)",
+            "colorActiveText": "rgba(17, 17, 17, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "그레이",
+          "labelColor": "rgba(112, 112, 112, 1)",
+          "colors": {
+            "colorBackground": "rgba(112, 112, 112, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorActiveBackground": "rgba(85, 85, 85, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "앰버 브라운",
+          "labelColor": "rgba(136, 121, 78, 1)",
+          "colors": {
+            "colorBackground": "rgba(136, 121, 78, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorActiveBackground": "rgba(119, 99, 34, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "탭 버튼 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "탭 버튼 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveBackground",
+      "label": "탭 버튼 강조 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveText",
+      "label": "탭 버튼 강조 텍스트 색상"
+    }
+  ]
+}

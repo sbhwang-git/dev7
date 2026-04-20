@@ -1,0 +1,87 @@
+/* Basic */
+.gallery_G08 {
+
+  /* size */
+  --title-height: 1.5rem;
+  --btw-title-content: 1rem;
+  --content-radius: 1.25rem;
+}
+.gallery_G08 .title-group {display: flex; justify-content: space-between; align-items: center; line-height: 1;}
+.gallery_G08 .title-group h2 {flex: 1; font-size: 1.3rem; color: #000; font-weight: 700; white-space: nowrap; overflow: hidden;}
+.gallery_G08 .title-group .control-group {display: flex; align-items: center; gap: 0.375rem; color: #555; margin-left: 1rem;}
+.gallery_G08 .title-group .control-group .control-wrap {display: flex; width: 4rem; height: var(--title-height); border-radius: calc(var(--title-height) / 2); border: 1px solid #d4d4d4; position: relative;}
+.gallery_G08 .title-group .control-group .control-wrap::before {content: ""; display: block; width: 1px; height: 0.6rem; background-color: #bfbfbf; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);}
+.gallery_G08 .title-group .control-group .control-wrap button {display: flex; justify-content: center; align-items: center; width: 50%; height: 100%; font-size: 1.125rem;}
+.gallery_G08 .title-group .control-group .btn-more {display: flex; justify-content: center; align-items: center; width: 1em; height: 1em; font-size: var(--title-height);}
+.gallery_G08 .content-group {height: calc(100% - var(--title-height) - var(--btw-title-content)); border-radius: var(--content-radius); margin-top: var(--btw-title-content); overflow: hidden;}
+.gallery_G08 .content-group div {height: 100%;}
+.gallery_G08 .content-group .item-wrap {height: 100%; position: relative; z-index: 0;}
+.gallery_G08 .content-group .item-wrap img {width: 100%; height: 100%; object-fit: cover; position: absolute; left: 0; top: 0; z-index: -1;}
+.gallery_G08 .content-group .item-wrap .text-wrap {display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1rem; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); padding: 1rem; text-align: center; opacity: 0; position: absolute; left: 0; top: 0; z-index: 1; transition: 0.3s;}
+.gallery_G08 .content-group .item-wrap .text-wrap .title {display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.4em; font-size: 0.9rem; color: #fff; line-height: 1.2; overflow: hidden; text-overflow: ellipsis;}
+.gallery_G08 .content-group .item-wrap .text-wrap .btn-more {display: flex; justify-content: center; align-items: center; gap: 0.375rem; width: 4.5rem; height: 1.75rem; border-radius: 0.875rem; background-color: #fff; box-shadow: 0.05rem 0.1rem 0.15rem rgba(0, 0, 0, 0.15); font-size: 0.8rem; color: #333; font-weight: 500;}
+.gallery_G08 .content-group .item-wrap .text-wrap .btn-more i {font-size: 1rem; color: #c1c7d0;}
+
+/* Active */
+.gallery_G08 .content-group .item-wrap:hover .text-wrap,
+.gallery_G08 .content-group .item-wrap:focus-visible .text-wrap {opacity: 1;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .gallery_G08 {
+
+    /* size */
+    --title-height: 1.4rem;
+    --btw-title-content: 0.75rem;
+  }
+  .gallery_G08 .title-group h2 {font-size: 1.1rem;}
+  .gallery_G08 .title-group .control-group .control-wrap {width: 3.5rem;}
+  .gallery_G08 .content-group .item-wrap .text-wrap .title {font-size: 0.8rem;}
+  .gallery_G08 .content-group .item-wrap .text-wrap .btn-more {font-size: 0.75rem;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .gallery_G08 {
+
+    /* size */
+    --title-height: 1rem;
+    --btw-title-content: 0.6rem;
+    --content-radius: 0.75rem;
+  }
+  .gallery_G08 .title-group h2 {font-size: 0.8rem;}
+  .gallery_G08 .title-group .control-group {gap: 0.25rem;}
+  .gallery_G08 .title-group .control-group .control-wrap {width: 2.5rem;}
+  .gallery_G08 .title-group .control-group .control-wrap button {font-size: 0.9rem;}
+  .gallery_G08 .content-group {height: 7.6rem;}
+  .gallery_G08 .content-group .item-wrap .text-wrap {gap: 0.625rem;}
+  .gallery_G08 .content-group .item-wrap .text-wrap .title {font-size: 0.65rem;}
+  .gallery_G08 .content-group .item-wrap .text-wrap .btn-more {gap: 0.25rem; width: 3.5rem; height: 1.4rem; font-size: 0.6rem;}
+  .gallery_G08 .content-group .item-wrap .text-wrap .btn-more i {font-size: 0.7rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

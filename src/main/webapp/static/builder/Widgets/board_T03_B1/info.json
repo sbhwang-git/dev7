@@ -1,0 +1,90 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "75%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "로열 퍼플",
+          "labelColor": "rgba(110, 83, 208, 1)",
+          "colors": {
+            "colorMain": "rgba(110, 83, 208, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "코랄 핑크",
+          "labelColor": "rgba(232, 72, 139, 1)",
+          "colors": {
+            "colorMain": "rgba(232, 72, 139, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(17, 135, 245, 1)",
+          "colors": {
+            "colorMain": "rgba(17, 135, 245, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "딥 블루",
+          "labelColor": "rgba(34, 106, 213, 1)",
+          "colors": {
+            "colorMain": "rgba(34, 106, 213, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "미드나이트 블루",
+          "labelColor": "rgba(40, 68, 137, 1)",
+          "colors": {
+            "colorMain": "rgba(40, 68, 137, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "비비드 마젠타",
+          "labelColor": "rgba(218, 16, 117, 1)",
+          "colors": {
+            "colorMain": "rgba(218, 16, 117, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "일렉트릭 블루",
+          "labelColor": "rgba(0, 80, 235, 1)",
+          "colors": {
+            "colorMain": "rgba(0, 80, 235, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "티파니 그린",
+          "labelColor": "rgba(19, 121, 118, 1)",
+          "colors": {
+            "colorMain": "rgba(19, 121, 118, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorMain",
+      "label": "메인 테마 색상"
+    }
+  ]
+}

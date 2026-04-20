@@ -1,0 +1,20 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "팝업존",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "팝업존"
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "현재 페이지 색상",
+      "default": "rgba(90, 128, 57, 1)"
+    }
+  ]
+}

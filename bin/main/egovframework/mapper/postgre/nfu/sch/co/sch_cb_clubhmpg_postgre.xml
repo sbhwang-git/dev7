@@ -1,0 +1,746 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_cb_clubHmpg">
+
+
+	<!--동아리 회원 조회 -->
+	<select id="selectChMberInfo" parameterType="map" resultType="egovMap">
+		<include refid="selectChMberListSql" />
+		<if test="@MybatisUtils@isNotEmpty(clubMberSn)">
+			AND CM.CLUB_MBER_SN = CAST(#{clubMberSn} AS NUMERIC)
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(clubMberId)">
+			AND CM.CLUB_MBER_ID = #{clubMberId}
+		</if>
+	</select>
+
+	<!-- 동아리장 검색 -->
+	<select id="selectClubHmpgAuthorMber" parameterType="map" resultType="egovMap">
+		SELECT * FROM TAP_CB_CLUB_MBER
+		WHERE
+		CLUB_HMPG_ID =
+		#{clubHmpgId}::numeric
+		AND CLUB_AUTHOR_TY = #{clubAuthorTy}
+	</select>
+	<!-- 가입유무 체크 -->
+	<select id="checkClubMberId" parameterType="map" resultType="egovMap">
+		SELECT CLUB_MBER_ID
+		FROM TAP_CB_CLUB_MBER
+		WHERE CLUB_HMPG_ID =
+		#{clubHmpgId}::numeric
+		AND CLUB_MBER_ID = #{schMberId}
+	</select>
+
+	<!--동아리 가입이 안된경우 : 동아리가입, 권한 부여 -->
+	<insert id="insertChAuthorInfo" parameterType="map">
+		INSERT INTO
+		TAP_CB_CLUB_MBER(
+		CLUB_HMPG_ID
+		,CLUB_MBER_SN
+		,CLUB_MBER_ID
+		,CLUB_CONFM_AT
+		,CLUB_AUTHOR_TY
+		,CLUB_CONFM_USID
+		,CLUB_CONFM_DT
+		,CLUB_CONFM_USNM
+		,CLUB_CONFM_USIP
+		)
+		VALUES(
+		cast(#{clubHmpgId} as numeric)
+		,nextval('SEQ_CLUB_MBER_SN')
+		,#{schMberId}
+		,'Y'
+		,#{clubAuthorTy}
+		,#{clubConfmUsid}
+		,CURRENT_TIMESTAMP
+		,#{clubConfmUsnm}
+		,#{clubConfmUsip}
+		)
+	</insert>
+
+	<!--가입 되있는경우 : 동아리 권한 수정 -->
+	<update id="updateChAuthorInfo" parameterType="map">
+		UPDATE TAP_CB_CLUB_MBER
+		SET CLUB_AUTHOR_TY = #{clubAuthorTy}
+			,CLUB_CONFM_USID = #{clubConfmUsid}
+			,CLUB_CONFM_DT = CURRENT_TIMESTAMP
+			,CLUB_CONFM_USNM = #{clubConfmUsnm}
+			,CLUB_CONFM_USIP = #{clubConfmUsip}
+		WHERE CLUB_MBER_ID IN(
+            SELECT MBER_ID
+            FROM TAP_MM_MBER_MANAGE
+            WHERE MBER_SEQ = CAST(#{mberSn}: numeric)
+            )
+            AND CLUB_HMPG_ID = #{clubHmpgId}::numeric
+	</update>
+	<!--동아리 권한 수정 -->
+	<update id="deleteChAuthorInfo" parameterType="map">
+		UPDATE TAP_CB_CLUB_MBER
+		SET    CLUB_AUTHOR_TY = #{clubAuthorTy}
+		WHERE  CLUB_MBER_SN = CAST(#{mberSn} AS NUMERIC)
+	</update>
+	<!-- 동아리 게시판 관리 -->
+	<sql id="selectChBbsListSql">
+		SELECT CB.CLUB_HMPG_ID
+		,CB.CLUB_BBS_ID
+		,CAST(CB.CLUB_BBS_ORDR AS NUMERIC) AS CLUB_BBS_ORDR
+		,CAST(CB.CLUB_BBS_LO AS NUMERIC) AS CLUB_BBS_LO
+		,BM.*
+		FROM
+		TAP_CB_CLUB_BBS CB, TAP_BM_BBS_MANAGE BM
+		WHERE CB.CLUB_BBS_ID =
+		BM.BBS_ID
+		AND CB.CLUB_HMPG_ID = #{clubHmpgId}::numeric
+		AND BM.BBS_USE_AT = 'Y'
+		<if test="@MybatisUtils@isNotEmpty(bbsSearchValue)">
+			AND (
+			( CAST(BM.BBS_ID AS TEXT) LIKE '%'||#{bbsSearchValue}||'%' )
+			OR
+			(
+			BM.BBS_SJ LIKE '%'||#{bbsSearchValue}||'%' )
+			)
+		</if>
+		ORDER BY CLUB_BBS_ORDR
+	</sql>
+	<!--동아리 게시판 리스트 -->
+	<select id="selectChBbsList" parameterType="map" resultType="egovMap">
+		<include refid="selectChBbsListSql" />
+	</select>
+
+	<!-- 동아리 게시판 리스트 조회(페이징) -->
+	<select id="selectChBbsListPaging" parameterType="map"
+		resultType="egovMap">
+		SELECT
+		PL.*
+		FROM (
+		SELECT
+		PO.*
+		,ROW_NUMBER() OVER (ORDER BY PO.CLUB_BBS_ORDR) AS rsn
+		,CASE WHEN ROW_NUMBER() OVER (ORDER BY PO.CLUB_BBS_ORDR) = #{minSn}+1 THEN COUNT(*) OVER() 
+		      ELSE 0 END AS LIST_TOTAL_COUNT
+		FROM (
+		<include refid="selectChBbsListSql" />
+		) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+
+	<!-- 동아리 게시판 리스트 조회(페이징 전체 카운트) -->
+	<select id="selectChBbsListPagingCount" parameterType="map"
+		resultType="int">
+		SELECT COUNT(*)
+		FROM TAP_CB_CLUB_BBS CB, TAP_BM_BBS_MANAGE BM
+		WHERE
+		CB.CLUB_BBS_ID = BM.BBS_ID
+		AND CB.CLUB_HMPG_ID = #{clubHmpgId}::numeric
+		AND
+		BM.BBS_USE_AT = 'Y'
+		<if test="@MybatisUtils@isNotEmpty(bbsSearchValue)">
+			AND (
+			( CAST(BM.BBS_ID AS TEXT) LIKE '%'||#{bbsSearchValue}||'%' )
+			OR
+			(
+			BM.BBS_SJ LIKE '%'||#{bbsSearchValue}||'%' )
+			)
+		</if>
+	</select>
+
+	<!--동아리 게시판 조회 -->
+	<select id="selectChBbsInfo" parameterType="map" resultType="egovMap">
+		SELECT CB.CLUB_HMPG_ID
+		,CB.CLUB_BBS_ID
+		,CAST(CB.CLUB_BBS_ORDR as numeric) AS
+		CLUB_BBS_ORDR
+		,CAST(CB.CLUB_BBS_LO as numeric) AS CLUB_BBS_LO
+		,CH.*
+		,BM.*
+		FROM
+		TAP_CB_CLUB_HMPG CH, TAP_CB_CLUB_BBS CB, TAP_BM_BBS_MANAGE BM
+		WHERE
+		CB.CLUB_BBS_ID = BM.BBS_ID
+		AND CH.CLUB_HMPG_ID = CB.CLUB_HMPG_ID
+		AND
+		CB.CLUB_BBS_ID = #{bbsId}::numeric
+		AND BM.BBS_USE_AT = 'Y'
+	</select>
+
+	<!-- 동아리 게시판 등록 -->
+	<insert id="insertChBbsInfo" parameterType="map">
+		INSERT INTO
+		TAP_CB_CLUB_BBS (
+		CLUB_HMPG_ID
+		,CLUB_BBS_ID
+		,CLUB_BBS_ORDR
+		,CLUB_BBS_LO
+
+		)
+		VALUES (
+		cast(#{clubHmpgId} as numeric)
+		,cast(#{bbsId} as numeric)
+		,#{clubBbsOrdr}
+		,#{clubBbsLo}
+		)
+	</insert>
+
+	<!--동아리 게시판 수정 -->
+	<update id="updateChBbsInfo" parameterType="map">
+		UPDATE
+		TAP_CB_CLUB_BBS
+		SET CLUB_BBS_ORDR = #{clubBbsOrdr}
+		,CLUB_BBS_LO =
+		#{clubBbsLo}
+		WHERE CLUB_BBS_ID = #{bbsId}::numeric
+	</update>
+
+	<!--동아리 게시판 삭제 ( 승인 거부 시 ) -->
+	<delete id="deleteChBbsInfo" parameterType="map">
+		DELETE FROM TAP_CB_CLUB_BBS
+		<if test="@MybatisUtils@isEmpty(closeClubHmpgAt)">
+			WHERE CLUB_BBS_ID = #{bbsId}::numeric
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(closeClubHmpgAt)">
+			WHERE CLUB_HMPG_ID = #{clubHmpgId}::numeric
+		</if>
+	</delete>
+
+
+	<!-- /동아리 게시판 관리 -->
+
+	<!--동아리 게시판 권한 조회 -->
+	<select id="selectChbbsAuthorList" parameterType="map"
+		resultType="egovMap">
+		SELECT *
+		FROM TAP_AU_AUTHOR_MANAGE
+		WHERE AUTHOR_NM LIKE
+		'%'||#{authorNm}||'%'
+	</select>
+
+	<!--동아리 급훈/학급소개 수정 -->
+	<update id="updateChIrInfo" parameterType="map">
+		UPDATE
+		TAP_CB_CLUB_HMPG
+		SET CLUB_INTRCN = #{clubIntrcn}
+		WHERE CLUB_HMPG_ID =
+		#{clubHmpgId}::numeric
+	</update>
+
+	<!--동아리 템플릿 수정 -->
+	<update id="updateChTmplatInfo" parameterType="map">
+		UPDATE
+		TAP_CB_CLUB_HMPG
+		SET CLUB_TMPLAT_ID = #{clubTmplatId}
+		WHERE CLUB_HMPG_ID
+		= #{clubHmpgId}::numeric
+	</update>
+
+	<!--동아리 메인이미지 수정 -->
+	<update id="updateChImgInfo" parameterType="map">
+		UPDATE
+		TAP_CB_CLUB_HMPG
+		SET CLUB_IMG_ID = #{clubImgId}
+		WHERE CLUB_HMPG_ID =
+		#{clubHmpgId}::numeric
+	</update>
+
+	<!--동아리 게시판 위치 수정 ( 게시판 미니리스트 위치 정보 입력) -->
+	<update id="updateChBbsLoInfo" parameterType="map">
+		UPDATE
+		TAP_CB_CLUB_BBS
+		SET CLUB_BBS_LO = #{clubBbsLo}
+		WHERE CLUB_BBS_ID =
+		#{bbsId}::numeric
+	</update>
+
+	<!--동아리 게시판 위치 ( 미니리스트 ) 조회 -->
+	<select id="selectChBbsLoInfo" parameterType="map" resultType="egovMap">
+		SELECT *
+		FROM TAP_CB_CLUB_BBS
+		WHERE CLUB_BBS_LO = #{clubBbsLo}
+		AND
+		CLUB_HMPG_ID = #{clubHmpgId}::numeric
+	</select>
+
+
+	<!-- 동아리 회원 관리 -->
+
+	<!-- 학교 회원 조회 SQL -->
+	<sql id="selectSchMberListSql">
+		SELECT MM.MBER_SEQ
+		,MT.INSTT_NM
+		,MT.INSTT_CODE
+		,MM.MBER_ID
+		,MM.MBER_NM
+		,MM.MBTLNUM
+		,MM.TELNO
+		,MM.EMAIL
+		,MM.CI_KEY
+		,MM.CERTI_KEY
+		,MT.MBER_TY_SEQ
+		,CASE MT.MBER_TY
+		WHEN '8' THEN '교사'
+		    WHEN '7' THEN '졸업생'
+		    WHEN '6' THEN '학부모'
+		    WHEN '5' THEN '학생'
+		    WHEN '3' THEN '직원'
+		    WHEN '2' THEN '일반'
+		    ELSE '알 수 없음'
+		END
+		AS MBER_TY
+		,MT.INSTT_TY
+		,MT.CLSF
+		,MT.DEPT
+		,MT.PRTCTOR_NM
+		,MT.STDNT_NO
+		,MT.CONFM_YN
+		,MT.CONFM_MBER_NM
+		,MT.CONFM_MBER_ID
+		,TO_CHAR(MT.CONFM_DATE, 'YYYY/MM/DD HH:MM') AS
+		CONFM_DATE
+		,SM.SYS_ID
+		,SM.SYS_NM
+		FROM TAP_MM_MBER_MANAGE MM,
+		TAP_MM_MBER_TY MT, TAP_SM_SYS_MANAGE SM
+		WHERE MM.MBER_ID = MT.MBER_ID
+		AND MT.INSTT_CODE = SM.INSTT_CODE
+		<if test="@MybatisUtils@isNotEmpty(sysId)">
+			AND SM.SYS_ID = #{sysId}
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(srchMberId)">
+			AND MM.MBER_ID = #{srchMberId}
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(confmYn)">
+			AND MT.CONFM_YN = #{confmYn}
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(mberTy)">
+			AND MT.MBER_TY = #{mberTy}
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(inpSrchwrd)">
+			AND (MM.MBER_NM LIKE '%'||#{inpSrchwrd}||'%' OR MM.MBER_ID
+			LIKE
+			'%'||#{inpSrchwrd}||'%' OR SM.SYS_NM LIKE
+			'%'||#{inpSrchwrd}||'%')
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(srchVal)">
+			AND (MM.MBER_NM LIKE '%'||#{srchVal}||'%' OR MM.MBER_ID
+			LIKE
+			'%'||#{srchVal}||'%' OR SM.SYS_NM LIKE
+			'%'||#{srchVal}||'%')
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(mberIdList)">
+			AND MT.MBER_ID IN
+			<foreach collection="mberIdList" item="mberIdList" index="index"
+				open="(" close=")" separator=",">
+				#{mberIdList}
+			</foreach>
+		</if>
+	</sql>
+
+	<!-- 동아리 회원 조회 SQL -->
+	<sql id="selectChMberListSql">
+		SELECT CM.CLUB_HMPG_ID
+		,CM.CLUB_MBER_SN
+		,CM.CLUB_MBER_ID
+		,CM.CLUB_CONFM_AT
+		,CM.CLUB_AUTHOR_TY
+		,CM.CLUB_CONFM_USID
+		,CM.CLUB_CONFM_DT
+		,CM.CLUB_CONFM_USNM
+		,CM.CLUB_CONFM_USIP
+		,MM.MBER_SEQ
+		,MM.MBER_NM
+		,MM.MBER_ID
+		,MM.MBTLNUM
+		,MM.EMAIL
+		,SM.SYS_ID
+		,SM.SYS_NM
+		,MT.MBER_TY
+		FROM
+		TAP_CB_CLUB_MBER CM, TAP_CB_CLUB_HMPG CP, TAP_MM_MBER_MANAGE MM,
+		TAP_SM_SYS_MANAGE SM,TAP_MM_MBER_TY MT
+		WHERE CM.CLUB_MBER_ID =
+		MM.MBER_ID
+		AND CP.CLUB_HMPG_ID = CM.CLUB_HMPG_ID
+		AND CP.SYS_ID =
+		SM.SYS_ID
+		AND MM.MBER_ID = MT.MBER_ID
+		AND MT.INSTT_CODE = SM.INSTT_CODE
+		AND CM.CLUB_HMPG_ID = #{clubHmpgId}::numeric
+		AND CP.SYS_ID = #{sysId}
+		<if test="@MybatisUtils@isNotEmpty(srchVal)">
+			AND (CM.CLUB_MBER_ID LIKE '%'||#{srchVal}||'%' OR
+			MM.MBER_NM LIKE
+			'%'||#{srchVal}||'%')
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(srchConfmAt)">
+			AND CM.CLUB_CONFM_AT = #{srchConfmAt}
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(srchAuthorTy)">
+			AND CM.CLUB_AUTHOR_TY = #{srchAuthorTy}
+		</if>
+	</sql>
+
+
+	<select id="selectChMberList" parameterType="map" resultType="egovMap">
+		<include refid="selectChMberListSql" />
+	</select>
+	<!--학교 회원 리스트 조회(페이징) -->
+	<select id="selectSchMberListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+		PL.*
+		FROM (
+			SELECT
+			PO.*
+			,ROW_NUMBER() OVER () as rsn
+			,CASE WHEN ROW_NUMBER() OVER () = #{minSn}+1
+			THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+				SELECT MM.MBER_SEQ
+						,MT.INSTT_NM
+						,MT.INSTT_CODE
+						,MM.MBER_ID
+						,MM.MBER_NM
+						,MM.MBTLNUM
+						,MM.TELNO
+						,MM.EMAIL
+						,MM.CI_KEY
+						,MM.CERTI_KEY
+						,MT.MBER_TY_SEQ
+						,CASE MT.MBER_TY
+						WHEN '8' THEN '교사'
+						    WHEN '7' THEN '졸업생'
+						    WHEN '6' THEN '학부모'
+						    WHEN '5' THEN '학생'
+						    WHEN '3' THEN '직원'
+						    WHEN '2' THEN '일반'
+						    ELSE '알 수 없음'
+						end
+						AS MBER_TY
+						,MT.INSTT_TY
+						,MT.CLSF
+						,MT.DEPT
+						,MT.PRTCTOR_NM
+						,MT.STDNT_NO
+						,MT.CONFM_YN
+						,MT.CONFM_MBER_NM
+						,MT.CONFM_MBER_ID
+						,TO_CHAR(MT.CONFM_DATE, 'YYYY/MM/DD HH:MM') AS CONFM_DATE
+						,SM.SYS_ID
+						,SM.SYS_NM
+				FROM TAP_MM_MBER_MANAGE MM, TAP_MM_MBER_TY MT, TAP_SM_SYS_MANAGE SM
+				WHERE MM.MBER_ID = MT.MBER_ID
+				AND MT.INSTT_CODE = SM.INSTT_CODE
+				<if test="@MybatisUtils@isNotEmpty(sysId)">
+					AND SM.SYS_ID = #{sysId}
+				</if>
+				<if test="@MybatisUtils@isNotEmpty(srchVal)">
+					AND (MM.MBER_ID LIKE '%'||#{srchVal}||'%' OR MM.MBER_NM
+					LIKE
+					'%'||#{srchVal}||'%')
+			</if>
+			) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+
+	</select>
+
+	<!-- 동아리 회원 리스트 조회(페이징) -->
+	<select id="selectChMberListPaging" parameterType="map"
+		resultType="egovMap">
+		SELECT
+		PL.*
+		FROM (
+		SELECT
+		PO.*
+		,ROW_NUMBER() OVER () as rsn
+		,CASE WHEN ROW_NUMBER() OVER () = #{minSn}+1
+		THEN COUNT(*) OVER() ELSE 0 END AS
+		LIST_TOTAL_COUNT
+		FROM (
+		<include refid="selectChMberListSql" />
+		) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+
+	<!-- 동아리 회원 리스트 조회(페이징 전체 카운트) -->
+	<select id="selectChMberListPagingCount" parameterType="map"
+		resultType="int">
+		SELECT COUNT(*)
+		FROM TAP_CB_CLUB_MBER CM, TAP_CB_CLUB_HMPG CP,
+		TAP_MM_MBER_MANAGE MM,
+		TAP_SM_SYS_MANAGE SM
+		WHERE CM.CLUB_MBER_ID =
+		MM.MBER_ID
+		AND CP.CLUB_HMPG_ID = CM.CLUB_HMPG_ID
+		AND CP.SYS_ID =
+		SM.SYS_ID
+		AND CM.CLUB_HMPG_ID = #{clubHmpgId}::numeric
+		AND CP.SYS_ID = #{sysId}
+		<if test="@MybatisUtils@isNotEmpty(srchVal)">
+			AND (CM.CLUB_MBER_ID LIKE '%'||#{srchVal}||'%' OR
+			MM.MBER_NM LIKE
+			'%'||#{srchVal}||'%')
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(srchConFmAt)">
+			AND CM.CLUB_CONFM_AT = #{srchConFmAt}
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(srchAuthorTy)">
+			AND CM.CLUB_AUTHOR_TY = #{srchAuthorTy}
+		</if>
+	</select>
+
+	<!-- 동아리 회원 리스트 -->
+	<sql id="selectClubMberListSql">
+
+		SELECT MM.MBER_ID
+		,MM.MBER_SEQ
+		,CM.CLUB_MBER_SN
+		,CM.CLUB_MBER_ID
+		,CM.CLUB_CONFM_AT
+		,CM.CLUB_AUTHOR_TY
+		,CM.CLUB_CONFM_USID
+		,TO_CHAR(CM.CLUB_CONFM_DT, 'yyyy/mm/dd') AS CLUB_CONFM_DT
+		,CM.CLUB_CONFM_USNM
+		,CM.CLUB_CONFM_USIP
+		,MM.MBER_NM
+		,MM.MBTLNUM
+		,MM.EMAIL
+		,SM.SYS_NM
+		,MT.MBER_TY
+		FROM TAP_CB_CLUB_MBER CM, TAP_CB_CLUB_HMPG CP,
+		TAP_MM_MBER_MANAGE MM, TAP_MM_MBER_TY MT, TAP_SM_SYS_MANAGE SM
+		WHERE
+		CM.CLUB_MBER_ID = MM.MBER_ID
+		AND CM.CLUB_MBER_ID = MT.MBER_ID
+		AND
+		CP.CLUB_HMPG_ID = CM.CLUB_HMPG_ID
+		AND SM.INSTT_CODE = MT.INSTT_CODE
+		AND
+		SM.SYS_ID = CP.SYS_ID
+		AND CM.CLUB_HMPG_ID = #{clubHmpgId}::numeric
+		AND CP.SYS_ID
+		= #{sysId}
+		<if test="@MybatisUtils@isNotEmpty(srchVal)">
+			AND (MM.MBER_ID LIKE '%'||#{srchVal}||'%' OR MM.MBER_NM
+			LIKE
+			'%'||#{srchVal}||'%')
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(srchConfmAt)">
+
+			<if test='srchConfmAt != "W"'>
+				AND CM.CLUB_CONFM_AT = #{srchConfmAt}
+			</if>
+			<if test='srchConfmAt == "W"'>
+				AND MM.MBER_ID NOT IN (
+				SELECT CLUB_MBER_ID
+				FROM
+				TAP_CB_CLUB_MBER
+				WHERE CLUB_CONFM_AT IS NOT NULL
+				AND CLUB_HMPG_ID =
+				#{clubHmpgId}::numeric
+				)
+			</if>
+		</if>
+
+	</sql>
+
+	<!-- 동아리 회원 리스트 -->
+	<select id="selectClubMberList" parameterType="map" resultType="egovMap">
+		<include refid="selectClubMberListSql" />
+		ORDER BY CLUB_MBER_SN, MBER_SEQ
+	</select>
+
+	<!-- 동아리 회원 리스트 페이징 -->
+	<select id="selectClubMberListPaging" parameterType="map"
+		resultType="egovMap">
+		SELECT
+		PL.*
+		FROM (
+		SELECT
+		PO.*
+		,ROW_NUMBER() OVER () as rsn
+		,CASE WHEN ROW_NUMBER() OVER () = #{minSn}+1
+		THEN COUNT(*) OVER() ELSE 0 END AS
+		LIST_TOTAL_COUNT
+		FROM (
+		<include refid="selectClubMberListSql" />
+		) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+
+	<!-- 동아리 회원 리스트 조회(페이징 카운트) -->
+	<select id="selectClubMberListPagingCount" parameterType="map"
+		resultType="int">
+		SELECT COUNT(*)
+		FROM (
+		<include refid="selectClubMberListSql" />
+		) CH
+	</select>
+
+	<!-- 학년/반 타입 동아리 가입 리스트 조회 -->
+	<select id="selectOtherClubMberList" parameterType="map"
+		resultType="egovMap">
+		SELECT CM.CLUB_MBER_SN
+		FROM TAP_CB_CLUB_MBER CM,
+		TAP_CB_CLUB_HMPG CP,
+		TAP_MM_MBER_MANAGE MT
+		WHERE CP.CLUB_HMPG_ID =
+		CM.CLUB_HMPG_ID
+		AND CM.CLUB_MBER_ID = MT.MBER_ID
+		AND CM.CLUB_MBER_ID =
+		#{clubMberId}
+	</select>
+
+	<!-- 동아리 회원 등록 -->
+	<insert id="insertChMberInfo" parameterType="map">
+		INSERT INTO
+		TAP_CB_CLUB_MBER (
+		CLUB_HMPG_ID
+		,CLUB_MBER_SN
+		,CLUB_MBER_ID
+		,CLUB_CONFM_AT
+		,CLUB_AUTHOR_TY
+		,CLUB_CONFM_USID
+		,CLUB_CONFM_DT
+		,CLUB_CONFM_USNM
+		,CLUB_CONFM_USIP
+
+		) VALUES (
+
+		cast(#{clubHmpgId} as numeric)
+		,nextval('seq_club_mber_sn')
+		,#{clubMberId}
+		,#{clubConfmAt}
+		,#{clubAuthorTy}
+		,#{clubConfmUsid}
+		,TO_DATE(#{clubConfmDt},
+		'YYYY/MM/DD')
+		,#{clubConfmUsnm}
+		,#{clubConfmUsip}
+		)
+	</insert>
+
+	<!--동아리 회원 승인여부 수정 -->
+	<update id="updateChmConfmAtInfo" parameterType="map">
+		UPDATE
+		TAP_CB_CLUB_MBER
+		SET CLUB_CONFM_AT = #{clubConfmAt}
+		,CLUB_CONFM_USID =
+		#{clubConfmUsid}
+		,CLUB_CONFM_DT = CURRENT_TIMESTAMP
+		,CLUB_CONFM_USNM =
+		#{clubConfmUsnm}
+		,CLUB_CONFM_USIP = #{clubConfmUsip}
+		WHERE CLUB_MBER_SN
+		= CAST(#{clubMberSn} AS NUMERIC)
+	</update>
+
+	<!--동아리 회원 삭제 ( 승인 거부 시 ) -->
+	<delete id="deleteChMberInfo" parameterType="map">
+		DELETE FROM TAP_CB_CLUB_MBER
+		<if test="@MybatisUtils@isNotEmpty(insertChMberAt)">
+			WHERE CLUB_MBER_SN IN
+			<foreach collection="chMberSnList" item="item" open="("
+				close=")" separator=",">
+				CAST(#{item.clubMberSn} AS NUMERIC)
+			</foreach>
+		</if>
+		<if test="@MybatisUtils@isEmpty(insertChMberAt)">
+			WHERE CLUB_MBER_SN = CAST(#{clubMberSn} AS NUMERIC)
+		</if>
+	</delete>
+
+	<!-- 동아리 회원 리스트 -->
+	<sql id="selectNoChMberListSql">
+		SELECT MM.MBER_ID
+		,MM.MBER_SEQ
+		,MT.INSTT_NM
+		,MM.MBER_NM
+		,MT.CLSF
+		,MT.DEPT
+		,MM.MBTLNUM
+		,MM.EMAIL
+		,MT.MBER_TY
+		FROM TAP_MM_MBER_MANAGE MM
+		,TAP_MM_MBER_TY MT
+		,TAP_SM_SYS_MANAGE SM
+		WHERE MM.MBER_ID = MT.MBER_ID
+		AND MT.INSTT_CODE = SM.INSTT_CODE
+		AND MT.MBER_TY = '5'
+		AND SM.SYS_ID =
+		#{sysId}
+		AND MM.MBER_ID NOT IN (
+		SELECT CLUB_MBER_ID
+		FROM
+		TAP_CB_CLUB_MBER
+		WHERE CLUB_HMPG_ID = #{clubHmpgId}::numeric
+		AND CLUB_MBER_ID =
+		MM.MBER_ID
+		)
+
+		<if test="@MybatisUtils@isNotEmpty(srchVal)">
+			AND (MM.MBER_ID LIKE '%'||#{srchVal}||'%' OR MM.MBER_NM
+			LIKE
+			'%'||#{srchVal}||'%')
+		</if>
+		ORDER BY CLSF, DEPT
+	</sql>
+
+	<!-- 동아리 회원 리스트 -->
+	<select id="selectNoChMberList" parameterType="map" resultType="egovMap">
+		<include refid="selectNoChMberListSql" />
+	</select>
+
+	<!-- 동아리 회원 리스트 페이징 -->
+	<select id="selectNoChMberListPaging" parameterType="map"
+		resultType="egovMap">
+		SELECT
+		PL.*
+		FROM (
+		SELECT
+		PO.*
+		,ROW_NUMBER() OVER () as rsn
+		,CASE WHEN ROW_NUMBER() OVER () = #{minSn}+1
+		THEN COUNT(*) OVER() ELSE 0 END AS
+		LIST_TOTAL_COUNT
+		FROM (
+		<include refid="selectNoChMberListSql" />
+		) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+
+	<!-- 동아리 회원 리스트 조회(페이징 카운트) -->
+	<select id="selectNoChMberListPagingCount" parameterType="map"
+		resultType="int">
+		SELECT COUNT(*)
+		FROM (
+		<include refid="selectNoChMberListSql" />
+		) CH
+	</select>
+
+</mapper>
+
+

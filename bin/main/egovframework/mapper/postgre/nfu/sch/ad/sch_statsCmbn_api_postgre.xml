@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_statsCmbn">
+	
+	<!-- 자동동작관리 검색 -->
+	<select id="searchAtmcMotionManage" parameterType="map" resultType="egovMap">
+	  SELECT
+	  	 ATMC_MOTION_SN
+		,ATMC_MOTION_ID
+		,ATMC_MOTION_RGSDE
+		,ATMC_MOTION_REG_DT
+		,ATMC_MOTION_PROGRS_INFO
+		,ATMC_MOTION_DETAIL_INFO
+	  FROM ATMC_MOTION_MANAGE
+	  WHERE 
+	    1=1
+	    <if test="@MybatisUtils@isNotEmpty(atmcMotionSn)">
+	  	AND ATMC_MOTION_SN = CAST(#{atmcMotionSn} AS NUMERIC)
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(atmcMotionId)">
+	  	AND ATMC_MOTION_ID = #{atmcMotionId}
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(atmcMotionRgsde)">
+	  	AND ATMC_MOTION_RGSDE = TO_TIMESTAMP(#{atmcMotionRgsde}||' 00:00:00', 'YYYY/MM/DD HH24:MI:SS')
+	  	</if>
+	</select>
+	
+	<!-- 자동동작관리 등록 -->
+	<insert id="insertAtmcMotionManageInfo" parameterType="map">
+	  INSERT INTO ATMC_MOTION_MANAGE
+	  (
+         ATMC_MOTION_SN
+        ,ATMC_MOTION_ID
+        ,ATMC_MOTION_RGSDE
+        ,ATMC_MOTION_REG_DT
+        ,ATMC_MOTION_PROGRS_INFO
+        ,ATMC_MOTION_DETAIL_INFO
+      )
+      VALUES
+      (
+         NEXTVAL('SEQ_ATMC_MOTION_SN')
+        ,#{atmcMotionId}
+        ,TO_TIMESTAMP(#{atmcMotionRgsde}||' 00:00:00','YYYY/MM/DD HH24:MI:SS')
+        ,CURRENT_TIMESTAMP
+        ,#{atmcMotionProgrsInfo}
+        ,#{atmcMotionDetailInfo}
+      ) 
+     </insert>
+     
+     <!-- 자동동작관리 수정 -->
+     <update id="updateAtmcMotionManageInfo" parameterType="map">
+	  UPDATE ATMC_MOTION_MANAGE
+	  SET
+         ATMC_MOTION_PROGRS_INFO = #{atmcMotionProgrsInfo}
+        ,ATMC_MOTION_DETAIL_INFO = #{atmcMotionDetailInfo}
+	  WHERE 
+	    1=1
+	    <if test="@MybatisUtils@isNotEmpty(atmcMotionSn)">
+	  	AND ATMC_MOTION_SN = CAST(#{atmcMotionSn} AS NUMERIC)
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(atmcMotionId)">
+	  	AND ATMC_MOTION_ID = #{atmcMotionId}
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(atmcMotionRgsde)">
+	  	AND ATMC_MOTION_RGSDE = TO_TIMESTAMP(#{atmcMotionRgsde}||' 00:00:00','YYYY/MM/DD HH24:MI:SS')
+	  	</if>
+     </update>
+     
+     <!-- 자동동작관리 삭제 -->
+     <delete id="deleteAtmcMotionManageInfo" parameterType="map">
+	  DELETE FROM ATMC_MOTION_MANAGE
+	  WHERE 
+	    1=1
+	    <if test="@MybatisUtils@isNotEmpty(atmcMotionSn)">
+	  	AND ATMC_MOTION_SN = CAST(#{atmcMotionSn} AS NUMERIC)
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(atmcMotionId)">
+	  	AND ATMC_MOTION_ID = #{atmcMotionId}
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(atmcMotionRgsde)">
+	  	AND ATMC_MOTION_RGSDE = TO_TIMESTAMP(#{atmcMotionRgsde}||' 00:00:00','YYYY/MM/DD HH24:MI:SS')
+	  	</if>
+     </delete>
+	
+    <!-- 기본테이블 방문통계이력이동대상데이터 입력 -->
+    <update id="insertBassTableStatsCmbnTrgetDataInfo" parameterType="map">
+    	INSERT INTO TAP_TS_TOTAL_STATS_CNT
+    	SELECT NEXTVAL('SEQ_TOTAL_STATS_SN'), A.* 
+    	FROM ( 
+	    	SELECT 'VISIT'
+			     , SYS_ID
+			     , '' AS MENU_ID
+			     , DATE_TRUNC('day', VISIT_DE) AS STATS_DE
+			     , COUNT(*) AS TOTAL_CNT
+			  FROM TAP_ST_VISIT_STATS 
+			 WHERE VISIT_DE <![CDATA[<=]]> TO_TIMESTAMP(#{statsCntTarget}||' 23:59:59','YYYY/MM/DD HH24:MI:SS') 
+			   AND VISIT_DE <![CDATA[>]]> TO_TIMESTAMP(#{statsCntTarget2}||' 23:59:59','YYYY/MM/DD HH24:MI:SS')
+			 GROUP BY SYS_ID, DATE_TRUNC('day', VISIT_DE)
+		) A 
+	</update>
+	
+    <!-- 기본테이블 메뉴통계이력이동대상데이터 입력 -->
+    <update id="insertBassTableMenuStatsHistMoveTrgetDataInfo" parameterType="map" >
+
+    	INSERT INTO TAP_TS_TOTAL_STATS_CNT
+    	SELECT NEXTVAL('SEQ_TOTAL_STATS_SN'), A.* 
+    	  FROM ( 
+	        SELECT 'MENU'
+	    	     , SYS_ID
+	    	     , MENU_ID
+	    	     , DATE_TRUNC('day', MENU_DE) AS STATS_DE
+	    	     , COUNT(*) AS TOTAL_CNT
+			  FROM TAP_ST_MENU_STATS
+			 WHERE MENU_DE <![CDATA[<=]]> TO_TIMESTAMP(#{statsCntTarget}||' 23:59:59','YYYY/MM/DD HH24:MI:SS') 
+			   AND MENU_DE <![CDATA[>]]> TO_TIMESTAMP(#{statsCntTarget2}||' 23:59:59','YYYY/MM/DD HH24:MI:SS')
+			 GROUP BY DATE_TRUNC('day', MENU_DE)
+			        , MENU_ID
+			        , SYS_ID 
+		  ) A 
+    	
+    </update>
+    
+     <!-- 통계 데이터 취합대상데이터 검색 -->
+    <select id="searchStatsCmbnTrgetData" parameterType="map" resultType="egovMap">
+		SELECT COUNT(*) AS TABLE_CNT ,'TAP_ST_VISIT_STATS' AS TABLE_NAME FROM (
+		SELECT SYS_ID,TO_CHAR(VISIT_DE,'YYYY/MM/DD') FROM TAP_ST_VISIT_STATS 
+		WHERE VISIT_DE <![CDATA[<=]]> TO_TIMESTAMP(#{statsCntTarget}||' 23:59:59','YYYY/MM/DD HH24:MI:SS') 
+		AND VISIT_DE <![CDATA[>]]> TO_TIMESTAMP(#{statsCntTarget2}||' 23:59:59','YYYY/MM/DD HH24:MI:SS')
+		GROUP BY SYS_ID,TO_CHAR(VISIT_DE,'YYYY/MM/DD') ) A
+				UNION ALL
+		SELECT COUNT(*) AS TABLE_CNT ,'TAP_ST_MENU_STATS' AS TABLE_NAME FROM (
+		SELECT SYS_ID,TO_CHAR(MENU_DE,'YYYY/MM/DD') FROM TAP_ST_MENU_STATS 
+		WHERE MENU_DE <![CDATA[<=]]> TO_TIMESTAMP(#{statsCntTarget}||' 23:59:59','YYYY/MM/DD HH24:MI:SS') 
+		AND MENU_DE <![CDATA[>]]> TO_TIMESTAMP(#{statsCntTarget2}||' 23:59:59','YYYY/MM/DD HH24:MI:SS')
+		GROUP BY SYS_ID,MENU_ID,TO_CHAR(MENU_DE,'YYYY/MM/DD') ) B
+	</select>
+	<delete id="deleteVisitStatsData" parameterType="map">
+		DELETE FROM TAP_ST_VISIT_STATS
+		WHERE  VISIT_DE <![CDATA[<=]]> TO_TIMESTAMP(#{statsCntTarget4}||' 23:59:59', 'YYYY/MM/DD HH24:MI:SS')
+		AND    VISIT_DE <![CDATA[>]]> TO_TIMESTAMP(#{statsCntTarget5}||' 23:59:59', 'YYYY/MM/DD HH24:MI:SS')
+	</delete>
+	
+	<delete id="deleteMenuStatsData" parameterType="map">
+		DELETE FROM TAP_ST_MENU_STATS
+		WHERE  MENU_DE <![CDATA[<=]]> TO_TIMESTAMP(#{statsCntTarget4}||' 23:59:59', 'YYYY/MM/DD HH24:MI:SS')
+		AND    MENU_DE <![CDATA[>]]> TO_TIMESTAMP(#{statsCntTarget5}||' 23:59:59', 'YYYY/MM/DD HH24:MI:SS')
+	</delete>
+    
+</mapper>
+

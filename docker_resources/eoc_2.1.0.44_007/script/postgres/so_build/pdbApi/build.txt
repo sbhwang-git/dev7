@@ -1,0 +1,42 @@
+1. tar 파일 풀기 
+tar -xvf pdbAp_postgres.tar
+
+2. 비트 및 빌드위치 지정 (common.mk파일에 BIT and LIB_HOME 수정)
+cd pdbApi
+vi common.mk
+
+___________________________________________________________________
+BIT = 64  <-- 비트 수정
+PLATFORM=LINUX
+#PLATFORM=AIX
+#PLATFORM=SOLARIS
+#PLATFORM=SOLARIS_X86
+#PLATFORM=HP_IA
+#PLATFORM=HP_PA
+
+LIB_HOME=/home/postgres/privacydb/eoc/lib <--- 경로 수정(해당 경로 밑에 사전에 64bit또는 32bit 디렉터리가 존재해야 한다.)
+TEST_HOME=/usr/pdb_test/pdb_2.0.2.9
+__________________________________________________________________________
+
+
+3. 참조 위치 수정(makefile에 CFLAGS 수정)
+cd pdbpsql/
+vi makefile
+___________________________________________________________________
+include ../common.mk
+
+.SUFFIXES:.c.C.a.cpp
+
+SRC_C = pdbpsql.c pdb.c
+OBJS_C = pdbpsql.o pdb.o
+CFLAGS = -fPIC -I/home/postgres/pgsql/include/server  <- postgres가 설치된 정확한 경로로 수정
+LIBS = $(LIB_HOME)/${BIT}bit
+___________________________________________________________________
+
+
+4. 빌드 
+make clean 
+make
+
+5. 빌드 경로 
+위에서 설정한 빌드 경로로 가면 libpdbpsql.so가  있음

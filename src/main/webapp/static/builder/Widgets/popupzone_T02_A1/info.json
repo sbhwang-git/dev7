@@ -1,0 +1,42 @@
+{
+  "target": "유치원",
+  "primaryCategory": "공통",
+  "secondaryCategory": "팝업존",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "네온 그린",
+          "labelColor": "rgba(79, 176, 19, 1)",
+          "colors": {
+            "colorPoint": "rgba(79, 176, 19, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "선샤인 옐로우",
+          "labelColor": "rgba(255, 227, 81, 1)",
+          "colors": {
+            "colorPoint": "rgba(255, 227, 81, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "팝업존"
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "점 색상"
+    }
+  ]
+}

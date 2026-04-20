@@ -1,0 +1,157 @@
+/* Basic */
+.board_G08 {
+
+  /* size */
+  --title-height: 2.25rem;
+  --title-padding-right: 0.625rem;
+  --tab-gap: 0.25rem;
+  --tab-radius: 1rem;
+  --btn-more-size: 1.625rem;
+  --content-radius: 1.25rem;
+
+  /* color */
+  --colorTabActiveBackground: #00a25c;
+  --colorTabActiveText: #fff;
+  --colorNewBackground: #ffeeb5;
+  --colorNewText: #916f00;
+}
+.board_G08 .tab-btn-group {display: flex; justify-content: space-between; align-items: center; padding-right: var(--title-padding-right);}
+.board_G08 .tab-btn-group .tab-btn-wrap {width: calc(100% - var(--title-padding-right) - var(--btn-more-size));}
+.board_G08 .tab-btn-group .tab-btn-wrap button {display: flex; justify-content: center; align-items: center; min-width: 7rem; height: var(--title-height); border-top-left-radius: var(--tab-radius); border-top-right-radius: var(--tab-radius); border: 1px solid var(--colorTabActiveBackground); border-bottom: 0; background-color: #fff; padding: 0 1.25rem; font-size: 1rem; color: #222; font-weight: 500; transition: 0.3s;}
+.board_G08 .tab-btn-group .tab-btn-wrap ul {display: flex; gap: var(--tab-gap);}
+.board_G08 .tab-btn-group .tab-btn-wrap ul li {max-width: calc((100% - (var(--tab-gap) * 2)) / 3);}
+.board_G08 .tab-btn-group .tab-btn-wrap ul li button {width: 100%;}
+.board_G08 .tab-btn-group .tab-btn-wrap ul li button span {display: block; white-space: nowrap; overflow: hidden;}
+.board_G08 .tab-btn-group .btn-more {display: flex; justify-content: center; align-items: center; width: 1em; height: 1em; font-size: var(--btn-more-size); color: var(--colorTabActiveBackground); line-height: 1;}
+.board_G08 .tab-con {height: calc(100% - var(--title-height)); border-radius: var(--content-radius); border-top-left-radius: 0; border: 1px solid var(--colorTabActiveBackground); background-color: #fff; padding: 0.95rem 1.5rem;}
+.board_G08 .tab-con ul {display: flex; flex-direction: column; height: 100%;}
+.board_G08 .tab-con ul li a {display: flex; align-items: center; padding: 0.425rem 0; padding-left: 0.65rem !important; position: relative;}
+.board_G08 .tab-con ul li a::before {content: ""; width: 0.3rem; height: 0.3rem; border-radius: 50%; background-color: #bababa; position: absolute; left: 0; top: 50%; transform: translateY(-50%);}
+.board_G08 .tab-con ul li a .title {flex: 1; font-size: 0.8rem; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative;}
+.board_G08 .tab-con ul li a .date {font-size: 0.75rem; color: #555; margin-left: 1rem;}
+
+/* Slider */
+.board_G08 .tab-btn-group .tab-btn-wrap.scroll {transition: 0.3s;
+  mask-image: linear-gradient(to left, transparent, transparent 0.5rem, black 2rem, black calc(100% - 2rem), transparent calc(100% - 0.5rem), transparent);
+  -webkit-mask-position-x: 0;
+  -webkit-mask-position-y: 0;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.board_G08 .tab-btn-group .tab-btn-wrap.scroll-end-left {
+  -webkit-mask-position-x: -2rem;
+  mask-size: calc(100% + 2rem) 100%;
+}
+.board_G08 .tab-btn-group .tab-btn-wrap.scroll-end-right {
+  mask-size: calc(100% + 2rem) 100%;
+}
+.board_G08 .tab-btn-group .tab-btn-wrap .swiper-slide {width: auto;}
+.board_G08 .tab-btn-group .tab-btn-wrap .swiper-slide + .swiper-slide {padding-left: var(--tab-gap);}
+
+/* New */
+.board_G08 .tab-con ul li a .title:has(.new) {padding-left: 3.5rem;}
+.board_G08 .tab-con ul li a .title .new {display: inline-flex; justify-content: center; align-items: center; width: 3rem; height: 1.25rem; border-radius: 0.625rem; background-color: var(--colorNewBackground); font-size: 0.75rem; color: var(--colorNewText); position: absolute; left: 0; top: 50%; transform: translateY(-50%);}
+
+/* No Data */
+.board_G08 .no-data {display: flex; justify-content: center; align-items: center; height: 100%; font-size: var(--font-size-no-data); text-align: center;}
+.board_G08 > .no-data {border-radius: var(--content-radius); background-color: var(--color-no-data);}
+
+/* Active */
+.board_G08 .tab-btn-group .tab-btn-wrap button:hover,
+.board_G08 .tab-btn-group .tab-btn-wrap button:focus-visible {font-weight: 700;}
+.board_G08 .tab-btn-group .tab-btn-wrap .active button {background-color: var(--colorTabActiveBackground); color: var(--colorTabActiveText); font-weight: 700;}
+.board_G08 .tab-con ul li a:hover .title span,
+.board_G08 .tab-con ul li a:focus-visible .title span {text-decoration: underline;}
+
+
+
+@media (min-width: 1480px) {
+
+  /* Responsive */
+  .board_G08.w-25 .tab-con ul li a .date {display: none;}
+}
+
+
+
+@media (max-width: 1479px) and (min-width: 1281px) {
+
+  /* Responsive */
+  .board_G08.w-25 .tab-con ul li a .date,
+  .board_G08.w-33 .tab-con ul li a .date {display: none;}
+}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .board_G08 {
+
+    /* size */
+    --title-height: 2rem;
+    --btn-more-size: 1.5rem;
+  }
+  .board_G08 .tab-btn-group .tab-btn-wrap button {min-width: 6rem; padding: 0 1rem; font-size: 0.9rem;}
+  .board_G08 .tab-con {padding: 0.875rem 1.25rem;}
+  .board_G08 .tab-con ul li a {padding: 0.3rem 0;}
+  .board_G08 .tab-con ul li a .title {font-size: 0.75rem;}
+  .board_G08 .tab-con ul li a .date {font-size: 0.7rem;}
+
+  /* New */
+  .board_G08 .tab-con ul li a .title .new {font-size: 0.7rem;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .board_G08 {
+
+    /* size */
+    --title-height: 1.5rem;
+    --title-padding-right: 0.4rem;
+    --tab-gap: 0.1rem;
+    --tab-radius: 0.75rem;
+    --btn-more-size: 1.2rem;
+    --content-radius: 0.75rem;
+  }
+  .board_G08 .tab-btn-group .tab-btn-wrap button {min-width: 4.5rem; padding: 0 0.625rem; font-size: 0.75rem;}
+  .board_G08 .tab-con {padding: 0.4rem 0.75rem 0.8rem;}
+  .board_G08 .tab-con ul li:nth-child(n + 5) {display: none;}
+  .board_G08 .tab-con ul li a {height: 1.6rem; padding: 0; padding-left: 0.55rem !important;}
+  .board_G08 .tab-con ul li a::before {width: 0.2rem; height: 0.2rem;}
+  .board_G08 .tab-con ul li a .title {font-size: 0.65rem;}
+  .board_G08 .tab-con ul li a .date {font-size: 0.6rem;}
+
+  /* New */
+  .board_G08 .tab-con ul li a .title:has(.new) {padding-left: 2.85rem;}
+  .board_G08 .tab-con ul li a .title .new {width: 2.6rem; height: 1rem; font-size: 0.6rem;}
+
+  /* No Data */
+  .board_G08 .no-data {height: 6.4rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {
+
+  /* Basic */
+  .board_G08 .tab-con ul li a .date {display: none;}
+}
+
+
+
+@media (max-width: 380px) {}

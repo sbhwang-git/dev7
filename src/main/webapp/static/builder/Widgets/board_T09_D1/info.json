@@ -1,0 +1,115 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "딥 블루",
+          "labelColor": "rgba(12, 65, 119, 1)",
+          "colors": {
+            "colorActive": "rgba(12, 65, 119, 1)",
+            "colorBackground": "rgba(245, 245, 245, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "체리 핑크",
+          "labelColor": "rgba(255, 67, 121, 1)",
+          "colors": {
+            "colorActive": "rgba(255, 67, 121, 1)",
+            "colorBackground": "rgba(255, 227, 235, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "아쿠아 블루",
+          "labelColor": "rgba(0, 151, 238, 1)",
+          "colors": {
+            "colorActive": "rgba(0, 151, 238, 1)",
+            "colorBackground": "rgba(227, 246, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "브라이트 블루",
+          "labelColor": "rgba(62, 110, 250, 1)",
+          "colors": {
+            "colorActive": "rgba(62, 110, 250, 1)",
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "체리 레드",
+          "labelColor": "rgba(255, 77, 17, 1)",
+          "colors": {
+            "colorActive": "rgba(255, 77, 17, 1)",
+            "colorBackground": "rgba(255, 243, 239, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "라이트 블루",
+          "labelColor": "rgba(73, 115, 251, 1)",
+          "colors": {
+            "colorActive": "rgba(73, 115, 251, 1)",
+            "colorBackground": "rgba(232, 237, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "딥 틸 블루",
+          "labelColor": "rgba(12, 65, 119, 1)",
+          "colors": {
+            "colorActive": "rgba(12, 65, 119, 1)",
+            "colorBackground": "rgba(239, 247, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "그린 포레스트",
+          "labelColor": "rgba(0, 128, 84, 1)",
+          "colors": {
+            "colorActive": "rgba(0, 128, 84, 1)",
+            "colorBackground": "rgba(219, 235, 217, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "강조 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorYear",
+      "label": "연도 색상",
+      "default": "rgba(12, 65, 119, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "아이템 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorTextBackground",
+      "label": "아이템 텍스트 색상",
+      "default": "rgba(17, 17, 17, 1)"
+    }
+  ]
+}

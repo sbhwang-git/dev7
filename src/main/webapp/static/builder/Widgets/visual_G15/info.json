@@ -1,0 +1,25 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "비주얼",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "form-list-image",
+      "name": "items",
+      "label": "슬라이드 관리"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "슬라이드 배경 색상",
+      "default": "rgba(225, 240, 253, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "현재 페이지 색상",
+      "default": "rgba(255, 106, 69, 1)"
+    }
+  ]
+}

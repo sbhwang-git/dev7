@@ -1,0 +1,108 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "갤러리",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "딥 사파이어",
+          "labelColor": "rgba(70, 101, 202, 1)",
+          "colors": {
+            "colorMoreBackground": "rgba(70, 101, 202, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "코랄 핑크",
+          "labelColor": "rgba(232, 72, 139, 1)",
+          "colors": {
+            "colorMoreBackground": "rgba(232, 72, 139, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(16, 135, 245, 1)",
+          "colors": {
+            "colorMoreBackground": "rgba(16, 135, 245, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "딥 블루",
+          "labelColor": "rgba(34, 106, 213, 1)",
+          "colors": {
+            "colorMoreBackground": "rgba(34, 106, 213, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "미드나이트 블루",
+          "labelColor": "rgba(40, 68, 137, 1)",
+          "colors": {
+            "colorMoreBackground": "rgba(40, 68, 137, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "비비드 마젠타",
+          "labelColor": "rgba(218, 16, 117, 1)",
+          "colors": {
+            "colorMoreBackground": "rgba(218, 16, 117, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "네이비 블루",
+          "labelColor": "rgba(18, 65, 157, 1)",
+          "colors": {
+            "colorMoreBackground": "rgba(18, 65, 157, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "스틸 블루",
+          "labelColor": "rgba(52, 71, 105, 1)",
+          "colors": {
+            "colorMoreBackground": "rgba(52, 71, 105, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "포토갤러리"
+    },
+    {
+      "type": "form-list-gallery",
+      "name": "target",
+      "label": "게시판"
+    },
+    {
+      "type": "color",
+      "name": "colorMoreBackground",
+      "label": "게시물 더보기 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorMoreText",
+      "label": "게시물 더보기 텍스트 색상"
+    }
+  ]
+}

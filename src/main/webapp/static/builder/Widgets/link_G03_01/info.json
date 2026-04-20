@@ -1,0 +1,27 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 6
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "자주 찾는 서비스"
+    },
+    {
+      "type": "text",
+      "name": "description",
+      "label": "내용",
+      "default": "자주 찾는 서비스를 안내합니다."
+    }
+  ]
+}

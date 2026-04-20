@@ -1,0 +1,108 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "75%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "라임 그린",
+          "labelColor": "rgba(30, 81, 51, 1)",
+          "colors": {
+            "colorPoint": "rgba(30, 81, 51, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "비비드 핑크",
+          "labelColor": "rgba(212, 33, 119, 1)",
+          "colors": {
+            "colorPoint": "rgba(212, 33, 119, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "브라이트 오렌지",
+          "labelColor": "rgba(201, 60, 0, 1)",
+          "colors": {
+            "colorPoint": "rgba(201, 60, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "라일락 블루",
+          "labelColor": "rgba(75, 77, 208, 1)",
+          "colors": {
+            "colorPoint": "rgba(75, 77, 208, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "아쿠아 블루",
+          "labelColor": "rgba(0, 122, 150, 1)",
+          "colors": {
+            "colorPoint": "rgba(0, 122, 150, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(40, 95, 233, 1)",
+          "colors": {
+            "colorPoint": "rgba(40, 95, 233, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "코랄 레드",
+          "labelColor": "rgba(115, 12, 3, 1)",
+          "colors": {
+            "colorPoint": "rgba(115, 12, 3, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "페일 블루",
+          "labelColor": "rgba(3, 25, 115, 1)",
+          "colors": {
+            "colorPoint": "rgba(3, 25, 115, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "News"
+    },
+    {
+      "type": "text",
+      "name": "description",
+      "label": "설명",
+      "default": "우리 체육고등학교 소식을 전해드립니다."
+    },
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "강조 / 더보기 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "더보기 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    }
+  ]
+}

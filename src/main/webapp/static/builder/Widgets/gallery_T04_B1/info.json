@@ -1,0 +1,95 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "갤러리",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "비비드 오렌지",
+          "labelColor": "rgba(255, 132, 20, 1)",
+          "colors": {
+            "colorActive": "rgba(255, 132, 20, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "코랄 핑크",
+          "labelColor": "rgba(255, 129, 173, 1)",
+          "colors": {
+            "colorActive": "rgba(255, 129, 173, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "올리브 그린",
+          "labelColor": "rgba(90, 128, 57, 1)",
+          "colors": {
+            "colorActive": "rgba(90, 128, 57, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "로열 퍼플",
+          "labelColor": "rgba(116, 95, 206, 1)",
+          "colors": {
+            "colorActive": "rgba(116, 95, 206, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "딥 퍼플",
+          "labelColor": "rgba(93, 64, 161, 1)",
+          "colors": {
+            "colorActive": "rgba(93, 64, 161, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "딥 코랄",
+          "labelColor": "rgba(225, 82, 11, 1)",
+          "colors": {
+            "colorActive": "rgba(225, 82, 117, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "샤프란 오렌지",
+          "labelColor": "rgba(242, 139, 80, 1)",
+          "colors": {
+            "colorActive": "rgba(242, 139, 80, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "딥 민트",
+          "labelColor": "rgba(66, 124, 89, 1)",
+          "colors": {
+            "colorActive": "rgba(66, 124, 89, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "포토갤러리"
+    },
+    {
+      "type": "form-list-gallery",
+      "name": "target",
+      "label": "게시판"
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "활성화 색상"
+    }
+  ]
+}

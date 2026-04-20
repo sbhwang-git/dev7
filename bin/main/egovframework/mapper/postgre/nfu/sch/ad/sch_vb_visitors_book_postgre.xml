@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_vb_visitors_book">
+    
+    <!-- 자체일정 및 자료취합 등록 시퀀스 획득  -->
+	<select id="seqVisitorsBookSn" parameterType="map" resultType="string">
+        SELECT NEXTVAL('SEQ_VISITORS_BOOK_SN')
+    </select>
+
+	<!-- 시스템별 리스트 -->
+    <sql id ="visitorsBookId">
+        SELECT 
+            VISITORS_BOOK_ID,
+            VISITORS_BOOK_SN,
+            SYS_ID,
+            VISITORS_BOOK_CN,
+            REG_NM,
+            REG_ID,
+            REG_IP,
+            REG_DATE,
+            REG_PASSWORD
+        FROM   TCO_VISITORS_BOOK
+        WHERE  VISITORS_BOOK_ID = #{visitorsBookId}::NUMERIC
+    </sql>
+    
+    <!-- 시스템별 페이징리스트 -->
+    <select id="visitorsBookIdPaging" parameterType="map" resultType="egovMap">
+        SELECT
+            PL.*
+        FROM (
+            SELECT 
+                PO.*
+                ,ROW_NUMBER() OVER() as rsn
+                ,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+            FROM (
+                <include refid="visitorsBookId" /> 
+                ORDER BY REG_DATE DESC
+                ) PO
+        ) PL
+        WHERE
+        <![CDATA[
+            rsn <= #{maxSn} 
+            AND rsn > #{minSn}
+        ]]>
+    </select>
+    
+    <!-- 시스템별 페이징 카운트 -->
+    <select id="visitorsBookIdPagingCount" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM   TCO_VISITORS_BOOK 
+        WHERE  VISITORS_BOOK_ID = #{visitorsBookId}::NUMERIC
+        
+    </select>
+    
+    <!-- 주제별 게시판 등록 -->
+    <insert id = "visitorsBookInsert">
+        INSERT INTO TCO_VISITORS_BOOK
+        (
+            VISITORS_BOOK_ID,
+            VISITORS_BOOK_SN,
+            SYS_ID,
+            VISITORS_BOOK_CN,
+            REG_NM,
+            REG_ID,
+            REG_IP,
+            REG_DATE,
+            REG_PASSWORD
+        )
+        VALUES 
+        (
+            #{visitorsBookId}::NUMERIC,
+            #{visitorsBookSn}::NUMERIC,
+            #{sysId},
+            #{visitorsBookCn},
+            #{regNm},
+            #{regId},
+            #{regIp},
+            CURRENT_TIMESTAMP,
+            #{regPassword}
+        )
+    </insert>
+    
+    
+    <!--게시물 수정 -->
+    <update id="visitorsBookUpdate" parameterType="map" >
+        UPDATE TCO_VISITORS_BOOK
+        SET
+            VISITORS_BOOK_CN            = #{visitorsBookCn}
+            
+        WHERE VISITORS_BOOK_SN = #{visitorsBookSn} ::NUMERIC
+    </update>
+
+    <!-- 게시물 삭제 -->
+    <delete id="visitorsBookDelete" parameterType="map" >
+        DELETE FROM TCO_VISITORS_BOOK
+        WHERE VISITORS_BOOK_SN = #{visitorsBookSn}::NUMERIC 
+    </delete>
+    
+    
+</mapper>
+

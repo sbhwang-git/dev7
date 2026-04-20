@@ -1,0 +1,45 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "33%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "titlePoint",
+      "label": "제목 / 강조",
+      "default": "관내"
+    },
+    {
+      "type": "text",
+      "name": "titleNormal",
+      "label": "제목 / 일반",
+      "default": "교육기관 안내"
+    },
+    {
+      "type": "form-list-link-noText",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 6
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상",
+      "default": "rgba(200, 182, 239, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상",
+      "default": "rgba(51, 51, 51, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorTextActive",
+      "label": "텍스트 활성화 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "기타",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "브라이트 오렌지",
+          "labelColor": "rgba(255, 171, 37, 1)",
+          "colors": {
+            "colorPoint": "rgba(255, 171, 37, 1)",
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "딥 스카이 블루",
+          "labelColor": "rgba(12, 119, 173, 1)",
+          "colors": {
+            "colorPoint": "rgba(12, 119, 173, 1)",
+            "colorBackground": "rgba(230, 247, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "포레스트 그린",
+          "labelColor": "rgba(0, 128, 84, 1)",
+          "colors": {
+            "colorPoint": "rgba(0, 128, 84, 1)",
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "라이트 레드",
+          "labelColor": "rgba(255, 97, 97, 1)",
+          "colors": {
+            "colorPoint": "rgba(255, 97, 97, 1)",
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "딥 블루",
+          "labelColor": "rgba(68, 118, 250, 1)",
+          "colors": {
+            "colorPoint": "rgba(68, 118, 250, 1)",
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "아쿠아 블루",
+          "labelColor": "rgba(20, 136, 163, 1)",
+          "colors": {
+            "colorPoint": "rgba(20, 136, 163, 1)",
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "티얼 블루",
+          "labelColor": "rgba(7, 133, 119, 1)",
+          "colors": {
+            "colorPoint": "rgba(7, 133, 119, 1)",
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "페일 블루",
+          "labelColor": "rgba(80, 106, 153, 1)",
+          "colors": {
+            "colorPoint": "rgba(80, 106, 153, 1)",
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-link",
+      "name": "target",
+      "label": "링크",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "강조 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorTextPoint",
+      "label": "강조 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상"
+    },
+    {
+      "type": "form-image",
+      "name": "image",
+      "label": "이미지 관리",
+      "default": "/static/builder/Widgets/custom_T09_D1/image/img_01.png"
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "학과소개"
+    },
+    {
+      "type": "text",
+      "name": "description",
+      "label": "설명",
+      "default": "우리학교 학과소개로 이동합니다."
+    }
+  ]
+}

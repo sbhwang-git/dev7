@@ -1,0 +1,96 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "포레스트 그린",
+          "labelColor": "rgba(52, 156, 59, 1)",
+          "colors": {
+            "colorCalendar": "rgba(52, 156, 59, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "브라이트 블루",
+          "labelColor": "rgba(40, 130, 233, 1)",
+          "colors": {
+            "colorCalendar": "rgba(40, 130, 233, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "딥 퍼플",
+          "labelColor": "rgba(99, 65, 207, 1)",
+          "colors": {
+            "colorCalendar": "rgba(99, 65, 207, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "버닝 오렌지",
+          "labelColor": "rgba(255, 94, 40, 1)",
+          "colors": {
+            "colorCalendar": "rgba(255, 94, 40, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "딥 씨 블루",
+          "labelColor": "rgba(0, 105, 142, 1)",
+          "colors": {
+            "colorCalendar": "rgba(0, 105, 142, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "오션 블루",
+          "labelColor": "rgba(0, 124, 194, 1)",
+          "colors": {
+            "colorCalendar": "rgba(0, 124, 194, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "다크 포레스트",
+          "labelColor": "rgba(0, 82, 70, 1)",
+          "colors": {
+            "colorCalendar": "rgba(0, 82, 70, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "로즈 레드",
+          "labelColor": "rgba(212, 62, 105, 1)",
+          "colors": {
+            "colorCalendar": "rgba(212, 62, 105, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "행사일정"
+    },
+    {
+      "type": "color",
+      "name": "colorCalendar",
+      "label": "달력 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorCalendarText",
+      "label": "달력 텍스트(연도, 날짜) 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    }
+  ]
+}

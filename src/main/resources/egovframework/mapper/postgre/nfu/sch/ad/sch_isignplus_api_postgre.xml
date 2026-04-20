@@ -1,0 +1,833 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_isignplus">
+	<select id="checkSchool" parameterType="map" resultType="int">
+		SELECT COUNT(1)
+		  FROM TAP_SM_SYS_MANAGE
+		 WHERE AREA_CODE = #{school_district}
+		   AND SYS_NM LIKE '%' || #{school_name} || '%'
+	</select>
+
+	<select id="searchSchool" parameterType="map" resultType="egovMap">
+		SELECT SUBSTR(SYS_NM, POSITION('_' IN SYS_NM) + 1) AS LABEL
+			 , SYS_ID AS VALUE
+		  FROM TAP_SM_SYS_MANAGE
+		 WHERE AREA_CODE = #{school_district}
+		   AND SYS_NM LIKE '%' || #{school_name} || '%'
+	</select>
+	
+	<select id="searchClassroom" parameterType="map" resultType="egovMap">
+	SELECT SYS_ID
+		 , CLAS_CODE AS CLAS_ID
+<!-- 		 , CASE WHEN CLAS_GRADE_CODE NOT IN ('00', '07', '99') THEN CLAS_GROUP_CLASS || ' ' || CLAS_NM  -->
+<!-- 		 		ELSE CLAS_NM END CLAS_NM -->
+		 ,CLAS_GRADE_CODE
+         ,CLAS_NM
+         ,CLAS_GROUP_CLASS
+         		
+	  FROM TAP_CL_CLAS_MANAGE A
+	 WHERE 1=1
+	   AND SYS_ID = #{school_id}
+	   AND CLAS_TY = 'school'
+	   <!-- AND CLAS_YEAR = TO_CHAR(CURRENT_TIMESTAMP,'YYYY') -->
+<!-- 	   AND EXISTS (SELECT 1 FROM TAP_CL_CLAS_HMPG B WHERE A.SYS_ID = B.SYS_ID AND A.CLAS_CODE = B.CLAS_CODE) -->
+	 ORDER BY CLAS_GRADE_CODE, CLAS_NO
+	</select>
+	
+	<!-- 자동동작관리 검색 -->
+	<select id="searchAtmcMotionManage" parameterType="map" resultType="egovMap">
+	  SELECT
+	  	 ATMC_MOTION_SN
+		,ATMC_MOTION_ID
+		,ATMC_MOTION_RGSDE
+		,ATMC_MOTION_REG_DT
+		,ATMC_MOTION_PROGRS_INFO
+		,ATMC_MOTION_DETAIL_INFO
+	  FROM ATMC_MOTION_MANAGE
+	  WHERE 
+	    1=1
+	    <if test="@MybatisUtils@isNotEmpty(atmcMotionSn)">
+	  	AND ATMC_MOTION_SN = CAST(#{atmcMotionSn} AS NUMERIC)
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(atmcMotionId)">
+	  	AND ATMC_MOTION_ID = #{atmcMotionId}
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(atmcMotionRgsde)">
+	  	AND ATMC_MOTION_RGSDE = TO_TIMESTAMP(#{atmcMotionRgsde} || ' 00:00:00', 'YYYY/MM/DD HH24:MI:SS')
+	  	</if>
+	</select>
+	
+	<!-- 자동동작관리 등록 -->
+	<insert id="insertAtmcMotionManageInfo" parameterType="map">
+	  INSERT INTO ATMC_MOTION_MANAGE
+	  (
+         ATMC_MOTION_SN
+        ,ATMC_MOTION_ID
+        ,ATMC_MOTION_RGSDE
+        ,ATMC_MOTION_REG_DT
+        ,ATMC_MOTION_PROGRS_INFO
+        ,ATMC_MOTION_DETAIL_INFO
+      )
+      VALUES
+      (
+         nextval('SEQ_ATMC_MOTION_SN')
+        ,#{atmcMotionId}
+        ,TO_TIMESTAMP(#{atmcMotionRgsde} || ' 00:00:00', 'YYYY/MM/DD HH24:MI:SS')
+        ,CURRENT_TIMESTAMP
+        ,#{atmcMotionProgrsInfo}
+        ,#{atmcMotionDetailInfo}
+      ) 
+     </insert>
+     
+     <!-- 자동동작관리 수정 -->
+     <update id="updateAtmcMotionManageInfo" parameterType="map">
+	  UPDATE ATMC_MOTION_MANAGE
+	  SET
+         ATMC_MOTION_PROGRS_INFO = #{atmcMotionProgrsInfo}
+        ,ATMC_MOTION_DETAIL_INFO = #{atmcMotionDetailInfo}
+	  WHERE 
+	    1=1
+	    <if test="@MybatisUtils@isNotEmpty(atmcMotionSn)">
+	  	AND ATMC_MOTION_SN = CAST(#{atmcMotionSn} AS NUMERIC)
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(atmcMotionId)">
+	  	AND ATMC_MOTION_ID = #{atmcMotionId}
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(atmcMotionRgsde)">
+	  	AND ATMC_MOTION_RGSDE = TO_TIMESTAMP(#{atmcMotionRgsde} || ' 00:00:00', 'YYYY/MM/DD HH24:MI:SS')
+	  	</if>
+     </update>
+     
+     <!-- 자동동작관리 삭제 -->
+     <delete id="deleteAtmcMotionManageInfo" parameterType="map">
+	  DELETE FROM ATMC_MOTION_MANAGE
+	  WHERE 
+	    1=1
+	    <if test="@MybatisUtils@isNotEmpty(atmcMotionSn)">
+	  	AND ATMC_MOTION_SN = CAST(#{atmcMotionSn} AS NUMERIC)
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(atmcMotionId)">
+	  	AND ATMC_MOTION_ID = #{atmcMotionId}
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(atmcMotionRgsde)">
+	  	AND ATMC_MOTION_RGSDE = TO_TIMESTAMP(#{atmcMotionRgsde}||' 00:00:00','YYYY/MM/DD HH24:MI:SS')
+	  	</if>
+     </delete>
+		
+	<!-- 회원 동기화 체크 검색 -->
+	<select id="searchMberSynchrnCeck" parameterType="map" resultType="egovMap">
+	  SELECT
+		 MBER_SYNCHRN_CECK_SN
+		,MBER_SYNCHRN_CECK_TRGET_DT
+		,MBER_SYNCHRN_CECK_REG_DT
+		,MBER_SYNCHRN_CECK_PROGRS_INFO
+		,MBER_SYNCHRN_CECK_DETAIL_INFO
+	  FROM TAD_MS_MBER_SYNCHRN_CECK
+	  WHERE 
+	    1=1
+	    <if test="@MybatisUtils@isNotEmpty(mberSynchrnCeckSn)">
+	  	AND MBER_SYNCHRN_CECK_SN = CAST(#{mberSynchrnCeckSn} AS NUMERIC)
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(mberSynchrnCeckTrgetDt)">
+	  	AND MBER_SYNCHRN_CECK_TRGET_DT = TO_TIMESTAMP(#{mberSynchrnCeckTrgetDt} || ' 00:00:00', 'YYYYMMDD HH24:MI:SS')
+	  	</if>
+	</select>
+	
+	<!-- 회원 동기화 체크 등록 -->
+	<insert id="insertMberSynchrnCeckInfo" parameterType="map">
+	  INSERT INTO TAD_MS_MBER_SYNCHRN_CECK
+	  (
+		 MBER_SYNCHRN_CECK_SN
+		,MBER_SYNCHRN_CECK_TRGET_DT
+		,MBER_SYNCHRN_CECK_REG_DT
+		,MBER_SYNCHRN_CECK_PROGRS_INFO
+		,MBER_SYNCHRN_CECK_DETAIL_INFO
+      )
+      VALUES
+      (
+         nextval('SEQ_MBER_SYNCHRN_CECK_SN')
+        ,TO_TIMESTAMP(#{mberSynchrnCeckTrgetDt}, 'YYYYMMDD')
+        ,CURRENT_TIMESTAMP
+        ,#{mberSynchrnCeckProgrsInfo}
+        ,#{mberSynchrnCeckDetailInfo}
+      ) 
+     </insert>
+     
+     <!-- 회원 동기화 체크 수정 -->
+     <update id="updateMberSynchrnCeckInfo" parameterType="map">
+	  UPDATE TAD_MS_MBER_SYNCHRN_CECK
+	  SET
+         MBER_SYNCHRN_CECK_PROGRS_INFO = #{mberSynchrnCeckProgrsInfo}
+        ,MBER_SYNCHRN_CECK_DETAIL_INFO = #{mberSynchrnCeckDetailInfo}
+	  WHERE 
+	    1=1
+	    <if test="@MybatisUtils@isNotEmpty(mberSynchrnCeckSn)">
+	  	AND MBER_SYNCHRN_CECK_SN = CAST(#{mberSynchrnCeckSn} AS NUMERIC)
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(mberSynchrnCeckTrgetDt)">
+	  	AND MBER_SYNCHRN_CECK_TRGET_DT = TO_TIMESTAMP(#{mberSynchrnCeckTrgetDt} || ' 00:00:00', 'YYYYMMDD HH24:MI:SS')
+	  	</if>
+     </update>
+     
+     <!-- 회원 동기화 체크 삭제 -->
+     <delete id="deleteMberSynchrnCeckInfo" parameterType="map">
+	  DELETE FROM TAD_MS_MBER_SYNCHRN_CECK
+	  WHERE 
+	    1=1
+	    <if test="@MybatisUtils@isNotEmpty(mberSynchrnCeckSn)">
+	  	AND MBER_SYNCHRN_CECK_SN = CAST(#{mberSynchrnCeckSn} AS NUMERIC)
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(mberSynchrnCeckTrgetDt)">
+	  	AND MBER_SYNCHRN_CECK_TRGET_DT = TO_TIMESTAMP(#{mberSynchrnCeckTrgetDt} || ' 00:00:00', 'YYYYMMDD HH24:MI:SS')
+	  	</if>
+     </delete>
+
+	<!-- 회원 동기화 검색 -->
+	<select id="searchMberSynchrn" parameterType="map" resultType="egovMap">
+	  SELECT
+		 MBER_SYNCHRN_SN
+		,MBER_SYNCHRN_ID
+		,MBER_SYNCHRN_TRGET_DT
+		,MBER_SYNCHRN_REG_DT
+		,MBER_SYNCHRN_PROGRS_INFO
+		,MBER_SYNCHRN_DETAIL_INFO
+	  FROM TAD_MS_MBER_SYNCHRN
+	  WHERE 
+	    1=1
+	    <if test="@MybatisUtils@isNotEmpty(mberSynchrnSn)">
+	  	AND MBER_SYNCHRN_SN = CAST(#{mberSynchrnSn} AS NUMERIC)
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(mberSynchrnId)">
+	  	AND MBER_SYNCHRN_ID = #{mberSynchrnId}
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(mberSynchrnTrgetDt)">
+	  	AND MBER_SYNCHRN_TRGET_DT = TO_TIMESTAMP(#{mberSynchrnTrgetDt} || ' 00:00:00', 'YYYYMMDD HH24:MI:SS')
+	  	</if>
+	</select>
+	
+	<!-- 회원 동기화 등록 -->
+	<insert id="insertMberSynchrnInfo" parameterType="map">
+	  INSERT INTO TAD_MS_MBER_SYNCHRN
+	  (
+		 MBER_SYNCHRN_SN
+		,MBER_SYNCHRN_ID
+		,MBER_SYNCHRN_TRGET_DT
+		,MBER_SYNCHRN_REG_DT
+		,MBER_SYNCHRN_PROGRS_INFO
+		,MBER_SYNCHRN_DETAIL_INFO
+      )
+      VALUES
+      (
+         nextval('SEQ_MBER_SYNCHRN_SN')
+        ,#{mberSynchrnId}
+        ,TO_TIMESTAMP(#{mberSynchrnTrgetDt}, 'YYYYMMDD')
+        ,CURRENT_TIMESTAMP
+        ,#{mberSynchrnProgrsInfo}
+        ,#{mberSynchrnDetailInfo}
+      ) 
+     </insert>
+     	
+     <!-- 회원 동기화 수정 -->
+     <update id="updateMberSynchrnInfo" parameterType="map">
+	  UPDATE TAD_MS_MBER_SYNCHRN
+	  SET
+         MBER_SYNCHRN_PROGRS_INFO = #{mberSynchrnProgrsInfo}
+        ,MBER_SYNCHRN_DETAIL_INFO = #{mberSynchrnDetailInfo}
+	  WHERE 
+	    1=1
+	    <if test="@MybatisUtils@isNotEmpty(mberSynchrnSn)">
+	  	AND MBER_SYNCHRN_SN = CAST(#{mberSynchrnSn} AS NUMERIC)
+	  	</if>
+		<if test="@MybatisUtils@isNotEmpty(mberSynchrnId)">
+	  	AND MBER_SYNCHRN_ID = #{mberSynchrnId}
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(mberSynchrnTrgetDt)">
+	  	AND MBER_SYNCHRN_TRGET_DT = TO_TIMESTAMP(#{mberSynchrnTrgetDt} || ' 00:00:00', 'YYYYMMDD HH24:MI:SS')
+	  	</if>
+     </update>
+     
+     <!-- 회원 동기화 삭제 -->
+     <delete id="deleteMberSynchrnInfo" parameterType="map">
+	  DELETE FROM TAD_MS_MBER_SYNCHRN
+	  WHERE 
+	    1=1
+	    <if test="@MybatisUtils@isNotEmpty(mberSynchrnSn)">
+	  	AND MBER_SYNCHRN_SN = CAST(#{mberSynchrnSn} AS NUMERIC)
+	  	</if>
+		<if test="@MybatisUtils@isNotEmpty(mberSynchrnId)">
+	  	AND MBER_SYNCHRN_ID = #{mberSynchrnId}
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(mberSynchrnTrgetDt)">
+	  	AND MBER_SYNCHRN_TRGET_DT = TO_TIMESTAMP(#{mberSynchrnTrgetDt} || ' 00:00:00', 'YYYYMMDD HH24:MI:SS')
+	  	</if>
+     </delete>
+     
+   	<!-- 게시물관리 삭제목록 검색 -->
+	<select id="searchNttManageDeleteList" parameterType="map" resultType="egovMap">
+	  SELECT
+			 DELETE_LIST_SN
+			,NTT_SN
+			,HIST_SEQ
+			,HIST_DATE
+			,HIST_TY
+			,DELETE_LIST_TRGET_DT
+			,DELETE_LIST_REG_DT
+			,DELETE_LIST_PROGRS_INFO
+			,DELETE_LIST_DETAIL_INFO
+	  FROM TCO_NA_NTT_MANAGE_DELETE_LIST
+	  WHERE 
+	    1=1
+	  	<if test="@MybatisUtils@isNotEmpty(selectNttSn)">
+	  	AND NTT_SN = CAST(#{selectNttSn})
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(selectType1)">
+	  	AND DELETE_LIST_PROGRS_INFO IN ('start','ing')
+	  	</if>
+	 ORDER BY DELETE_LIST_SN ASC
+	</select>
+	
+	<!-- 게시물관리 삭제목록 등록 -->
+	<update id="insertNttManageDeleteListInfo" parameterType="map">
+		INSERT INTO TCO_NA_NTT_MANAGE_DELETE_LIST
+		(
+			 DELETE_LIST_SN
+			,NTT_SN
+			,HIST_SEQ
+			,HIST_DATE
+			,HIST_TY
+			,DELETE_LIST_TRGET_DT
+			,DELETE_LIST_REG_DT
+			,DELETE_LIST_PROGRS_INFO
+			,DELETE_LIST_DETAIL_INFO
+		)
+		SELECT 
+			 NEXTVAL('SEQ_DELETE_LIST_SN') AS DELETE_LIST_SN
+			,S.NTT_SN
+			,S.HIST_SEQ
+			,S.HIST_DATE
+			,S.HIST_TY
+			,S.DELETE_LIST_TRGET_DT
+			,S.DELETE_LIST_REG_DT
+			,S.DELETE_LIST_PROGRS_INFO
+			,S.DELETE_LIST_DETAIL_INFO
+		FROM
+		(
+			SELECT 
+				 A.NTT_SN
+				,HIST_SEQ
+				,HIST_DATE
+				,HIST_TY
+				,TO_TIMESTAMP(#{deleteListTrgetDt} || ' 00:00:00', 'YYYY/MM/DD HH24:MI:SS') AS DELETE_LIST_TRGET_DT
+				,CURRENT_TIMESTAMP AS DELETE_LIST_REG_DT
+				,#{deleteListProgrsInfo} AS DELETE_LIST_PROGRS_INFO
+				,#{deleteListDetailInfo} AS DELETE_LIST_DETAIL_INFO
+			FROM TCO_NA_NTT_HIST A
+			JOIN TCO_NA_NTT_MANAGE C ON A.NTT_SN = C.NTT_SN
+			JOIN (
+			        SELECT NTT_SN, MAX(HIST_SEQ) AS MAX_HIST_SEQ
+			        FROM TCO_NA_NTT_HIST
+			        GROUP BY NTT_SN
+			) B ON A.NTT_SN = B.NTT_SN AND A.HIST_SEQ = B.MAX_HIST_SEQ 
+		   WHERE A.HIST_DATE <![CDATA[<=]]> CURRENT_DATE - INTERVAL '14 days'
+			 AND HIST_TY ='D' 
+		 	 AND C.NTT_USE_AT= 'N'
+			 AND not exists (SELECT NTT_SN FROM TCO_NA_NTT_HIST HT WHERE HIST_TY ='R' and  HT.NTT_SN = A.NTT_SN) 
+			 AND not exists (SELECT NTT_SN FROM TCO_NA_NTT_MANAGE_DELETE_LIST DL WHERE DL.NTT_SN = A.NTT_SN)
+		   ORDER BY HIST_SEQ ASC, HIST_DATE ASC
+		) S 
+     </update>
+     	
+     <!-- 게시물관리 삭제목록 수정 -->
+     <update id="updateNttManageDeleteListInfo" parameterType="map">
+	  UPDATE TCO_NA_NTT_MANAGE_DELETE_LIST
+	  SET
+         DELETE_LIST_PROGRS_INFO = #{deleteListProgrsInfo}
+        ,DELETE_LIST_DETAIL_INFO = #{deleteListDetailInfo}
+	  WHERE 
+	    1=1
+	  	<if test="@MybatisUtils@isNotEmpty(selectNttSn)">
+	  	AND NTT_SN = CAST(#{selectNttSn} AS NUMERIC)
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(selectType1)">
+	  	AND DELETE_LIST_PROGRS_INFO IN ('start','ing')
+	  	</if>
+     </update>
+     
+     <!-- 게시물관리 삭제목록 삭제 -->
+     <delete id="deleteNttManageDeleteListInfo" parameterType="map">
+	  DELETE FROM TCO_NA_NTT_MANAGE_DELETE_LIST
+	  WHERE 
+	    1=1
+	  	<if test="@MybatisUtils@isNotEmpty(selectNttSn)">
+	  	AND NTT_SN = #{selectNttSn}
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(selectType1)">
+	  	AND DELETE_LIST_PROGRS_INFO IN ('start','ing')
+	  	</if>
+     </delete>
+     
+   	<!-- 게시물댓글 삭제목록 검색 -->
+	<select id="searchNttAnswerList" parameterType="map" resultType="egovMap">
+	  SELECT
+	     BBS_ID
+	    ,NTT_SN
+	    ,ANSWER_SN
+	    ,UPPER_ANSWER_SN
+	    ,ANSWER_SJ
+	    ,ANSWER_CN
+	    ,ANSWER_REG_ID
+	    ,ANSWER_REG_NM
+	    ,ANSWER_REG_IP
+	    ,ANSWER_REG_DT
+	    ,ANSWER_OPPS_CO
+	    ,ANSWER_APPRVL_CO
+	    ,ANSWER_STTUS
+	    ,ANSWER_USE_AT
+	    ,SECRET_AT
+	  FROM TCO_NA_NTT_ANSWER
+	  WHERE 
+	    1=1
+	  	<if test="@MybatisUtils@isNotEmpty(bbsId)">
+	  	AND BBS_ID = #{bbsId}
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(nttSn)">
+	  	AND NTT_SN = #{nttSn}
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(answerSn)">
+	  	AND ANSWER_SN = #{answerSn}
+	  	</if>
+	</select>     
+     
+    <!-- 댓글 삭제 -->
+    <delete id="deleteNttAnswerInfo" parameterType="map" >
+    	DELETE FROM TCO_NA_NTT_ANSWER
+    	WHERE
+    		ANSWER_SN = #{answerSn}
+	    	<if test="@MybatisUtils@isNotEmpty(bbsId)">
+		  	AND BBS_ID = #{bbsId}
+		  	</if>
+		  	<if test="@MybatisUtils@isNotEmpty(nttSn)">
+		  	AND NTT_SN = #{nttSn}
+		  	</if>
+    </delete>
+    
+    <!-- 게시물댓글 삭제목록 검색 -->
+	<select id="searchNttFileList" parameterType="map" resultType="egovMap">
+	  SELECT
+	     BBS_ID
+		,NTT_SN
+		,FILE_SN
+		,FILE_NM
+		,FLPTH
+		,FILE_SIZE
+		,DWLD_CO
+		,DWLD_URL
+		,EXTSN
+		,THUMB_FILPTH
+		,FILE_TY
+	  FROM TCO_NA_NTT_FILE
+	  WHERE 
+	    1=1
+	  	<if test="@MybatisUtils@isNotEmpty(bbsId)">
+	  	AND BBS_ID = #{bbsId}
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(nttSn)">
+	  	AND NTT_SN = #{nttSn}
+	  	</if>
+	  	<if test="@MybatisUtils@isNotEmpty(fileSn)">
+	  	AND FILE_SN = #{fileSn}
+	  	</if>
+	</select>     
+    
+    <!-- 게시글 삭제 -->
+    <delete id="deleteNttInfo" parameterType="map" >
+    	DELETE FROM
+    		TCO_NA_NTT_MANAGE
+    	WHERE
+	    	NTT_SN = #{nttSn}
+	  	<if test="@MybatisUtils@isNotEmpty(bbsId)">
+	  	AND BBS_ID = #{bbsId}
+	  	</if>
+    </delete>
+    
+    <!-- 이력이동대상데이터 검색 -->
+    <select id="searchHistMoveTrgetData" parameterType="map" resultType="egovMap">
+	    SELECT COUNT(*) AS TABLE_CNT, 'TAP_ST_MNGR_ACCES' AS TABLE_NAME FROM TAP_ST_MNGR_ACCES_TODAY WHERE CONECT_DATE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt} || ' 23:59:59','YYYY/MM/DD HH24:MI:SS')
+		UNION ALL
+		SELECT COUNT(*) AS TABLE_CNT, 'TAP_ST_MBER_ACCES' AS TABLE_NAME FROM TAP_ST_MBER_ACCES_TODAY WHERE CONECT_DATE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt} || ' 23:59:59','YYYY/MM/DD HH24:MI:SS')
+		UNION ALL
+		SELECT COUNT(*) AS TABLE_CNT, 'TAP_ST_VISIT_STATS' AS TABLE_NAME FROM TAP_ST_VISIT_STATS_TODAY WHERE VISIT_DE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt} || ' 23:59:59','YYYY/MM/DD HH24:MI:SS')
+		UNION ALL
+		SELECT COUNT(*) AS TABLE_CNT, 'TAP_ST_MENU_STATS' AS TABLE_NAME FROM TAP_ST_MENU_STATS_TODAY WHERE MENU_DE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt} || ' 23:59:59','YYYY/MM/DD HH24:MI:SS')
+	</select>
+
+    <!-- 기본테이블 이력이동대상데이터 입력 -->
+    <!-- 기본테이블 관리자접속이력이동대상데이터 입력 -->
+    <update id="insertBassTableMngrAccesHistMoveTrgetDataInfo" parameterType="map">
+   	    INSERT INTO TAP_ST_MNGR_ACCES 
+	    SELECT * FROM TAP_ST_MNGR_ACCES_TODAY 
+	    WHERE CONECT_DATE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt} || ' 23:59:59','YYYY/MM/DD HH24:MI:SS')
+	</update>
+    <!-- 기본테이블 사용자접속이력이동대상데이터 입력 -->
+    <update id="insertBassTableMberAccesHistMoveTrgetDataInfo" parameterType="map">
+    	INSERT INTO TAP_ST_MBER_ACCES 
+    	SELECT * FROM TAP_ST_MBER_ACCES_TODAY 
+    	WHERE CONECT_DATE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt} || ' 23:59:59','YYYY/MM/DD HH24:MI:SS')
+	</update>
+    <!-- 기본테이블 방문통계이력이동대상데이터 입력 -->
+    <update id="insertBassTableVisitStatsHistMoveTrgetDataInfo" parameterType="map">
+    	INSERT INTO TAP_ST_VISIT_STATS 
+    	SELECT * FROM TAP_ST_VISIT_STATS_TODAY 
+    	WHERE VISIT_DE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt} || ' 23:59:59','YYYY/MM/DD HH24:MI:SS')
+	</update>
+    <!-- 기본테이블 메뉴통계이력이동대상데이터 입력 -->
+    <update id="insertBassTableMenuStatsHistMoveTrgetDataInfo" parameterType="map">
+    	INSERT INTO TAP_ST_MENU_STATS 
+    	SELECT * FROM TAP_ST_MENU_STATS_TODAY 
+    	WHERE MENU_DE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt} || ' 23:59:59','YYYY/MM/DD HH24:MI:SS')
+    </update>
+    
+    <!-- 기본테이블 입력데이터 검색 -->
+    <select id="searchBassTableInputData" parameterType="map" resultType="egovMap">
+	    SELECT COUNT(*) AS TABLE_CNT, 'TAP_ST_MNGR_ACCES' AS TABLE_NAME FROM TAP_ST_MNGR_ACCES WHERE MNGR_ACCES_SEQ IN (SELECT MNGR_ACCES_SEQ FROM TAP_ST_MNGR_ACCES_TODAY WHERE CONECT_DATE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt}||' 23:59:59','YYYY/MM/DD HH24:MI:SS'))
+		UNION ALL
+		SELECT COUNT(*) AS TABLE_CNT, 'TAP_ST_MBER_ACCES' AS TABLE_NAME FROM TAP_ST_MBER_ACCES WHERE MBER_ACCES_SEQ IN (SELECT MBER_ACCES_SEQ FROM TAP_ST_MBER_ACCES_TODAY WHERE CONECT_DATE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt}||' 23:59:59','YYYY/MM/DD HH24:MI:SS'))
+		UNION ALL
+		SELECT COUNT(*) AS TABLE_CNT, 'TAP_ST_VISIT_STATS' AS TABLE_NAME FROM TAP_ST_VISIT_STATS WHERE VISIT_SEQ IN (SELECT VISIT_SEQ FROM TAP_ST_VISIT_STATS_TODAY WHERE VISIT_DE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt}||' 23:59:59','YYYY/MM/DD HH24:MI:SS'))
+		UNION ALL
+		SELECT COUNT(*) AS TABLE_CNT, 'TAP_ST_MENU_STATS' AS TABLE_NAME FROM TAP_ST_MENU_STATS WHERE MENU_SEQ IN (SELECT MENU_SEQ FROM TAP_ST_MENU_STATS_TODAY WHERE MENU_DE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt}||' 23:59:59','YYYY/MM/DD HH24:MI:SS'))
+	</select>
+	    
+    <!-- 당일테이블 삭제대상데이터 검색 -->
+    <select id="searchTodayTableDeleteTrgetData" parameterType="map" resultType="egovMap">
+	    SELECT COUNT(*) AS TABLE_CNT, 'TAP_ST_MNGR_ACCES' AS TABLE_NAME FROM TAP_ST_MNGR_ACCES_TODAY WHERE MNGR_ACCES_SEQ IN (SELECT MNGR_ACCES_SEQ FROM TAP_ST_MNGR_ACCES WHERE CONECT_DATE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt}||' 23:59:59','YYYY/MM/DD HH24:MI:SS'))
+		UNION ALL
+		SELECT COUNT(*) AS TABLE_CNT, 'TAP_ST_MBER_ACCES' AS TABLE_NAME FROM TAP_ST_MBER_ACCES_TODAY WHERE MBER_ACCES_SEQ IN (SELECT MBER_ACCES_SEQ FROM TAP_ST_MBER_ACCES WHERE CONECT_DATE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt}||' 23:59:59','YYYY/MM/DD HH24:MI:SS'))
+		UNION ALL
+		SELECT COUNT(*) AS TABLE_CNT, 'TAP_ST_VISIT_STATS' AS TABLE_NAME FROM TAP_ST_VISIT_STATS_TODAY WHERE VISIT_SEQ IN (SELECT VISIT_SEQ FROM TAP_ST_VISIT_STATS WHERE VISIT_DE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt}||' 23:59:59','YYYY/MM/DD HH24:MI:SS'))
+		UNION ALL
+		SELECT COUNT(*) AS TABLE_CNT, 'TAP_ST_MENU_STATS' AS TABLE_NAME FROM TAP_ST_MENU_STATS_TODAY WHERE MENU_SEQ IN (SELECT MENU_SEQ FROM TAP_ST_MENU_STATS WHERE MENU_DE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt}||' 23:59:59','YYYY/MM/DD HH24:MI:SS'))
+	</select>
+
+	<!-- 당일테이블 삭제대상데이터 삭제 -->
+    <!-- 당일테이블 관리자접속삭제대상데이터 삭제 -->
+    <delete id="deleteTodayTableMngrAccesDeleteTrgetDataInfo" parameterType="map">
+    	DELETE FROM TAP_ST_MNGR_ACCES_TODAY WHERE MNGR_ACCES_SEQ IN (SELECT MNGR_ACCES_SEQ FROM TAP_ST_MNGR_ACCES WHERE CONECT_DATE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt} || ' 23:59:59','YYYY/MM/DD HH24:MI:SS'))
+    </delete>
+    <!-- 당일테이블 사용자접속삭제대상데이터 삭제 -->
+    <delete id="deleteTodayTableMberAccesDeleteTrgetDataInfo" parameterType="map">
+		DELETE FROM TAP_ST_MBER_ACCES_TODAY WHERE MBER_ACCES_SEQ IN (SELECT MBER_ACCES_SEQ FROM TAP_ST_MBER_ACCES WHERE CONECT_DATE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt} || ' 23:59:59','YYYY/MM/DD HH24:MI:SS'))    	
+    </delete>
+    <!-- 당일테이블 방문통계삭제대상데이터 삭제 -->
+    <delete id="deleteTodayTableVisitStatsDeleteTrgetDataInfo" parameterType="map">
+    	DELETE FROM TAP_ST_VISIT_STATS_TODAY WHERE VISIT_DE IN (SELECT VISIT_DE FROM TAP_ST_VISIT_STATS WHERE VISIT_DE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt} || ' 23:59:59','YYYY/MM/DD HH24:MI:SS'))
+    </delete>
+    <!-- 당일테이블 메뉴통계삭제대상데이터 삭제 -->
+    <delete id="deleteTodayTableMenuStatsDeleteTrgetDataInfo" parameterType="map">
+    	DELETE FROM TAP_ST_MENU_STATS_TODAY WHERE MENU_DE IN (SELECT MENU_DE FROM TAP_ST_MENU_STATS WHERE MENU_DE <![CDATA[<=]]> TO_TIMESTAMP(#{histMoveTrgetDt} || ' 23:59:59','YYYY/MM/DD HH24:MI:SS'))
+    </delete>
+    
+    
+    
+     <!-- 담임인증 회원가입 취합대상데이터 검색 -->
+    <select id="searchSbscrbTrgetData" parameterType="map" resultType="egovMap">
+    
+    SELECT COUNT(*) AS TABLE_CNT , 'TAD_MS_SBSCRB_MBER' AS TABLE_NAME
+	FROM   TAD_MS_SBSCRB_MBER
+	WHERE  WRITNG_DE <![CDATA[<]]> TO_TIMESTAMP(#{statsCntTarget}||' 00:00:00', 'YYYY/MM/DD HH24:MI:SS')
+    
+	</select>
+    
+      <select id="selectSbscrbTrgetData" parameterType="map" resultType="egovMap">
+    
+    SELECT  REQST_SN,SYS_ID,CLAS_CODE,MBER_ID,WRITNG_DE,CONFM_AT
+	FROM   TAD_MS_SBSCRB_MBER
+	WHERE  WRITNG_DE <![CDATA[<]]> TO_TIMESTAMP(#{statsCntTarget}||' 00:00:00', 'YYYY/MM/DD HH24:MI:SS')
+    
+	</select>
+    
+    <!-- 기본테이블 담임인증 회원가입 사용유무 수정-->
+    <update id="updateBassTableSbscrbTrgetDataInfo" parameterType="map">
+    	UPDATE TAD_MS_SBSCRB_MBER SET  USE_AT ='N'
+    	WHERE  WRITNG_DE <![CDATA[<]]> TO_TIMESTAMP(#{statsCntTarget}||' 00:00:00', 'YYYY/MM/DD HH24:MI:SS') 
+	</update>
+	
+	  <!-- 기본테이블 담임인증 회원가입 사용유무 원복-->
+    <update id="updateTableSbscrbTrgetDataInfo" parameterType="map">
+    	UPDATE TAD_MS_SBSCRB_MBER SET  USE_AT =''
+    	WHERE  WRITNG_DE <![CDATA[<]]> TO_TIMESTAMP(#{statsCntTarget}||' 00:00:00', 'YYYY/MM/DD HH24:MI:SS') 
+	</update>
+	
+	
+	<delete id="deleteTableSbscrbTrgetDataInfo" parameterType="map">
+	  DELETE FROM TAD_MS_SBSCRB_MBER
+	  WHERE   USE_AT ='N'
+	  AND  WRITNG_DE <![CDATA[<]]> TO_TIMESTAMP(#{statsCntTarget}||' 00:00:00', 'YYYY/MM/DD HH24:MI:SS') 
+     </delete>
+     
+     
+      <insert id="insertSbscrbHist" parameterType="map" >
+		  INSERT INTO TAD_MS_SBSCRB_MBER_HIST (
+		     REQST_SN,
+       		 SYS_ID,
+		     CLAS_CODE,
+		     MBER_ID,
+		     HIST_SN,
+		     HIST_GROUP_SEQ,
+		     HIST_USER_ID,
+		     HIST_USNM,
+		     HIST_USER_IP,
+		     HIST_DATE,
+		     HIST_TY,
+		     WRITNG_DE,
+		     CONFM_AT
+		) VALUES (
+		      #{reqstSn}
+		     ,#{sysId}
+			 ,#{clasCode}
+			 ,#{mberId}
+			 ,NEXTVAL('SEQ_MM_MBER_HIST_SN')
+			 ,NEXTVAL('SEQ_HIST_GROUP_SEQ')
+			 ,#{histUsid}
+			 ,#{histUsnm}
+			 ,#{histUsip}
+			 ,CURRENT_TIMESTAMP
+			 ,#{histTy}
+			 ,#{writngDe}
+			 ,#{confmAt}
+		     
+		)
+	 </insert>
+	 
+	  <!-- 담임인증 회원가입 취합대상데이터 검색 -->
+    <select id="searchSTmberTrgetData" parameterType="map" resultType="egovMap">
+    <![CDATA[
+    SELECT COUNT(*) AS TABLE_CNT , 'TAP_MM_MBER_TY' AS TABLE_NAME
+	FROM TAP_MM_MBER_TY
+	WHERE MBER_ID IN (SELECT MBER_ID FROM TAP_MM_MBER_MANAGE WHERE TO_CHAR(CREAT_DT,'YYYY/MM') <= #{statsCntTarget})
+	UNION ALL
+	SELECT COUNT(*) AS TABLE_CNT , 'TAP_MM_MBER_MANAGE' AS TABLE_NAME
+	FROM TAP_MM_MBER_MANAGE 
+	WHERE TO_CHAR(CREAT_DT,'YYYY/MM') <= #{statsCntTarget}
+	]]>
+	</select>
+	
+	<insert id="insertMberTyCount" parameterType="map">
+	   	INSERT INTO TAP_TS_TOTAL_STATS_CNT
+	   	VALUES(NEXTVAL('SEQ_TOTAL_STATS_SN'),'MBERTY','MBERCOUNT','',TO_TIMESTAMP(#{statsCntTarget} || '01', 'YYYY/MMDD'),#{tapMberTyCount}) 
+	</insert> 
+	
+	<insert id="insertMberMnCount" parameterType="map">
+   	INSERT INTO TAP_TS_TOTAL_STATS_CNT
+   	VALUES(NEXTVAL('SEQ_TOTAL_STATS_SN'),'MBERMN','MBERCOUNT','',TO_TIMESTAMP(#{statsCntTarget} || '01', 'YYYY/MMDD'),#{tapMberMnCount}) 
+	</insert>
+	
+	<!-- 보존기간 만료 게시물 조회 -->
+	<select id="selectNttDtaPrsrvDelList" parameterType="map" resultType="egovMap">
+		SELECT
+			SM.SYS_ID
+			, SM.SYS_NM
+			, SM.INSTT_CODE 
+			, BM.BBS_TY
+			, NA.BBS_ID
+			, NA.NTT_SN
+			, NA.REG_ID
+			, NA.ADIT_COL7
+		FROM TAP_BM_BBS_MANAGE BM, TCO_NA_NTT_MANAGE NA, TAP_SM_SYS_MANAGE SM
+		WHERE BM.BBS_USE_AT = 'Y'
+		AND BM.DTA_PRSRV_USE_AT = 'Y'  
+		AND BM.SYS_ID = SM.SYS_ID 
+		AND BM.BBS_ID = NA.BBS_ID 
+		AND NA.NTT_USE_AT = 'Y' 
+		AND NA.REG_DT <![CDATA[ < ]]> DATE_TRUNC('day', NOW() - ((CONCAT(BM.DTA_PRSRV_PD,' Month'))::interval))
+	</select>
+	
+	<!-- 보존기간 만료 게시물 삭제 -->
+    <update id="deleteNttDtaPrsrvInfo" parameterType="map" >
+    	UPDATE
+    		TCO_NA_NTT_MANAGE
+    	SET
+			NTT_USE_AT = 'N'
+    	WHERE
+    		NTT_SN = CAST(NULLIF(CAST(#{nttSn} AS TEXT), '') AS INT)
+    </update>  
+    
+    <select id="selectVodBbsInfo" parameterType="map" resultType="egovMap">
+		 SELECT NA.ADIT_COL2
+		  FROM TAP_BM_BBS_MANAGE BM
+		  JOIN TCO_NA_NTT_MANAGE NA
+		    ON BM.BBS_ID = NA.BBS_ID
+		 WHERE NA.NTT_SN = CAST(NULLIF(CAST(#{nttSn} AS TEXT), '') AS INT)
+		   AND BM.BBS_TY IN ('VOD', 'SUBJECTMOVIE', 'VODALBUM', 'PICVOD', 'GALVOD')
+	</select>
+	
+	
+	<!-- 배치테이블에 회원 정보 존재여부 체크 -->
+	<select id="chkExistBachCnt" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		FROM TAP_MM_MBER_BATCH
+		WHERE BATCH_YN = 'N'
+	</select>
+
+	<!-- 배치 실행되어야될 회원 ID 정보 조회 -->
+	<select id="selectMberBachList" parameterType="map" resultType="egovMap">
+		SELECT
+			BATCH_SN
+			, MBER_ID
+			, KAKAO_ID
+			, GOOGLE_ID
+			, NAVER_ID
+			, ITALK_ID
+			, REG_DT
+			, BATCH_YN
+			, BATCH_DT
+		FROM TAP_MM_MBER_BATCH
+		WHERE BATCH_YN = 'N'
+		ORDER BY BATCH_SN
+	</select>
+	
+	<!-- 게시물에 SNS ID 존재 여부 체크 -->
+	<select id="chkExistNttRegId" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		FROM TCO_NA_NTT_MANAGE
+		WHERE REG_ID = #{snsId}
+	</select>
+	
+	<!-- 게시물 ID 수정 -->
+	<update id="updateNttRegIdInfo" parameterType="map" >
+		UPDATE TCO_NA_NTT_MANAGE
+		SET
+			REG_ID = #{mberId}
+		WHERE REG_ID = #{snsId}
+	</update>
+	
+	<!--댓글게시물에 SNS ID 존재 여부 체크 -->
+	<select id="chkExistNttAnswerRegId" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		FROM TCO_NA_NTT_ANSWER
+		WHERE ANSWER_REG_ID = #{snsId}
+	</select>
+	
+	<!-- 댓글게시물 ID 수정 -->
+	<update id="updateNttAnswerRegIdInfo" parameterType="map" >
+		UPDATE TCO_NA_NTT_ANSWER
+		SET
+			ANSWER_REG_ID = #{mberId}
+		WHERE ANSWER_REG_ID = #{snsId}
+	</update>
+	
+	<!--시설예약에 SNS ID 존재 여부 체크 -->
+	<select id="chkExistFacilitiesRentRegId" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		FROM TAD_FM_FACILITIES_RENT
+		WHERE REG_ID = #{snsId}
+	</select>
+	
+	<!-- 시설예약 ID 수정 -->
+	<update id="updateFacilitiesRentRegIdInfo" parameterType="map" >
+		UPDATE TAD_FM_FACILITIES_RENT
+		SET
+			REG_ID = #{mberId}
+		WHERE REG_ID = #{snsId}
+	</update>
+	
+	<!--교외체험에 SNS ID 존재 여부 체크 -->
+	<select id="chkExistEtrmtRegId" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		FROM TAP_ER_ETRMT_NMPR
+		WHERE REG_ID = #{snsId}
+	</select>
+	
+	<!-- 교외체험 ID 수정 -->
+	<update id="updateEtrmtRegIdInfo" parameterType="map" >
+		UPDATE TAP_ER_ETRMT_NMPR
+		SET
+			REG_ID = #{mberId}
+		WHERE REG_ID = #{snsId}
+	</update>
+	
+	<!-- 민원에 SNS ID 존재 여부 체크 -->
+	<select id="chkExistCvplRegId" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		FROM TAD_CV_CVPL_MANAGE
+		WHERE REG_ID = #{snsId}
+	</select>
+	
+	<!-- 민원 ID 수정 -->
+	<update id="updateCvplRegIdInfo" parameterType="map" >
+		UPDATE TAD_CV_CVPL_MANAGE
+		SET
+			REG_ID = #{mberId}
+		WHERE REG_ID = #{snsId}
+	</update>
+	
+	<!-- 회원테이블에 MBER ID 존재 여부 체크 -->
+	<select id="chkExistMberRegId" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		FROM TAP_MM_MBER_MANAGE
+		WHERE MBER_ID = #{mberId}
+	</select>
+	
+	<!-- 회원테이블(MANAGE)에 SNS ID 존재 여부 체크 -->
+	<select id="chkExistSnsMberRegId" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		FROM TAP_MM_MBER_MANAGE
+		WHERE MBER_ID = #{snsId}
+	</select>
+    
+    <!-- 회원테이블(MANAGE) ID 수정 -->
+	<update id="updateSnsMberRegIdInfo" parameterType="map" >
+		UPDATE TAP_MM_MBER_MANAGE
+		SET
+			MBER_ID = #{mberId}
+		WHERE MBER_ID = #{snsId}
+	</update>
+	
+	<!-- 회원테이블(TY)에 SNS ID 존재 여부 체크 -->
+	<select id="chkExistSnsMberTyRegId" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		FROM TAP_MM_MBER_TY
+		WHERE MBER_ID = #{snsId}
+	</select>
+    
+    <!-- 회원테이블(TY) ID 수정 -->
+	<update id="updateSnsMberTyRegIdInfo" parameterType="map" >
+		UPDATE TAP_MM_MBER_TY
+		SET
+			MBER_ID = #{mberId}
+		WHERE MBER_ID = #{snsId}
+		AND NOT EXISTS (
+		    SELECT 1
+		    FROM TAP_MM_MBER_TY B
+		    WHERE B.MBER_ID = #{mberId}
+		      AND B.INSTT_CODE = TAP_MM_MBER_TY.INSTT_CODE
+		)
+	</update>
+	
+    <!-- 배치완료 -->
+	<update id="updateMberBachYn" parameterType="map" >
+		UPDATE TAP_MM_MBER_BATCH
+		SET
+			BATCH_YN = 'Y'
+			,BATCH_DT = NOW()
+		WHERE MBER_ID = #{mberId}
+	</update>
+	
+	<!-- 삭제 처리 된 데이터 목록 조회(2026/02/21 이후 데이터는 삭제 완료로 제외) -->
+	<select id="delOldNttDelList" parameterType="map" resultType="egovMap">
+		SELECT * FROM TCO_NA_NTT_FILE_HIST
+		WHERE 
+			NTT_SN IN (
+				SELECT NTT_SN FROM TCO_NA_NTT_MANAGE_DELETE_LIST
+				WHERE DELETE_LIST_REG_DT <![CDATA[>=]]> '2026/02/07 00:00:00'
+				AND DELETE_LIST_REG_DT <![CDATA[<]]> '2026/02/21 00:00:00'
+				AND DELETE_LIST_DETAIL_INFO NOT LIKE '%파일삭제 완료[0]%'
+			)
+			AND HIST_TY = 'D'
+			AND HIST_USER_NM ='삭제스케줄러'
+		ORDER BY HIST_DATE
+	</select>
+    
+</mapper>
+

@@ -1,0 +1,308 @@
+@charset "utf-8";
+
+#container {background: #EAFFFE; border-top: 1px solid #D9D9D9; padding: 2rem 0;}
+
+/* common */
+.tit_wrap {display: flex; align-items: center; justify-content: space-between;}
+h2.heading {display: flex; align-items: center; gap: 0.3rem; font-size: 1.3rem; font-weight: 700; color: #111;}
+.btn_more1 {display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid #D9D9D9; background: #fff; color: #141414; font-size: 0.95rem; border: 1px solid #4177D7; background: #4177D7; color: #fff;}
+.btn_more1:hover,
+.btn_more1:focus {border-color: #4177D7; color: #4177D7; background: #fff;}
+
+.MC_wrap1 {display: flex; justify-content: space-between; height: 15.35rem;}
+.MC_wrap2 {margin-top: 2.5rem;}
+.MC_wrap3 {display: flex; justify-content: space-between; margin-top: 2.5rem;}
+
+/* 사용자정보 */
+.MC_user {width: 22rem; height: 100%; border-radius: 1rem; padding: 2rem 1.5rem; background: linear-gradient(315deg, #4177D7 30%, #3BBDCD 110%);}
+.user_info {display: flex; align-items: center; gap: 1rem;}
+.user_info .user_img {display: flex; align-items: end; justify-content: center; width: 7.5rem; height: 7.5rem; border-radius: 50%; background: rgba(6,37,96,0.3); overflow: hidden;}
+.user_info .user_img img {margin-bottom: -4px;}
+.user_info .user_txt {flex: 1; color: #fff; font-weight: 300;}
+.user_info .user_txt .user_nm {font-size: 1.25rem; text-shadow: 1px 1px 1px rgb(0, 0, 0, 0.15); margin-bottom: 0.75rem;}
+.user_info .user_txt .user_nm strong {font-weight: 700;}
+.user_info .user_txt ul {margin-left: 0.3rem;}
+.user_info .user_txt li ~ li {margin-top: 0.55rem;}
+.user_info .user_txt li span {display: inline-block; width: 3rem; margin-right: 0.3rem; font-weight: 500;}
+.user_btn {margin-top: 1.65rem; display: flex; gap: 0.5rem; justify-content: space-between;}
+.user_btn a {position: relative; display: inline-flex; align-items: center; gap: 0.4rem; width: calc(50% - 0.25rem); height: 2.7rem; border-radius: 1.375rem; background: #fff; padding: 0 0.5rem; font-weight: 500;}
+.user_btn a::after {content: '\EA6E'; font-family: 'remixicon'; font-size: 1.1rem; margin-left: auto; transition: all 0.3s ease;}
+.user_btn a span {display: inline-flex; align-items: center; justify-content: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; font-size: 0.95rem; color: #fff; font-weight: 400;}
+.user_btn a.go_schl {color: #414E69; box-shadow: 0 0 4px inset #53668E;}
+.user_btn a.go_schl span {background: #425272;}
+.user_btn a.go_info {color: #166262; box-shadow: 0 0 3px inset #166262;}
+.user_btn a.go_info span {background: #166262;}
+/* 사용자정보 - active */
+.user_btn a:hover::after,
+.user_btn a:focus::after {animation: pulse infinite 0.75s;}
+
+@keyframes pulse {
+  0% {transform: translate(0, 0);}
+  50% {transform: translate(0.2rem, 0);}
+	100% {transform: translate(0, 0);}
+}
+
+/* 우리 학교 일정 */
+.MC_sche { position: relative; display: flex; width: calc(100% - 24rem); justify-content: space-between; }
+.MC_sche .sche_calendar { position: relative; width: 39%; padding: 1rem; background: #fff; border-radius: 1rem; box-shadow: 0 0 0.8rem rgba(59,193,204,0.2); }
+.MC_sche .sche_calendar .cLdtop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem; }
+.MC_sche .sche_calendar .cLdtop > a { display: flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F0F0F0; transition: 0.2s;}
+.MC_sche .sche_calendar .cLdtop > span { font-size: 1.1rem; color: #111; font-weight: 700; }
+/* .MC_sche .sche_calendar .cLd .sun { color: #dc2b2b; }
+.MC_sche .sche_calendar .cLd .sat { color: #205ae6; } */
+.MC_sche .sche_calendar .cLd > table > thead > tr { height: 1.8rem; background: #05A7B4; }
+.MC_sche .sche_calendar .cLd > table > thead > tr > th {font-weight: 400; color: #fff;}
+.MC_sche .sche_calendar .cLd > table > thead > tr > th:first-child { border-radius: 0.9rem 0 0 0.9rem; }
+.MC_sche .sche_calendar .cLd > table > thead > tr > th:last-child { border-radius: 0 0.9rem 0.9rem 0; }
+.MC_sche .sche_calendar .cLd > table > tbody { height: 9.5rem; }
+.MC_sche .sche_calendar .cLd > table > tbody > tr:first-child > td { padding-top: 0.35rem; }
+.MC_sche .sche_calendar .cLd > table > tbody td { font-size: 0.8rem; color: #454545; text-align: center; }
+.MC_sche .sche_calendar .cLd > table > tbody td > a { display: flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; color: #454545; margin: 0 auto; border: 2px solid transparent; transition: 0.2s; }
+.MC_sche .sche_calendar .cLd > table > tbody td > a.event { background: #D6F6F9; font-weight: 700; }
+.MC_sche .sche_calendar .cLd > table > tbody td > a.today { background: transparent; border: 1px solid #148b94; color: #111111; }
+.MC_sche .sche_list { position: relative; width: 57%; }
+.MC_sche .sche_list .tit_wrap .today {position: relative; font-size: 0.85rem; z-index: 1;}
+.MC_sche .sche_list .tit_wrap .today::before {content: ''; position: absolute; left: -0.25rem; right: -0.25rem; bottom: -0.3rem; width: auto; height: 0.75rem; background: #BFF1F5; z-index: -1;}
+.MC_sche .sche_list .tit_wrap .today strong {margin-right: 0.5rem;}
+.MC_sche .sche_list .calLst { position: relative; margin-top: 1.15rem;}
+.MC_sche .sche_list .calLst .no_data { height: 100%; width: 100%; display: flex; align-items: center; justify-content: center; font-weight: 600; background: rgba(0,0,0,0.15); }
+.MC_sche .sche_list .calLst ul {height: 12.25rem; overflow-y: auto; padding-right: 0.5rem;}
+.MC_sche .sche_list .calLst ul::-webkit-scrollbar-thumb {background-color: #05A7B4 !important;}
+.MC_sche .sche_list .calLst ul::-webkit-scrollbar-track {background-color: #fff !important;}
+.MC_sche .sche_list .calLst li {display: flex; align-items: center; font-size: 0.9rem; color: #333; padding: 0.7rem 0; border-bottom: 1px dashed #919191;}
+.MC_sche .sche_list .calLst li .badge {display: inline-block; width: 4.1rem; line-height: 1.5rem; border-radius: 0.8rem; text-align: center; font-weight: 600; border: 1px solid transparent; margin-right: 0.5rem;}
+.MC_sche .sche_list .calLst li .badge1 {border-color: #886E11; color: #886E11; background: #FFF7DB;}
+.MC_sche .sche_list .calLst li .badge2 {border-color: #C53467; color: #C53467; background: #FFEBF2;}
+.MC_sche .sche_list .calLst li p {flex: 1; display: -webkit-box; -webkit-box-orient: vertical; word-wrap: break-word; text-overflow: ellipsis; -webkit-line-clamp: 1; overflow: hidden;}
+.MC_sche .sche_list .calLst li .date {margin-left: 0.75rem; font-size: 0.8rem; color: #666; font-weight: 300;}
+/* 우리 학교 일정 : active */
+.MC_sche .sche_calendar .cLdtop > a:hover,
+.MC_sche .sche_calendar .cLdtop > a:focus {background: #05A7B4; color: #fff;}
+.MC_sche .sche_calendar .cLd > table > tbody td > a.event:hover,
+.MC_sche .sche_calendar .cLd > table > tbody td > a.event:focus { border-color: #148b94; background: #fff; color: #148b94; }
+
+/* 나의 신청현황 */
+.MC_apply .control {display: flex; gap: 0.3rem;}
+.MC_apply .control a:not(.btn_more1) {display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid #D9D9D9; background: #fff; color: #141414; font-size: 0.95rem; transition: all 0.2s;}
+.MC_apply .apply_list_wrap {margin-top: 1rem; width: calc(100% + 2rem); height: 12.35rem; margin-left: -1rem;}
+.MC_apply .apply_box {display: inline-block; width: calc(25% - 2.15rem); height: 100%; margin: 0 1rem; border-radius: 1rem; padding: 1.25rem; vertical-align: top;}
+.MC_apply .apply_box h3 {font-size: 1rem; color: #111; font-weight: 700;}
+.MC_apply .apply_box .btn_more2 {display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #fff; transition: all 0.2s;}
+.MC_apply .apply_box.yellow {background: #FFFAE0;}
+.MC_apply .apply_box.blue {background: #E2F9FF;}
+.MC_apply .apply_box.purple {background: #E8EDFF;}
+.MC_apply .apply_box.pink {background: #FFEBF2;}
+.MC_apply .apply_list {height: calc(100% - 2.15rem); border-radius: 0.5rem; background: #fff; margin-top: 0.75rem; padding: 0.7rem;}
+.MC_apply .apply_list li {position: relative; display: flex; align-items: center; gap: 0.4rem;}
+.MC_apply .apply_list li::before {content: ''; width: 0.3rem; height: 0.3rem; border-radius: 50%; background: #969696;}
+.MC_apply .apply_list li a { flex: 1; display: -webkit-box; -webkit-box-orient: vertical; word-wrap: break-word; text-overflow: ellipsis; -webkit-line-clamp: 1; overflow: hidden; font-size: 0.9rem; color: #333; line-height: 170%; transition: all 0.2s;}
+.MC_apply .apply_list .reserve {display: block; padding: 0.45rem 0.6rem;}
+.MC_apply .apply_list .reserve .date {color: #666;}
+.MC_apply .apply_list .reserve .date em {position: relative;}
+.MC_apply .apply_list .reserve .date em ~ em {margin-left: 0.8rem;}
+.MC_apply .apply_list .reserve .date em ~ em::before {content:''; position: absolute; left: -0.5rem; top: calc(50% - 6px); width: 1px; height: 11px; background: #d9d9d9;}
+.MC_apply .apply_list .reserve .date em i {margin-right: 0.25rem;}
+.MC_apply .apply_list .reserve .tit { display: -webkit-box; -webkit-box-orient: vertical; word-wrap: break-word; text-overflow: ellipsis; -webkit-line-clamp: 1; overflow: hidden; font-size: 0.9rem; font-weight: 600; color: #333; margin-top: 0.85rem; transition: all 0.2s;}
+.MC_apply .apply_list .reserve .state {display: inline-block; line-height: 1.6rem; border-radius: 0.8rem; background: #436CFF; padding: 0 0.8rem; color: #fff; margin-top: 1rem;}
+/* 나의 신청현황 - active */
+.MC_apply .control a:hover,
+.MC_apply .control a:focus {border-color: #4177D7; color: #4177D7; background: #fff;}
+.MC_apply .apply_box .btn_more2:hover,
+.MC_apply .apply_box .btn_more2:focus {color: #fff;}
+.MC_apply .apply_box.yellow .btn_more2:hover,
+.MC_apply .apply_box.yellow .btn_more2:focus {background: #ebd04d;}
+.MC_apply .apply_box.blue .btn_more2:hover,
+.MC_apply .apply_box.blue .btn_more2:focus {background: #99cedb;}
+.MC_apply .apply_box.purple .btn_more2:hover,
+.MC_apply .apply_box.purple .btn_more2:focus {background: #b1bce3;}
+.MC_apply .apply_box.pink .btn_more2:hover,
+.MC_apply .apply_box.pink .btn_more2:focus {background: #efbbcd;}
+.MC_apply .apply_list li a:hover,
+.MC_apply .apply_list li a:focus,
+.MC_apply .apply_list .reserve:hover .tit,
+.MC_apply .apply_list .reserve:focus .tit { text-decoration: underline; }
+
+/* 공지사항 */
+.MC_notice {width: 48.6%;}
+.MC_notice .notice_list {margin-top: 0.7rem;}
+.MC_notice .notice_list li ~ li {border-top: 1px dashed #919191;}
+.MC_notice .notice_list li a {display: flex; align-items: center; height: 3.35rem;}
+.MC_notice .notice_list li a .badge {display: inline-block; width: 4rem; line-height: 1.5rem; text-align: center; border-radius: 0.8rem; border: 1px solid #EB003B; font-weight: 600; margin-right: 0.4rem;}
+.MC_notice .notice_list li a .badge1 {background: #EB003B; color: #fff;}
+.MC_notice .notice_list li a .badge2 {background: #fff; color: #EB003B;}
+.MC_notice .notice_list li a p {flex: 1; display: -webkit-box; -webkit-box-orient: vertical; word-wrap: break-word; text-overflow: ellipsis; -webkit-line-clamp: 1; overflow: hidden; font-size: 0.9rem; color: #333; transition: all 0.2s;}
+.MC_notice .notice_list li a .date {margin-left: 0.75rem; font-size: 0.8rem; color: #666; font-weight: 300;}
+/* 공지사항 - active */
+.MC_notice .notice_list li a:hover p,
+.MC_notice .notice_list li a:focus p {text-decoration: underline;}
+
+/* 추천북마크 */
+.MC_bookmark {width: 48.6%; border-radius: 1rem; background: #fff; padding: 1.5rem; box-shadow: 0 0 0.8rem rgba(59,193,204,0.2);}
+.MC_bookmark .bookmark_list {margin-top: 1rem;}
+.MC_bookmark .bookmark_list ul {display: flex; flex-wrap: wrap; gap: 0.85rem 1rem; }
+.MC_bookmark .bookmark_list li {width: calc(33.3% - calc((1rem * 2) / 3));}
+.MC_bookmark .bookmark_list a {display: flex; align-items: center; justify-content: center; height: 3rem; padding: 0 0.5rem; border-radius: 0.4rem; border: 1px solid #D9D9D9; transition: all 0.2s;}
+.MC_bookmark .bookmark_list a img {max-width: 100%; max-height: 100%;}
+/* 추천북마크 - active */
+.MC_bookmark .bookmark_list a:hover,
+.MC_bookmark .bookmark_list a:focus {border-color: #4177D7;}
+
+
+/* 반응형 */
+@media (max-width: 1440px) {
+	/* 우리 학교 일정 */
+	.MC_sche { width: calc(100% - 23.75rem);}
+
+	/* 나의 신청현황 */
+	.MC_apply .apply_list_wrap {width: calc(100% + 1.5rem); margin-left: -0.75rem;}
+	.MC_apply .apply_box {width: calc(25% - 1.65rem); margin: 0 0.75rem;}
+}
+
+@media (max-width: 1240px) {
+	.MC_wrap1 {flex-direction: column; height: auto;}
+	.MC_wrap2 {margin-top: 2rem;}
+	.MC_wrap3 {flex-direction: column; margin-top: 2rem;}
+
+	/* 사용자정보 */
+	.MC_user {display: flex; justify-content: space-between; width: 100%; height: auto; padding: 1.25rem;}
+	.user_info {flex: 1;}
+	.user_btn {margin-top: 0; flex-direction: column; justify-content: center;}
+	.user_btn a {width: 100%; height: 2.7rem;}
+
+  /* 우리 학교 일정 */
+	.MC_sche { width: 100%; margin-top: 2rem; }
+	.MC_sche .sche_list { width: 58%; }
+
+	/* 공지사항 */
+	.MC_notice {width: 100%;}
+
+	/* 추천북마크 */
+	.MC_bookmark {width: 100%; margin-top: 1rem;}
+}
+
+@media screen and (max-width: 1024px) {
+	#container {padding: 1.5rem 0;}
+
+	/* common */
+	h2.heading {font-size: 1.15rem;}
+	h2.heading img {max-width: 1.75rem;}
+	.btn_more1 {width: 1.8rem; height: 1.8rem; font-size: 0.9rem;}
+
+	.MC_wrap2 {margin-top: 1.25rem;}
+	.MC_wrap3 {margin-top: 1.25rem;}
+
+	/* 사용자정보 */
+	.MC_user {padding: 1rem;}
+	.user_info .user_img {width: 6.25rem; height: 6.25rem;}
+	.user_info .user_img img {max-width: 80%;}
+	.user_info .user_txt .user_nm {font-size: 1.15rem; margin-bottom: 0.75rem;}
+	.user_info .user_txt li ~ li {margin-top: 0.35rem;}
+	.user_btn a {height: 2.25rem;}
+
+  /* 우리 학교 일정 */
+	.MC_sche { margin-top: 1.5rem; }
+	.MC_sche .sche_calendar .cLdtop > a { width: 1.5rem; height: 1.5rem;}
+	.MC_sche .sche_calendar .cLdtop > span { font-size: 1rem; }
+	.MC_sche .sche_calendar .cLd > table > thead > tr { height: 1.6rem; }
+	.MC_sche .sche_calendar .cLd > table > tbody { height: 8.5rem; }
+	.MC_sche .sche_calendar .cLd > table > tbody > tr:first-child > td { padding-top: 0.25rem; }
+	.MC_sche .sche_calendar .cLd > table > tbody td { font-size: 0.75rem; }
+	.MC_sche .sche_calendar .cLd > table > tbody td > a { width: 1.4rem; height: 1.4rem;}
+	.MC_sche .sche_list .tit_wrap .today {font-size: 0.8rem;}
+	.MC_sche .sche_list .tit_wrap .today::before {height: 0.65rem;}
+	.MC_sche .sche_list .calLst { margin-top: 0.75rem;}
+	.MC_sche .sche_list .calLst ul {height: 11.25rem;}
+	.MC_sche .sche_list .calLst li {font-size: 0.85rem; padding: 0.65rem 0;}
+	.MC_sche .sche_list .calLst li .badge {width: 3.5rem; line-height: 1.35rem; font-size: 0.75rem;}
+	.MC_sche .sche_list .calLst li .date {margin-left: 0.5rem; font-size: 0.75rem;}
+
+	/* 나의 신청현황 */
+	.MC_apply .control a:not(.btn_more1) {width: 1.8rem; height: 1.8rem;}
+	.MC_apply .apply_list_wrap {margin-top: 0.75rem; width: calc(100% + 1rem); height: 10rem; margin-left: -0.5rem;}
+	.MC_apply .apply_box {width: calc(25% - 1.15rem); height: 100%; margin: 0 0.5rem; padding: 0.75rem 1rem;}
+	.MC_apply .apply_box h3 {font-size: 0.95rem;}
+	.MC_apply .apply_box .btn_more2 {width: 1.5rem; height: 1.5rem;}
+	.MC_apply .apply_list {height: calc(100% - 2rem); margin-top: 0.5rem; padding: 0.5rem 0.7rem;}
+	.MC_apply .apply_list li a { font-size: 0.8rem;}
+	.MC_apply .apply_list .reserve {padding: 0.35rem 0.6rem;}
+	.MC_apply .apply_list .reserve .date {color: #666;}
+	.MC_apply .apply_list .reserve .date em ~ em {margin-left: 0.8rem;}
+	.MC_apply .apply_list .reserve .tit { font-size: 0.85rem; margin-top: 0.65rem;}
+	.MC_apply .apply_list .reserve .state {line-height: 1.4rem; font-size: 0.75rem; margin-top: 0.75rem;}
+
+	/* 공지사항 */
+	.MC_notice .notice_list {margin-top: 0.25rem;}
+	.MC_notice .notice_list li a {height: 2.75rem;}
+	.MC_notice .notice_list li a .badge {width: 3rem; line-height: 1.35rem; font-size: 0.75rem;}
+	.MC_notice .notice_list li a p {font-size: 0.85rem;}
+	.MC_notice .notice_list li a .date {margin-left: 0.5rem; font-size: 0.75rem;}
+
+	/* 추천북마크 */
+	.MC_bookmark {padding: 0.5rem 1rem 1rem;}
+	.MC_bookmark .bookmark_list {margin-top: 0.75rem;}
+	.MC_bookmark .bookmark_list ul {display: flex; flex-wrap: wrap; gap: 0.75rem 0.9rem; }
+	.MC_bookmark .bookmark_list a {height: 2.75rem;}
+	
+}
+
+@media screen and (max-width: 768px) {
+  
+}
+
+@media screen and (max-width: 680px) {
+	/* common */
+	h2.heading {font-size: 1.1rem;}
+	h2.heading img {max-width: 1.5rem;}
+
+	/* 우리 학교 일정 */
+	.MC_sche { flex-wrap: wrap; }
+	.MC_sche .sche_calendar { width: 100%; }
+	.MC_sche .sche_list { width: 100%; margin-top: 1rem; }
+	.MC_sche .sche_list .calLst ul {height: 8.5rem;}
+}	
+
+@media screen and (max-width: 580px) {
+	/* 사용자정보 */
+	.MC_user {flex-direction: column;}
+	.user_btn {margin-top: 1rem; flex-direction: row; justify-content: space-between;}
+  
+	/* 추천북마크 */
+	.MC_bookmark .bookmark_list ul {gap: 0.6rem 0.7rem; }
+	.MC_bookmark .bookmark_list li {width: calc(50% - 0.35rem);}
+}
+
+@media screen and (max-width: 480px) {
+  
+}
+
+@media screen and (max-width: 440px) {
+	/* 사용자정보 */
+	.user_info .user_img {display: none;}
+	.user_info .user_txt .user_nm {margin-bottom: 0.5rem;}
+	.user_btn {flex-direction: column; justify-content: center;}
+}
+
+@media screen and (max-width: 380px) {
+	/* common */
+	.btn_more1 {width: 1.6rem; height: 1.6rem; font-size: 0.85rem;}
+
+  /* 우리 학교 일정 */
+  .MC_sche .tit_wrap {flex-direction: column; align-items: start}
+	.MC_sche .sche_list .tit_wrap .today {margin-top: 0.25rem; margin-left: auto;}
+	.MC_sche .sche_list .calLst li .date {display: none;}
+
+	/* 나의 신청현황 */
+	.MC_apply .control a:not(.btn_more1) {width: 1.6rem; height: 1.6rem; font-size: 0.85rem;}
+
+	/* 공지사항 */
+	.MC_notice .notice_list li a .date {display: none;}
+
+	/* 추천북마크 */
+	.MC_bookmark .bookmark_list ul {gap: 0.5rem; }
+	.MC_bookmark .bookmark_list li {width: 100%;}
+	.MC_bookmark .bookmark_list a {height: 2.25rem; padding: 0.25rem;}
+}	
+
+@media (max-width: 320px) { 
+  
+}

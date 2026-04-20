@@ -1,0 +1,141 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "기타",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "그린 민트",
+          "labelColor": "rgba(0, 188, 132, 1)",
+          "colors": {
+            "colorBackground": "rgba(0, 188, 132, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorMoreText": "rgba(0, 0, 0, 1)",
+            "colorMoreBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "라일락 핑크",
+          "labelColor": "rgba(213, 183, 255, 1)",
+          "colors": {
+            "colorBackground": "rgba(213, 183, 255, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)",
+            "colorMoreBackground": "rgba(156, 82, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "코발트 블루",
+          "labelColor": "rgba(108, 103, 239, 1)",
+          "colors": {
+            "colorBackground": "rgba(108, 103, 239, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorMoreText": "rgba(71, 71, 71, 1)",
+            "colorMoreBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "페일 바이올렛",
+          "labelColor": "rgba(236, 207, 255, 1)",
+          "colors": {
+            "colorBackground": "rgba(236, 207, 255, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorMoreText": "rgba(71, 71, 71, 1)",
+            "colorMoreBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "미드나잇 네이비",
+          "labelColor": "rgba(66, 56, 192, 1)",
+          "colors": {
+            "colorBackground": "rgba(66, 56, 192, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorMoreText": "rgba(71, 71, 71, 1)",
+            "colorMoreBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "허니 코랄",
+          "labelColor": "rgba(255, 144, 134, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 144, 134, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorMoreText": "rgba(71, 71, 71, 1)",
+            "colorMoreBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "딥 퍼플",
+          "labelColor": "rgba(108, 67, 152, 1)",
+          "colors": {
+            "colorBackground": "rgba(108, 67, 152, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorMoreText": "rgba(71, 71, 71, 1)",
+            "colorMoreBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "페일 코랄",
+          "labelColor": "rgba(255, 169, 169, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 169, 169, 1)",
+            "colorText": "rgba(227, 84, 84, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)",
+            "colorMoreBackground": "rgba(235, 117, 117, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-link",
+      "name": "target",
+      "label": "링크",
+      "options": []
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "학교알리미"
+    },
+    {
+      "type": "text",
+      "name": "subTitle",
+      "label": "부제목",
+      "default": "학교의 모든 정보를 한눈에"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorMoreBackground",
+      "label": "더보기 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorMoreText",
+      "label": "더보기 텍스트 색상"
+    }
+  ]
+}

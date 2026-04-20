@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_im_instt">
+
+	<sql id ="selectInsttList">
+		SELECT  INSTT_CODE
+		       ,INSTT_NM
+		       ,INSTT_TY
+		       ,INSTT_GRAD
+		       ,INSTT_LEVEL
+		       ,MOPAS_CODE
+		       ,UPPER_INSTT_CODE
+		       ,UPPER_INSTT_NM
+		       ,UPPER_MOPAS_CODE
+		       ,BSIS_INSTT_CODE
+		       ,BSIS_INSTT_NM
+		       ,BSIS_MOPAS_CODE
+		       ,FOND
+		       ,AREA
+		       ,MARK_AT
+		  FROM  TAP_IM_INSTT_MANAGE 
+		 WHERE  1 = 1
+		   AND INSTT_LEVEL = '2'
+		 <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		   AND  ( INSTT_NM like '%'||#{srchTxt}||'%' or INSTT_CODE like '%'||#{srchTxt}||'%' )
+		 </if>
+		 
+		 <if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+         AND	INSTT_GRAD NOT IN ('apple')
+        </if>
+        
+		 <if test="@MybatisUtils@isNotEmpty(insttCode)">
+	     AND   ( INSTT_CODE =  #{insttCode}
+	     
+                    OR  UPPER_INSTT_CODE = #{upperInsttCode}
+                    OR  BSIS_INSTT_CODE = #{bsisInsttCode}
+                    
+               	)
+         </if>
+         
+	     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+	     AND   ( 
+<!-- 	     		INSTT_GRAD IS NULL -->
+	     
+<!-- 	     		 <if test="@MybatisUtils@isNotEmpty(dtnt)"> -->
+<!-- 	                OR INSTT_GRAD = #{dtnt} -->
+<!-- 	             </if> -->
+<!-- 	             <if test="@MybatisUtils@isNotEmpty(elesch)"> -->
+<!-- 	                OR INSTT_GRAD = #{elesch} -->
+<!-- 	             </if> -->
+<!-- 	             <if test="@MybatisUtils@isNotEmpty(mskul)">     -->
+<!-- 	                OR INSTT_GRAD = #{mskul} -->
+<!-- 	             </if>  -->
+<!-- 	             <if test="@MybatisUtils@isNotEmpty(hgschl)"> -->
+<!-- 	                OR INSTT_GRAD = #{hgschl} -->
+<!-- 	             </if> -->
+<!-- 	             <if test="@MybatisUtils@isNotEmpty(kndrgr)">      -->
+<!-- 	                OR INSTT_GRAD = #{kndrgr} -->
+<!-- 	             </if> -->
+<!-- 	             <if test="@MybatisUtils@isNotEmpty(spcl)"> -->
+<!-- 	                OR INSTT_GRAD = #{spcl} -->
+<!-- 	             </if> -->
+
+				INSTT_GRAD = #{insttGrad}
+	             
+	           )
+	     </if>
+	     
+	</sql>
+	
+	<!-- 기관 리스트 조회 -->
+    <select id="selectInsttList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectInsttList" /> 
+    </select>
+    
+	<!-- 기관 정보 조회 -->
+    <select id="selectInsttInfo" parameterType="egovMap" resultType="egovMap">
+		SELECT  INSTT_CODE
+		       ,INSTT_NM
+		       ,INSTT_TY
+		       ,INSTT_GRAD
+		       ,INSTT_LEVEL
+		       ,MOPAS_CODE
+		       ,UPPER_INSTT_CODE
+		       ,UPPER_INSTT_NM
+		       ,UPPER_MOPAS_CODE
+		       ,BSIS_INSTT_CODE
+		       ,BSIS_INSTT_NM
+		       ,BSIS_MOPAS_CODE
+		       ,FOND
+		       ,AREA
+		       ,MARK_AT
+		  FROM  TAP_IM_INSTT_MANAGE
+		  WHERE 1 = 1
+		 <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		   AND  INSTT_CODE = #{insttCode} 
+		 </if>
+		 <if test="@MybatisUtils@isNotEmpty(insttNm)">
+		   AND  INSTT_NM = #{insttNm} 
+		 </if>
+    </select>
+    
+     <!-- 기관 리스트  조회(페이징) -->
+    <select id="selectInsttListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        			,ROW_NUMBER() OVER() as rsn
+        			,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectInsttList" /> 
+				) PO 
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+     <!--기관 리스트 조회(페이징 전체 카운트) -->
+    <select id="selectInsttListPagingCount" parameterType="map" resultType="int">
+    	SELECT  COUNT(*)
+	      FROM  TAP_IM_INSTT_MANAGE 
+	     WHERE  1 = 1
+	      AND INSTT_LEVEL = '2'
+	     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		   AND  ( INSTT_NM like '%'||#{srchTxt}||'%' or INSTT_CODE like '%'||#{srchTxt}||'%' )
+		 </if>
+		 <if test="@MybatisUtils@isNotEmpty(gradVal)">
+		   AND  INSTT_GRAD = #{gradVal}  
+		 </if>
+		 <if test="@MybatisUtils@isNotEmpty(insttLevel)">
+		  <choose>
+		   <when test="insttLevel == 1">
+		   AND  INSTT_LEVEL = #{insttLevel}::NUMERIC
+		   </when>
+		   <when test="insttLevel == 2">
+		   AND  INSTT_LEVEL = #{insttLevel}::NUMERIC
+		   </when>
+		   <when test="insttLevel == 3">
+		   AND  INSTT_LEVEL = #{insttLevel}::NUMERIC
+		   </when>
+		   </choose>
+		 </if>
+    </select>
+    
+    <!-- 기관 추가 -->
+    <insert id="sch_im_instt.insertInsttInfo" parameterType="egovMap">
+		INSERT INTO TAP_IM_INSTT_MANAGE
+		 (
+			 INSTT_CODE      
+			,INSTT_NM        
+			,INSTT_TY        
+			,INSTT_GRAD      
+			,INSTT_LEVEL     
+			,MOPAS_CODE      
+			,UPPER_INSTT_CODE
+			,UPPER_INSTT_NM  
+			,UPPER_MOPAS_CODE
+			,BSIS_INSTT_CODE 
+			,BSIS_INSTT_NM   
+			,BSIS_MOPAS_CODE 
+			,FOND
+			,AREA
+			,MARK_AT
+		 ) VALUES (
+			 #{insttCode}
+			,#{insttNm}
+			,#{insttTy}
+			,#{insttGrad}
+			,#{insttLevel}::NUMERIC
+			,#{mopasCode}
+			,#{upperInsttCode}
+			,#{upperInsttNm}
+			,#{upperMopasCode}
+			,#{bsisInsttCode}
+			,#{bsisInsttNm}
+			,#{bsisMopasCode}
+			,#{fond}
+			,#{area}
+			,#{markAt}
+		 )    	
+    </insert>
+    
+    <!-- 기관 정보 수정 -->
+    <update id="updateInsttInfo" parameterType="egovMap">
+		UPDATE  TAP_IM_INSTT_MANAGE
+		   SET  INSTT_NM         = #{insttNm}            
+		       ,INSTT_TY         = #{insttTy}       
+		       ,INSTT_GRAD       = #{insttGrad}   
+		       ,INSTT_LEVEL      = #{insttLevel}::NUMERIC
+		       ,MOPAS_CODE       = #{mopasCode}
+		       ,UPPER_INSTT_CODE = #{upperInsttCode}
+		       ,UPPER_INSTT_NM   = #{upperInsttNm}
+		       ,UPPER_MOPAS_CODE = #{upperMopasCode}
+		       ,BSIS_INSTT_CODE  = #{bsisInsttCode}
+		       ,BSIS_INSTT_NM    = #{bsisInsttNm}
+		       ,BSIS_MOPAS_CODE  = #{bsisMopasCode}
+		       ,FOND			 = #{fond}
+		       ,AREA			 = #{area}
+		       ,MARK_AT          = #{markAt}
+		 WHERE  INSTT_CODE = #{insttCode}
+    </update>
+    
+    <!-- 기관 삭제 -->
+    <delete id="deleteInsttInfo" parameterType="egovMap">
+    	DELETE  
+    	  FROM  TAP_IM_INSTT_MANAGE
+    	 WHERE  INSTT_CODE = #{insttCode} 
+    </delete>
+    
+    
+    <!-- 기관구분리스트 조회 -->
+    
+    <select id="insttGradList" parameterType="map" resultType="egovMap">
+    	SELECT * 
+    	FROM TAP_CD_CMMNCODE_DETAIL 
+    	WHERE CMMN_CODE = 'insttGrad'
+    	AND USE_AT = 'Y'
+    </select>
+
+</mapper>

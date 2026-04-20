@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_ms_sbscrb">
+	<sql id="select_query">
+		SELECT REQST_SN
+			 , A.SYS_ID
+			 , A.SCHUL_AREA_NM
+			 , A.SCHUL_NM
+		     , A.CLAS_CODE
+		     , CASE WHEN B.CLAS_GRADE_CODE NOT IN ('00', '07', '99') THEN B.CLAS_GROUP_CLASS || ' ' || B.CLAS_NM 
+		 			ELSE B.CLAS_NM END CLAS_NM
+		     , A.MBER_ID
+		     , A.MBER_NM
+		     , A.MBER_PASSWORD
+		     , SUBSTR(A.BIRTHDAY, 1, 4) || '년' || SUBSTR(A.BIRTHDAY, 5, 2) || '월' || SUBSTR(A.BIRTHDAY, 7, 2) || '일' AS BIRTHDAY
+		     , CASE WHEN A.BIRTHDAY_CALENDAR = 'S' THEN '양력'
+		     		WHEN A.BIRTHDAY_CALENDAR = 'L' THEN '음력' END BIRTHDAY_CALENDAR
+		     , A.MBTLNUM
+		     , A.EMAIL
+		     , TO_CHAR(A.WRITNG_DE, 'YYYY-MM-DD') AS WRITNG_DE
+		     , TO_CHAR(A.CONFM_DE, 'YYYY-MM-DD') AS CONFM_DE
+		     , CONFM_AT
+		     , CASE WHEN CONFM_AT = '0' THEN '승인 처리 중 실패하였습니다.'
+		     		WHEN CONFM_AT = '1' THEN '승인 완료 되었습니다.'
+		     		WHEN CONFM_AT = '2' THEN '승인 대기중 입니다.'
+		     		WHEN CONFM_AT = '3' THEN '승인 취소하였습니다.'
+		     		WHEN CONFM_AT = '4' THEN '해당 사용자 정보는 삭제 되었습니다.'
+		     		WHEN CONFM_AT = '-1' THEN '필수 정보가 누락되었습니다.'
+		     		WHEN CONFM_AT = '-2' THEN '사용자 검증이 실패하였습니다.'
+		     		WHEN CONFM_AT = '-3' THEN '해당 세션정보가 비어있습니다.'
+		     		WHEN CONFM_AT = '-4' THEN '필수 정보 검증이 실패하였습니다.' END AS CONFM_MESSAGE
+		  FROM TAD_MS_SBSCRB_MBER A
+		  	 , TAP_CL_CLAS_MANAGE B
+			 , TAP_CL_CLAS_HMPG C
+ 			 , TAP_CL_CLAS_MBER D
+           WHERE A.SYS_ID = B.SYS_ID
+           AND A.CLAS_CODE = B.CLAS_CODE 
+           AND B.CLAS_CODE = C.CLAS_CODE
+           AND B.SYS_ID = C.SYS_ID
+           AND C.CLAS_HMPG_ID = D.CLAS_HMPG_ID
+           <if test="sysId != 'apple'">
+           AND C.CLAS_YEAR = #{clasYear}
+           AND C.CLAS_HMPG_ID = CAST(#{clasHmpgId} AS NUMERIC)
+           AND A.SYS_ID = #{sysId}
+           AND D.CLAS_MBER_ID = #{userInfo.mberId}
+           AND D.CLAS_AUTHOR_TY = '0'
+           AND D.CLAS_CONFM_AT='Y'
+           AND A.USE_AT IS NULL
+           
+           AND EXISTS (SELECT 1 
+                         FROM TAP_SM_SYS_MANAGE C 
+                        WHERE A.SYS_ID = C.SYS_ID)
+          </if>              
+
+	</sql>
+	
+	<!--  학급홈페이지 관리 시스템  리스트  -->
+    <select id="selectList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="select_query" /> 
+	 </select>
+	
+	<!-- 학급홈페이지 게시판  리스트 조회(페이징) -->
+    <select id="selectListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="select_query" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 학급홈페이지 게시판 리스트 조회(페이징 전체 카운트) -->
+    <select id="selectListPagingCount" parameterType="map" resultType="int">
+    	SELECT COUNT(1)
+		  FROM TAD_MS_SBSCRB_MBER A
+		 WHERE 1=1
+		 <if test="sysId != 'apple'">
+		   AND A.SYS_ID = #{sysId}
+		   AND EXISTS (SELECT 1 
+		                 FROM TAP_CL_CLAS_MANAGE B 
+		                WHERE B.CLAS_TCHER = #{userInfo.mberId}
+		                  AND B.CLAS_YEAR = TO_CHAR(CURRENT_TIMESTAMP,'YYYY')
+		                  AND A.SYS_ID = B.SYS_ID 
+		                  AND A.CLAS_CODE = B.CLAS_CODE )
+		   AND EXISTS (SELECT 1 
+		                 FROM TAP_SM_SYS_MANAGE B 
+		                WHERE A.SYS_ID = B.SYS_ID)
+		 </if>
+    </select>
+    
+    <select id="selectInfo" parameterType="map" resultType="egovMap">
+    	SELECT REQST_SN
+			 , SYS_ID
+			 , CLAS_CODE
+			 , MBER_ID
+			 , MBER_NM
+			 , MBER_PASSWORD
+			 , BIRTHDAY
+			 , BIRTHDAY_CALENDAR
+			 , MBTLNUM
+			 , EMAIL
+			 , STPLAT_CHOISE_AT
+			 , SCHUL_NM
+			 , SCHUL_AREA_CODE
+			 , SCHUL_AREA_NM
+			 , CONFM_AT
+			 , CONFM_ID
+			 , CONFM_IP
+			 , CONFM_DE
+			 , WRITNG_DE
+    	  FROM TAD_MS_SBSCRB_MBER A
+    	 WHERE 1=1
+    	   AND A.REQST_SN = #{reqstSn}::numeric
+		   AND EXISTS (SELECT 1 
+		                 FROM TAP_SM_SYS_MANAGE B 
+		                WHERE A.SYS_ID = B.SYS_ID )
+		<if test="sysId != 'apple'">
+    	   AND A.SYS_ID = #{sysId}
+    	   <!-- AND EXISTS (SELECT 1 
+		                 FROM TAP_CL_CLAS_MANAGE B 
+		                WHERE B.CLAS_YEAR = TO_CHAR(CURRENT_TIMESTAMP,'YYYY')
+		                  AND A.SYS_ID = B.SYS_ID 
+		                  AND A.CLAS_CODE = B.CLAS_CODE 
+                          AND B.CLAS_TCHER = #{userInfo.mberId}
+                          )
+           -->
+           AND EXISTS (SELECT 1 
+       				FROM TAP_CL_CLAS_HMPG A, TAP_CL_CLAS_MBER B 
+       				WHERE A.CLAS_HMPG_ID = #{clasHmpgId}::numeric
+       				AND A.CLAS_HMPG_ID = B.CLAS_HMPG_ID 
+       				AND B.CLAS_AUTHOR_TY = '0' 
+       				AND B.CLAS_MBER_ID = #{mberId})
+		</if>
+    </select> 
+	
+	<update id="insert" parameterType="map">
+		<selectKey keyProperty="seq" resultType="java.lang.Integer" order="BEFORE">
+			SELECT NEXTVAL('SEQ_REQST_SN')
+		</selectKey>
+		INSERT INTO TAD_MS_SBSCRB_MBER
+		(REQST_SN, SYS_ID, CLAS_CODE, MBER_ID, MBER_NM, MBER_PASSWORD, BIRTHDAY, BIRTHDAY_CALENDAR, MBTLNUM, EMAIL, STPLAT_CHOISE_AT, SCHUL_NM, SCHUL_AREA_CODE, SCHUL_AREA_NM, CONFM_AT,WRITNG_DE)
+		VALUES
+		(#{seq},
+		 #{school_id}, 
+		 #{classroom_id}, 
+		 #{id}, 
+		 #{name}, 
+		 #{pwd}, 
+		 #{birthday}, 
+		 #{birthday_calendar}, 
+		 #{phonenum}, 
+		 #{email}, 
+		 #{agreement}, 
+		 #{school_name},
+		 #{school_district}, 
+		 CASE WHEN #{school_district} = '{38}' THEN '거제'
+		 	  WHEN #{school_district} = '{48}' THEN '거창'
+			  WHEN #{school_district} = '{43}' THEN '고성'
+			  WHEN #{school_district} = '{36}' THEN '김해'
+			  WHEN #{school_district} = '{44}' THEN '남해'
+			  WHEN #{school_district} = '{37}' THEN '밀양'
+			  WHEN #{school_district} = '{35}' THEN '사천'
+			  WHEN #{school_district} = '{46}' THEN '산청'
+			  WHEN #{school_district} = '{39}' THEN '양산'
+			  WHEN #{school_district} = '{40}' THEN '의령'
+			  WHEN #{school_district} = '{33}' THEN '진주'
+			  WHEN #{school_district} = '{42}' THEN '창녕'
+			  WHEN #{school_district} = '{32}' THEN '창원'
+			  WHEN #{school_district} = '{34}' THEN '통영'
+			  WHEN #{school_district} = '{45}' THEN '하동'
+			  WHEN #{school_district} = '{41}' THEN '함안'
+			  WHEN #{school_district} = '{47}' THEN '함양'
+			  WHEN #{school_district} = '{49}' THEN '합천' END, 
+		 '2',
+          CURRENT_TIMESTAMP)
+        
+	</update>
+	
+	<update id="deleteMber" parameterType="map">
+	UPDATE TAD_MS_SBSCRB_MBER
+	SET USE_AT = 'N'
+	WHERE REQST_SN =#{reqstSn}
+	</update>
+	<update id="updateStatus" parameterType="map">
+	UPDATE TAD_MS_SBSCRB_MBER
+	   SET CONFM_AT = #{resultCode}
+	   <if test="resultCode == '1'">
+	     , CONFM_DE = CURRENT_TIMESTAMP
+	   </if>
+	 WHERE 1=1
+	   AND REQST_SN = #{reqstSn}
+	   AND MBER_ID = #{mberId}
+	   AND SYS_ID = #{sysId}
+	</update>
+	
+	<select id="selectMberClas" parameterType="map" resultType="egovMap">
+	SELECT SYS_ID,CLAS_HMPG_ID,CLAS_CODE
+		FROM TAP_CL_CLAS_HMPG
+		WHERE CLAS_HMPG_ID IN 
+		(
+			SELECT CLAS_HMPG_ID
+			FROM TAP_CL_CLAS_MBER
+			WHERE CLAS_MBER_ID= #{mberId}
+			AND CLAS_AUTHOR_TY='0'
+		)
+		AND CLAS_YEAR = #{clasYear}
+		AND SYS_ID = #{sysId} 
+    </select>
+    
+    <select id="selectCntClasSso" parameterType="map" resultType="int">
+	SELECT COUNT(*) FROM TAD_MS_SBSCRB_MBER
+		 WHERE SYS_ID = #{sysId}
+		 AND CLAS_CODE = #{clasCode} 
+    </select>
+    
+   	<select id="selectSbscrbInfo" parameterType="map" resultType="egovMap">
+    
+     SELECT  REQST_SN,SYS_ID,CLAS_CODE,MBER_ID,WRITNG_DE,CONFM_AT
+	FROM   TAD_MS_SBSCRB_MBER
+	WHERE  SYS_ID = #{sysId} 
+	 AND REQST_SN = #{reqstSn}
+      </select>
+    
+   
+</mapper>

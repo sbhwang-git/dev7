@@ -1,0 +1,44 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "기타",
+  "width": "33%",
+  "traits": [
+    {
+      "type": "form-link",
+      "name": "target",
+      "label": "링크",
+      "options": []
+    },
+    {
+      "type": "form-image",
+      "name": "image",
+      "label": "이미지 관리",
+      "default": "/static/builder/Widgets/custom_G11/image/sample.png"
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "[공연예정] 기타 트리오 - 여름을 노래하다"
+    },
+    {
+      "type": "text",
+      "name": "date",
+      "label": "날짜",
+      "default": "2025.08.12. 19:00"
+    },
+    {
+      "type": "text",
+      "name": "linkText",
+      "label": "링크 텍스트",
+      "default": "예약하러 가기"
+    },
+    {
+      "type": "color",
+      "name": "colorLink",
+      "label": "링크 색상",
+      "default": "rgba(113, 199, 125, 1)"
+    }
+  ]
+}

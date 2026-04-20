@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_qs_qustnr">
+
+<!-- 설문관리 시스템  리스트 sql-->
+	<sql id ="selectQustnrSmList">
+	  SELECT   IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+	          ,SM.SYS_NM
+	          ,SM.SYS_TY
+              ,( <include refid="selectQustnrStats" /> AND QM.SYS_ID = SM.SYS_ID ) AS TOTAL_CNT
+	    FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	   WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+         AND   SM.SYS_STTUS = 'O'
+	   <include refid="srchQustnrlSmList" /> 
+	ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!--  설문관리 시스템  리스트 통계 sql-->
+	<sql id ="selectQustnrStats">
+		SELECT COUNT(*)
+          FROM TAP_QS_QUSTNR_MANAGE QM
+         WHERE 1=1 
+	</sql>
+	
+	 <!--  설문관리 시스템  리스트 검색조건 sql-->
+	<sql id ="srchQustnrlSmList">
+	
+		 <include refid="sch_sm_sys.selectInsttInQry_SM" />
+	     <if test="@MybatisUtils@isNotEmpty(srchSmTxt)">
+	       AND  (  		 
+	       				 SM.SYS_NM like '%'||#{srchSmTxt}||'%'
+	              	  OR SM.SYS_TY like '%'||#{srchSmTxt}||'%' 
+	              	 
+	            )
+	    </if>
+	    
+	</sql>
+	
+	<!--  설문관리 시스템  리스트  -->
+    <select id="selectQustnrSmList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectQustnrSmList" /> 
+	 </select>
+	 	
+	<!-- 설문관리 시스템  리스트(페이징) -->
+    <select id="selectQustnrSmListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectQustnrSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 설문관리 시스템  리스트 (페이징 전체 카운트) -->
+    <select id="selectQustnrSmListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM  ( <include refid="selectQustnrSmList" /> ) A
+    </select>
+    
+
+	<resultMap id="clobMap" type="egovMap">
+        <result property="QUSTNR_CN" column="QUSTNR_CN" jdbcType="LONGVARCHAR" javaType="java.lang.String"/>
+    </resultMap>
+    
+	<sql id ="selectQustnrList">
+		SELECT   QUSTNR_SN
+				,QESTNR_SN
+				,SYS_ID
+				,QUSTNR_TITLE
+				,TO_CHAR(QUSTNR_BGNDE::DATE, 'YYYY/MM/DD') AS QUSTNR_BGNDE
+				,TO_CHAR(QUSTNR_ENDDE::DATE, 'YYYY/MM/DD') AS QUSTNR_ENDDE
+				,QRSPNS_AUTH
+				,QUSTNR_USID
+				,QUSTNR_USNM
+				,QUSTNR_USIP
+				,QUSTNR_USDT
+				,QUSTNR_CN
+				,QUSTNR_FLAG
+				,CASE
+					WHEN <![CDATA[ QUSTNR_ENDDE < CURRENT_TIMESTAMP ]]> THEN 'N'
+					WHEN <![CDATA[ QUSTNR_BGNDE > CURRENT_TIMESTAMP ]]> THEN 'W'
+					ELSE 'Y'
+				END CURR_AT
+		 FROM   TAP_QS_QUSTNR_MANAGE 
+	 <if test="@MybatisUtils@isNotEmpty(sysId)">
+		WHERE  SYS_ID = #{sysId}  
+     </if>
+     <if test="@MybatisUtils@isNotEmpty(srchQuTxt)">
+		  AND  ( QUSTNR_TITLE like '%'||#{srchQuTxt}||'%' or QUSTNR_USNM like '%'||#{srchQuTxt}||'%' or QUSTNR_USID like '%'||#{srchQuTxt}||'%'  )  
+     </if>
+     <if test="@MybatisUtils@isNotEmpty(homePage)">
+	  <![CDATA[
+		AND QUSTNR_BGNDE >= DATE_TRUNC('year', CURRENT_DATE)
+	  ]]>
+     </if>
+     <if test="@MybatisUtils@isNotEmpty(beginDt)">
+	  <![CDATA[
+	      AND  QUSTNR_BGNDE >= #{beginDt}::DATE
+		  AND  QUSTNR_BGNDE <=  #{endDt}::DATE
+	  ]]>
+     </if>
+	</sql>
+	
+	<!-- 설문 리스트 조회 -->
+    <select id="selectQustnrList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectQustnrList" /> 
+	 	ORDER BY QUSTNR_BGNDE,QUSTNR_SN
+    </select>
+    
+	<!-- 설문 정보 조회 -->
+    <select id="selectQustnrInfo" parameterType="map" resultMap="clobMap">
+        SELECT QU.QUSTNR_SN
+		      ,QU.QESTNR_SN
+		      ,QU.SYS_ID
+		      ,QU.QUSTNR_TITLE
+		      ,TO_CHAR(QU.QUSTNR_BGNDE, 'YYYY/MM/DD') AS QUSTNR_BGNDE
+		      ,TO_CHAR(QU.QUSTNR_ENDDE, 'YYYY/MM/DD') AS QUSTNR_ENDDE
+		      ,QU.QRSPNS_AUTH
+		      ,QU.RESULT_AUTH
+		      ,QU.QUSTNR_USID
+		      ,QU.QUSTNR_USNM
+		      ,QU.QUSTNR_USIP
+		      ,QU.QUSTNR_USDT
+		      ,QU.QUSTNR_CN
+		      ,QU.QUSTNR_FLAG
+		      ,QE.QESTNR_TITLE
+		      ,C1.CMMN_DETAIL_CODE   AS CMMN_DETAIL_CODE
+		      ,C1.CMMN_DETAIL_CODE_NM AS CMMN_DETAIL_CODE_NM
+		      ,C2.CMMN_DETAIL_CODE   AS CMMN_DETAIL_CODE2
+		      ,C2.CMMN_DETAIL_CODE_NM AS CMMN_DETAIL_CODE_NM2
+		FROM   TAP_QS_QUSTNR_MANAGE QU
+		JOIN   TAP_QS_QESTNR_MANAGE QE 
+		       ON QU.QESTNR_SN = QE.QESTNR_SN
+		LEFT JOIN TAP_CD_CMMNCODE_DETAIL C1 
+		       ON QU.QRSPNS_AUTH = C1.CMMN_DETAIL_CODE
+		LEFT JOIN TAP_CD_CMMNCODE_DETAIL C2 
+		       ON QU.RESULT_AUTH = C2.CMMN_DETAIL_CODE
+		WHERE  QU.QUSTNR_SN = #{qustnrSn}::NUMERIC
+    </select> 
+	
+     <!-- 설문 리스트  조회(페이징) -->
+    <select id="selectQustnrListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        			,ROW_NUMBER() OVER() as rsn
+        			,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectQustnrList" /> 
+				) PO 
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+     <!--설문 리스트 조회(페이징 전체 카운트) -->
+    <select id="selectQustnrListPagingCount" parameterType="map" resultType="int">
+    	SELECT COUNT(*)
+	    	
+	     FROM  TAP_QS_QUSTNR_MANAGE 
+	 <if test="@MybatisUtils@isNotEmpty(sysId)">
+		WHERE  SYS_ID = #{sysId}  
+     </if>
+     <if test="@MybatisUtils@isNotEmpty(srchQuTxt)">
+		  AND  ( QUSTNR_TITLE like '%'||#{srchQuTxt}||'%' or QUSTNR_USNM like '%'||#{srchQuTxt}||'%' or QUSTNR_USID like '%'||#{srchQuTxt}||'%'  )  
+     </if>
+     <if test="@MybatisUtils@isNotEmpty(beginDt)">
+	  <![CDATA[
+	      AND  TO_CHAR(QUSTNR_BGNDE, 'YYYY/MM/DD') >= #{beginDt}
+		  AND  TO_CHAR(QUSTNR_BGNDE, 'YYYY/MM/DD') <=  #{endDt}
+	  ]]>
+     </if>
+    </select>
+    
+    <!-- 설문 추가 -->
+    <insert id="insertQustnrInfo" parameterType="egovMap">
+		INSERT INTO TAP_QS_QUSTNR_MANAGE
+		 (
+			 QUSTNR_SN
+		    ,QESTNR_SN
+			,SYS_ID
+			,QUSTNR_TITLE
+			,QUSTNR_BGNDE
+			,QUSTNR_ENDDE
+			,QRSPNS_AUTH
+			,QUSTNR_CN
+			,QUSTNR_USID
+			,QUSTNR_USNM
+			,QUSTNR_USIP
+			,QUSTNR_USDT
+			,RESULT_AUTH
+			,QUSTNR_FLAG
+		 )
+		VALUES
+		 (
+			 NEXTVAL('SEQ_QUSTNR_SN')
+			,#{qestnrSn}::NUMERIC
+			,#{sysId}
+			,#{qustnrTitle}
+			,TO_DATE(#{beginDt}, 'YYYY/MM/DD')
+			,TO_DATE(#{endDt}, 'YYYY/MM/DD')
+			,#{qrspnsAuth}
+			,#{qustnrCn}
+			,#{qustnrUsid}
+			,#{qustnrUsnm}
+			,#{qustnrUsip}
+			,CURRENT_TIMESTAMP
+			,#{resultAuth}
+			,#{qustnrFlag}
+		 )    	
+    </insert>
+    
+    <!-- 설문 문항 수정 -->
+    <update id="updateQustnrInfo" parameterType="egovMap">
+     UPDATE  TAP_QS_QUSTNR_MANAGE
+		SET  SYS_ID        =  #{sysId}
+			,QUSTNR_TITLE  =  #{qustnrTitle}
+			,QUSTNR_BGNDE  =  TO_DATE(#{beginDt}, 'YYYY/MM/DD')
+			,QUSTNR_ENDDE  =  TO_DATE(#{endDt}, 'YYYY/MM/DD')
+			,QRSPNS_AUTH   =  #{qrspnsAuth}
+			,QUSTNR_CN     =  #{qustnrCn}
+			,QESTNR_SN     =  #{qestnrSn}::NUMERIC
+			,RESULT_AUTH   =  #{resultAuth}
+			,QUSTNR_FLAG   =  #{qustnrFlag}
+      WHERE  QUSTNR_SN = #{qustnrSn}::NUMERIC
+    </update>
+    
+    <!-- 설문 삭제 -->
+    <delete id="deleteQustnrInfo" parameterType="egovMap">
+    	DELETE FROM TAP_QS_QUSTNR_MANAGE
+    	 WHERE QUSTNR_SN = #{qustnrSn}::NUMERIC 
+    </delete>
+    
+    <!-- 설문 응답자, 응답 삭제 -->
+    <delete id="deleteQrspnsInfo" parameterType="egovMap">
+		DELETE FROM TAP_QR_QRSPNS_RESULT A
+		USING TAP_QR_QRSPNS_MBER B
+		WHERE A.QRT_SN = B.QRT_SN
+		AND A.QUSTNR_SN = #{qustnrSn}::NUMERIC 
+    </delete>
+    
+
+</mapper>

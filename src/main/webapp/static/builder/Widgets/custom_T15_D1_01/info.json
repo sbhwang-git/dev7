@@ -1,0 +1,120 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "기타",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "라임 그린",
+          "labelColor": "rgba(195, 255, 94, 1)",
+          "colors": {
+            "colorPoint": "rgba(195, 255, 94, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "비비드 핑크",
+          "labelColor": "rgba(255, 97, 173, 1)",
+          "colors": {
+            "colorPoint": "rgba(255, 97, 173, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "브라이트 오렌지",
+          "labelColor": "rgba(255, 75, 0, 1)",
+          "colors": {
+            "colorPoint": "rgba(255, 75, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "라일락 블루",
+          "labelColor": "rgba(163, 164, 255, 1)",
+          "colors": {
+            "colorPoint": "rgba(163, 164, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "아쿠아 블루",
+          "labelColor": "rgba(34, 215, 255, 1)",
+          "colors": {
+            "colorPoint": "rgba(34, 215, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(43, 174, 255, 1)",
+          "colors": {
+            "colorPoint": "rgba(43, 174, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "코랄 레드",
+          "labelColor": "rgba(255, 71, 53, 1)",
+          "colors": {
+            "colorPoint": "rgba(255, 71, 53, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "페일 블루",
+          "labelColor": "rgba(169, 189, 255, 1)",
+          "colors": {
+            "colorPoint": "rgba(169, 189, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-link",
+      "name": "target",
+      "label": "링크",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "강조 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveText",
+      "label": "활성 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "form-image",
+      "name": "image",
+      "label": "이미지 관리",
+      "default": "/static/builder/Widgets/custom_T15_D1_01/image/img_01.png"
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "ADMISSION GUIDE"
+    },
+    {
+      "type": "text",
+      "name": "description",
+      "label": "설명",
+      "default": "열정과 꿈을 이어갈 새로운 시작을 안내합니다."
+    },
+    {
+      "type": "text",
+      "name": "linkText",
+      "label": "링크텍스트",
+      "default": "입학 안내"
+    }
+  ]
+}

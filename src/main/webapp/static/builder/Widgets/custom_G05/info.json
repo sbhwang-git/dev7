@@ -1,0 +1,68 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "기타",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "linkText01",
+      "label": "첫 번째 아이템 분류",
+      "default": "LINK"
+    },
+    {
+      "type": "text",
+      "name": "prefixText01",
+      "label": "첫 번째 아이템 소제목",
+      "default": "유아교육원"
+    },
+    {
+      "type": "text",
+      "name": "nameDprtm01",
+      "label": "첫 번째 아이템 제목",
+      "default": "김해체험분원"
+    },
+    {
+      "type": "form-link",
+      "name": "link01",
+      "label": "첫 번째 아이템 링크",
+      "options": []
+    },
+    {
+      "type": "form-image",
+      "name": "image01",
+      "label": "첫 번째 아이템 이미지 관리",
+      "default": "/static/builder/Widgets/custom_G05/image/img_01.png"
+    },
+    {
+      "type": "text",
+      "name": "linkText02",
+      "label": "두 번째 아이템 분류",
+      "default": "LINK"
+    },
+    {
+      "type": "text",
+      "name": "prefixText02",
+      "label": "두 번째 아이템 소제목",
+      "default": "유아교육원"
+    },
+    {
+      "type": "text",
+      "name": "nameDprtm02",
+      "label": "두 번째 아이템 제목",
+      "default": "진주체험분원"
+    },
+    {
+      "type": "form-link",
+      "name": "link02",
+      "label": "두 번째 아이템 링크",
+      "options": []
+    },
+    {
+      "type": "form-image",
+      "name": "image02",
+      "label": "두 번째 아이템 이미지 관리",
+      "default": "/static/builder/Widgets/custom_G05/image/img_02.png"
+    }
+  ]
+}

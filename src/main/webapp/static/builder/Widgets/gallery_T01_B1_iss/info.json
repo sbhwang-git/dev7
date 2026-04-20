@@ -1,0 +1,26 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "맞춤형",
+  "secondaryCategory": "iss",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "포토갤러리"
+    },
+    {
+      "type": "textarea",
+      "name": "description",
+      "label": "안내글",
+      "default": "우리 아이들이 활동하는 모습을 이곳에서 확인하세요.",
+      "reference": "최대 2줄 출력 가능합니다. 다만, 일부 너비의 칸과 일부 기기 화면에서는 출력되지 않을 수 있습니다."
+    },
+    {
+      "type": "form-list-gallery",
+      "name": "target",
+      "label": "게시판"
+    }
+  ]
+}

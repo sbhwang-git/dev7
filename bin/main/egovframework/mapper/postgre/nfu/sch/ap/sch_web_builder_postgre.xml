@@ -1,0 +1,660 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_web_builder">
+
+	<resultMap type="egovMap" id="clobMap">
+		<result property="NTT_CN" column="NTT_CN" javaType="java.lang.String" jdbcType="CLOB" />
+		<result property="WBLD_DATA" column="WBLD_DATA" javaType="java.lang.String" jdbcType="CLOB" />
+		<result property="wbldData" column="wbldData" javaType="java.lang.String" jdbcType="CLOB" />
+	</resultMap>
+	     
+	<!-- 템플릿 조회 -->
+    <select id="selectTmplatInfo" parameterType="map" resultType="egovMap">
+        SELECT
+            WBLD_SN AS "wbldSn",
+            SYS_ID AS "sysId",
+            WBLD_ID AS "wbldId",
+            WBLD_NM AS "wbldNm",
+            COALESCE(WBLD_DATA::text, '') AS "wbldData",
+            USE_AT AS "useAt",
+            REG_DT AS "regDt",
+            REG_ID AS "regId",
+            UPDT_DT AS "updtDt",
+            UPDT_ID AS "updtId",
+            UTIL_BG_COLOR AS "utilBgColor",
+            UTIL_TEXT_COLOR AS "utilTextColor",
+            MENU_BG_COLOR AS "menuBgColor",
+            MENU_TEXT_COLOR AS "menuTextColor",
+            MENU_ACTIVE_COLOR AS "menuActiveColor"
+        FROM
+            TAP_WB_WBLD_MANAGE
+        WHERE
+            SYS_ID = #{sysId}
+    </select>
+    
+    <!-- 템플릿 등록 -->
+    <insert id="insertTmplat" parameterType="map">
+    	<selectKey keyProperty="wbldSn" resultType="java.lang.Integer" order="BEFORE">
+            SELECT NEXTVAL('SEQ_WBLD_SN')
+        </selectKey>
+        INSERT INTO TAP_WB_WBLD_MANAGE (
+        	WBLD_SN,
+            SYS_ID,
+            WBLD_ID,
+            WBLD_NM,
+            WBLD_DATA,
+            USE_AT,
+            REG_DT,
+            REG_ID,
+            UPDT_DT,
+            UPDT_ID,
+            UTIL_BG_COLOR,
+            UTIL_TEXT_COLOR,
+            MENU_BG_COLOR,
+            MENU_TEXT_COLOR,
+            MENU_ACTIVE_COLOR
+        ) VALUES (
+            #{wbldSn},
+            #{sysId},
+            #{wbldId},
+            #{wbldNm},
+            #{wbldData},
+            'Y',
+            CURRENT_TIMESTAMP,
+            #{regId},
+            #{updtDt},
+            #{updtId},
+            #{utilBgColor},
+            #{utilTextColor},
+            #{menuBgColor},
+            #{menuTextColor},
+            #{menuActiveColor}
+        )
+    </insert>
+    
+    <!-- 템플릿 수정 -->
+    <update id="updateTmplat" parameterType="map">
+        UPDATE TAP_WB_WBLD_MANAGE 
+        SET
+            WBLD_ID   = #{wbldId},
+            WBLD_DATA = #{wbldData},
+            UPDT_DT = CURRENT_TIMESTAMP,
+            UPDT_ID = #{updtId},
+            UTIL_BG_COLOR = #{utilBgColor},
+            UTIL_TEXT_COLOR = #{utilTextColor},
+            MENU_BG_COLOR = #{menuBgColor},
+            MENU_TEXT_COLOR = #{menuTextColor},
+            MENU_ACTIVE_COLOR = #{menuActiveColor}
+        WHERE
+            WBLD_SN = #{wbldSn}
+            AND SYS_ID = #{sysId}
+    </update>
+    
+    <!-- 템플릿 히스토리 등록 -->
+    <insert id="insertTmplatHist" parameterType="map">
+    	<selectKey keyProperty="wbldHistSn" resultType="java.lang.Integer" order="BEFORE">
+            SELECT NEXTVAL('SEQ_WBLD_HIST')
+        </selectKey>
+        INSERT INTO TAP_WB_WBLD_HIST (
+        	WBLD_HIST_SN,
+            WBLD_SN,
+            SYS_ID,
+            WBLD_ID,
+            WBLD_NM,
+            WBLD_DATA,
+            USE_AT,
+            HIST_TYPE,
+            HIST_DT,
+            HIST_ID,
+            UTIL_BG_COLOR,
+            UTIL_TEXT_COLOR,
+            MENU_BG_COLOR,
+            MENU_TEXT_COLOR,
+            MENU_ACTIVE_COLOR
+        ) VALUES (
+        	#{wbldHistSn},
+            #{wbldSn},
+            #{sysId},
+            #{wbldId},
+            #{wbldNm},
+            #{wbldData},
+            'Y',
+            #{histType},
+            CURRENT_TIMESTAMP,
+            #{histId},
+            #{utilBgColor},
+            #{utilTextColor},
+            #{menuBgColor},
+            #{menuTextColor},
+            #{menuActiveColor}
+        )
+    </insert>
+    
+    <!-- 템플릿 히스토리 목록 조회 sql -->
+    <sql id="selectTmplatHistSql">
+        SELECT
+            WBLD_HIST_SN AS "wbldHistSn",
+            WBLD_SN AS "wbldSn",
+            SYS_ID AS "sysId",
+            WBLD_ID AS "wbldId",
+            WBLD_NM AS "wbldNm",
+            COALESCE(WBLD_DATA::text, '') AS "wbldData",
+            USE_AT AS "useAt",
+            HIST_TYPE AS "histType",
+            HIST_DT AS "histDt",
+            HIST_ID AS "histId",
+            UTIL_BG_COLOR AS "utilBgColor",
+            UTIL_TEXT_COLOR AS "utilTextColor",
+            MENU_BG_COLOR AS "menuBgColor",
+            MENU_TEXT_COLOR AS "menuTextColor",
+            MENU_ACTIVE_COLOR AS "menuActiveColor"
+        FROM
+            TAP_WB_WBLD_HIST
+        WHERE
+            SYS_ID = #{sysId}
+        ORDER BY
+            HIST_DT DESC
+    </sql>
+    
+    <!-- 템플릿 히스토리 목록 조회 -->
+    <select id="selectTmplatHistList" parameterType="map" resultType="egovMap">
+	 	<include refid="selectTmplatHistSql" /> 
+    </select>
+    
+    <!-- 템플릿 히스토리 목록 조회(페이징) -->
+    <select id="selectTmplatHistListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*,
+    		(SELECT COUNT(*) FROM TAP_WB_WBLD_HIST WHERE SYS_ID = #{sysId}) AS "listTotalCount"
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY PO."histDt" DESC) as rsn
+		FROM (
+    		<include refid="selectTmplatHistSql" /> 
+			) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 템플릿 히스토리 목록 조회 (페이징 전체 카운트) -->
+    <select id="selectTmplatHistListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM   TAP_WB_WBLD_HIST
+	     WHERE   1=1
+           AND   SYS_ID = #{sysId}
+    </select>
+    
+    <!-- 게시판 목록 조회 -->
+    <select id="selectBbsNormalList" parameterType="map" resultType="egovMap">
+        SELECT BM.SYS_ID AS "sysId",
+               BM.BBS_TY AS "bbsTy",
+               BM.MENU_COURS AS "menuCours",
+               BM.BBS_ID AS "bbsId",
+               MN.MENU_NM AS "bbsSj",
+               MN.MENU_ID AS "menuId"
+          FROM TAP_BM_BBS_MANAGE BM,
+               TAP_BM_BBS_AUTHOR BA,
+               TAP_MN_MENU_MANAGE MN
+         WHERE BM.BBS_ID = BA.BBS_ID
+           AND BM.BBS_ID = MN.CNTNTS_ID
+           AND MN.MENU_TY ='BBS'
+           AND MN.USE_AT = 'Y'
+           AND BM.SYS_ID = #{sysId}
+           AND BM.BBS_USE_AT = 'Y'
+           AND BM.BBS_TY IN ('NORMAL', 'NOTICE', 'GAL')
+      ORDER BY BM.BBS_SJ
+    </select>
+    
+    <!-- 최근 게시글 목록 조회 -->
+    <select id="selectRecentNttList" parameterType="map" resultType="egovMap">
+        SELECT * FROM (
+            SELECT 
+            	MN.MENU_ID AS "menuId",
+                MN.MENU_NM AS "bbsSj",
+                ('/' || BM.SYS_ID || '/na/ntt/selectNttList.do' || CHR(63) || 'mi=' || COALESCE(CAST(MN.MENU_ID AS TEXT), '') || '&amp;bbsId=' || COALESCE(CAST(BM.BBS_ID AS TEXT), '')) AS "menuUrl",
+                ('/' || BM.SYS_ID || '/na/ntt/selectNttInfo.do' || CHR(63) || 'mi=' || COALESCE(CAST(MN.MENU_ID AS TEXT), '') || '&amp;bbsId=' || COALESCE(CAST(BM.BBS_ID AS TEXT), '') || '&amp;nttSn=' || COALESCE(CAST(NT.NTT_SN AS TEXT), '')) AS "nttLink",
+                NT.NTT_SN AS "nttSn",
+                NT.NTT_SJ AS "nttSj",
+                NT.NTT_CN AS "nttCn",
+                NT.REG_ID AS "regId",
+                NT.REG_NM AS "regNm", 
+                NT.REG_DT AS "regDt",
+                NT.BBS_ID AS "bbsId",
+                NT.ADIT_COL1 AS "aditCol1",
+                CASE WHEN NT.ADIT_COL1 = '1' THEN '정부수립이전'
+                	 WHEN NT.ADIT_COL1 = '2' THEN '1950년대'
+                	 WHEN NT.ADIT_COL1 = '3' THEN '1960년대'
+                	 WHEN NT.ADIT_COL1 = '4' THEN '1970년대'
+                	 WHEN NT.ADIT_COL1 = '5' THEN '1980년대'
+                	 WHEN NT.ADIT_COL1 = '6' THEN '1990년대'
+                	 WHEN NT.ADIT_COL1 = '7' THEN '2000년대'
+                END AS "category",
+                TO_CHAR(NT.REG_DT,'YYYY-MM-DD') AS "regDtChar",
+                ROW_NUMBER() OVER (PARTITION BY BM.BBS_ID ORDER BY NT.REG_DT DESC) AS "rsn"
+            FROM TAP_BM_BBS_MANAGE BM
+            LEFT JOIN TAP_MN_MENU_MANAGE MN ON BM.BBS_ID = MN.CNTNTS_ID
+            LEFT JOIN TCO_NA_NTT_MANAGE NT ON BM.BBS_ID = NT.BBS_ID 
+                AND NT.NTT_USE_AT = 'Y' 
+                AND NT.SECRET_AT = 'N'
+            WHERE MN.MENU_ID = ANY(#{menuIds}::numeric[])
+        ) sub
+        <![CDATA[
+        WHERE sub."rsn" <= #{count}::numeric OR sub."rsn" IS NULL
+        ]]>
+        ORDER BY sub."menuId", sub."regDt" DESC NULLS LAST
+    </select>
+    
+    <!-- 사진 게시판 목록 조회 -->
+    <select id="selectBbsGalList" parameterType="map" resultType="egovMap">
+        SELECT BM.SYS_ID AS "sysId",
+               BM.BBS_TY AS "bbsTy",
+               BM.BBS_SJ AS "bbsSj",
+               BM.MENU_COURS AS "menuCours",
+               BM.BBS_ID AS "bbsId",
+               MN.MENU_NM AS "bbsSj",
+               MN.MENU_ID AS "menuId"
+          FROM TAP_BM_BBS_MANAGE BM,
+               TAP_BM_BBS_AUTHOR BA,
+               TAP_MN_MENU_MANAGE MN
+         WHERE BM.BBS_ID = BA.BBS_ID
+           AND BM.BBS_ID = MN.CNTNTS_ID
+           AND MN.MENU_TY ='BBS'
+           AND MN.USE_AT = 'Y'
+           AND BM.SYS_ID = #{sysId}
+           AND BM.BBS_USE_AT = 'Y'
+           AND BM.BBS_TY NOT IN ('NORMAL', 'NOTICE')
+      ORDER BY BM.BBS_SJ
+    </select>
+    
+    <!-- 포토갤러리 최근 게시물 조회 -->
+    <select id="selectRecentGalList" parameterType="map" resultType="egovMap">
+        <![CDATA[
+		SELECT 
+		    MN.MENU_ID AS "menuId",
+		    MN.MENU_NM AS "bbsSj",
+		    '/' || BM.SYS_ID || '/na/ntt/selectNttList.do?mi=' || MN.MENU_ID || '&bbsId=' || BM.BBS_ID AS "menuUrl",
+		    '/' || BM.SYS_ID || '/na/ntt/selectNttInfo.do?mi=' || MN.MENU_ID || '&bbsId=' || BM.BBS_ID || '&nttSn=' || NT.NTT_SN AS "nttLink",
+		    NT.NTT_SN,
+		    NT.NTT_SJ,
+		    NT.NTT_CN,
+		    NT.REG_ID,
+		    NT.REG_NM,
+		    NT.REG_DT,
+		    TO_CHAR(NT.REG_DT, 'YYYYMMDD') AS "regDtChar",
+		    NF.FILE_SN,
+		    NF.FILE_NM,
+		    NF.FLPTH,
+		    CASE 
+		       WHEN BM.BBS_TY IN ('VOD', 'SUBJECTMOVIE', 'VODALBUM', 'PICVOD', 'GALVOD') THEN COALESCE(NULLIF(NA.ADIT_COL1, ''), NF.THUMB_FILPTH)
+		       ELSE NF.THUMB_FILPTH
+		    END AS THUMB_FILPTH
+		FROM TAP_BM_BBS_MANAGE BM
+		JOIN TAP_MN_MENU_MANAGE MN 
+		  ON BM.BBS_ID = MN.CNTNTS_ID
+		LEFT JOIN LATERAL (
+		    SELECT
+		    	BBS_ID,
+		        NTT_SN, 
+		        NTT_SJ, 
+		        NTT_CN, 
+		        REG_ID, 
+		        REG_NM, 
+		        REG_DT
+		    FROM TCO_NA_NTT_MANAGE NT
+		    WHERE NT.BBS_ID = BM.BBS_ID
+		      AND NT.NTT_USE_AT = 'Y'
+		      AND NT.SECRET_AT = 'N'
+		    ORDER BY NT.REG_DT DESC
+		    LIMIT #{count}::BIGINT
+		) NT ON TRUE
+		LEFT JOIN LATERAL (
+		    SELECT FILE_SN, FILE_NM, FLPTH, THUMB_FILPTH
+		    FROM TCO_NA_NTT_FILE F
+		    WHERE F.BBS_ID = NT.BBS_ID
+		      AND F.NTT_SN = NT.NTT_SN
+		      AND F.FILE_TY = 'img'
+		    ORDER BY F.FILE_SN ASC
+		    LIMIT 1
+		) NF ON TRUE LEFT JOIN (
+		   SELECT 
+		       NA.BBS_ID, 
+		       NA.NTT_SN, 
+		       NA.ADIT_COL1
+		   FROM TCO_NA_NTT_MANAGE NA
+		) NA ON BM.BBS_ID = NA.BBS_ID AND NT.NTT_SN = NA.NTT_SN
+		]]>
+		<!-- WHERE MN.MENU_ID = ANY(#{menuIds}::numeric[]) -->
+		WHERE MN.MENU_ID IN
+		<foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
+		    #{menuId}::numeric
+		</foreach>
+		ORDER BY MN.MENU_ID, NT.REG_DT DESC NULLS LAST
+			
+        <!-- <![CDATA[
+		SELECT * FROM (
+		    SELECT MN.MENU_ID AS "menuId",
+            	   MN.MENU_NM AS "bbsSj",
+		           ('/' || BM.SYS_ID || '/na/ntt/selectNttList.do' || CHR(63) || 'mi=' || COALESCE(CAST(MN.MENU_ID AS TEXT), '') || '&amp;bbsId=' || COALESCE(CAST(BM.BBS_ID AS TEXT), '')) AS "menuUrl",
+		           NT.NTT_SN,
+		           NT.NTT_SJ,
+		           NT.NTT_CN,
+		           NT.REG_ID,
+		           NT.REG_NM,
+		           NT.REG_DT,
+		           TO_CHAR(NT.REG_DT,'YYYYMMDD') AS "regDtChar",
+		           NF.FILE_SN,
+		           NF.FILE_NM,
+		           NF.FLPTH,
+		           NF.THUMB_FILPTH,
+		           ROW_NUMBER() OVER (PARTITION BY BM.BBS_ID ORDER BY NT.REG_DT DESC) AS "rsn"
+		    FROM TAP_BM_BBS_MANAGE BM
+		    LEFT JOIN TAP_MN_MENU_MANAGE MN ON BM.BBS_ID = MN.CNTNTS_ID
+		    LEFT JOIN TCO_NA_NTT_MANAGE NT ON BM.BBS_ID = NT.BBS_ID 
+		          AND NT.NTT_USE_AT = 'Y' 
+		          AND NT.SECRET_AT = 'N'
+		    LEFT JOIN (
+		        SELECT DISTINCT ON (NTT_SN, BBS_ID) 
+		               NTT_SN, FILE_SN, FILE_NM, FLPTH, THUMB_FILPTH, BBS_ID
+		        FROM TCO_NA_NTT_FILE
+		        WHERE FILE_TY = 'img'
+		        ORDER BY NTT_SN, BBS_ID, FILE_SN DESC
+		    ) NF 
+		      ON NT.NTT_SN = NF.NTT_SN 
+		     AND NT.BBS_ID = NF.BBS_ID
+		    WHERE MN.MENU_ID IN
+		]]>
+		<foreach collection="menuIds" item="menuId" open="(" separator="," close=")">
+		    #{menuId}::numeric
+		</foreach>
+		<![CDATA[
+		) AS sub
+		WHERE sub."rsn" <= #{count}::BIGINT OR sub."rsn" IS NULL
+		ORDER BY sub.MENU_ID, sub.REG_DT DESC NULLS LAST
+		]]> -->
+    </select>
+    
+    <!-- 메인 식단 조회 -->
+    <select id="selectDietNowDate" parameterType="map" resultType="egovMap">
+        SELECT DT.DIET_TY AS "dietTy",
+               DI.SYS_ID AS "sysId",
+               DI.DIET_DATE AS "dietDate",
+               DI.DIET_CN AS "dietCn",
+               DI.DIET_CAL AS "dietCal",
+               DI.ORGPLCE AS "orgplce"
+          FROM TAP_DI_DIET_MANAGE DI, TAP_DI_DIET_TY DT
+         WHERE 1=1
+           AND DI.SYS_ID = #{sysId}
+           AND DI.DIET_TY_SEQ = DT.DIET_TY_SEQ
+           <choose>
+              <when test="today != null and today != ''">
+                AND DATE(DI.DIET_DATE) = DATE(#{today}::date)
+              </when>
+              <otherwise>
+                AND DATE(DI.DIET_DATE) = CURRENT_DATE
+              </otherwise>
+           </choose>
+         ORDER BY DIET_TY DESC
+    </select>
+    
+    <!-- 시스템별 팝업리스트 조회 -->
+    <select id="selectPopupListBySysId" parameterType="map" resultType="egovMap">
+        SELECT 
+            A.POPUP_SN AS "popupSn",
+            A.POPUP_TITLE AS "popupTitle", 
+            A.POPUP_TY AS "popupTy",
+            A.IMAGE_ID AS "imageId",
+            REPLACE(A.URL, '&amp;', CHR(38)) AS "url",
+            A.POPUP_CN AS "popupCn",
+            A.NEW_WIN_AT AS "newWinAt",
+            B.SYS_ID AS "sysId",
+            B.SYS_NM AS "sysNm",
+            B.BGNDE AS "bgnde",
+            B.ENDDE AS "endde",
+            B.POPUP_INSTT_SN AS "popupInsttSn",
+            CASE 
+                WHEN C.FILE_STRE_COURS LIKE '/static%' THEN SUBSTRING(C.FILE_STRE_COURS FROM 8)
+                ELSE C.FILE_STRE_COURS 
+            END AS "fileStreCours",
+            C.ORIGNL_FILE_NM AS "orignlFileNm"
+        FROM 
+            TAP_PM_POPUP_MANAGE A 
+            LEFT OUTER JOIN 
+                TSA_ATCH_FILE_DETAIL C 
+            ON 
+                A.IMAGE_ID = C.FILE_ID 
+             , TAP_PM_POPUP_INSTT B
+         WHERE
+            A.POPUP_SN = B.POPUP_SN 
+            AND B.SYS_ID = #{sysId}
+            AND B.USE_AT = 'Y'
+         <if test="popupTy != null and popupTy != ''">
+            AND A.POPUP_TY = #{popupTy}
+         </if>
+            AND TO_CHAR(B.BGNDE,'YYYY/MM/DD HH24:MI') &lt;= TO_CHAR(CURRENT_TIMESTAMP,'YYYY/MM/DD HH24:MI')
+            AND TO_CHAR(B.ENDDE,'YYYY/MM/DD HH24:MI') >= TO_CHAR(CURRENT_TIMESTAMP,'YYYY/MM/DD HH24:MI')
+     ORDER BY
+            B.POPUP_ORDR, B.POPUP_INSTT_SN DESC
+    </select>
+    
+    <!-- 메인 일정 조회 -->
+    <select id="selectSchduInfoList" parameterType="map" resultType="egovMap">
+        SELECT   
+              TO_CHAR(BGNDE::date, 'YYYY/MM/DD') AS "bgnde",
+              TO_CHAR(ENDDE::date, 'YYYY/MM/DD') AS "endde",
+              TO_CHAR(BGNDE::date,'YYYY') AS "bgndeY",
+              TO_CHAR(BGNDE::date,'MM') AS "bgndeM",
+              TO_CHAR(BGNDE::date,'DD') AS "bgndeD",
+              TO_CHAR(ENDDE::date,'YYYY') AS "enddeY",
+              TO_CHAR(ENDDE::date,'MM') AS "enddeM",
+              TO_CHAR(ENDDE::date,'DD') AS "enddeD",
+              BGNDE_TIME AS "bgndeTime",
+              ENDDE_TIME AS "enddeTime",
+              SCHDUL_CN AS "schdul_cn",
+              SCHDUL_TITLE AS "schdul_title",
+              SYS_ID AS "sysId",
+              SCHDUL_SEQ AS "schdul_seq",
+              COLOR AS "color"
+          FROM TAP_SC_SCHDUL_MANAGE
+        WHERE 1=1
+          AND SYS_ID = #{sysId}
+          AND BGNDE ~ '^\d{4}/\d{2}/\d{2}$'
+		  AND ENDDE ~ '^\d{4}/\d{2}/\d{2}$'
+        <if test="date != null and date != ''">
+          AND (
+               TO_CHAR(BGNDE::date, 'YYYY/MM') = #{date}
+               OR TO_CHAR(ENDDE::date, 'YYYY/MM') = #{date}
+               OR (#{date} BETWEEN TO_CHAR(BGNDE::date, 'YYYY/MM') AND TO_CHAR(ENDDE::date, 'YYYY/MM'))
+              )
+        </if>
+     ORDER BY BGNDE ASC
+    </select>
+    
+    <!-- 메뉴 리스트 조회 -->
+    <select id="selectMenuList" parameterType="map" resultType="egovMap">
+        SELECT MN.SYS_ID AS "sysId",
+               MN.SYS_NM AS "sysNm",
+               MN.UPPER_MENU_ID AS "upperMenuId",
+               MN.UPPER_MENU_NM AS "upperMenuNm",
+               MN.MENU_ID AS "menuId",
+               MN.MENU_NM AS "menuNm",
+               MN.MENU_LEVEL AS "menuLevel",
+               MN.MENU_TY AS "menuTy",
+               MN.CNTNTS_ID AS "cntntsId",
+               MN.MENU_LINK AS "menuLink",
+               CASE 
+			       WHEN MN.MENU_URL LIKE '%/na/ntt/selectNttList.do%' THEN MN.MENU_URL || CHR(63) || 'mi=' || MN.MENU_ID || '&amp;bbsId=' || BM.BBS_ID
+			       WHEN MN.MENU_URL LIKE '%/cm/cntnts/cntntsView.do%' THEN MN.MENU_URL || CHR(63) || 'mi=' || MN.MENU_ID || '&amp;cntntsId=' || CM.CNTNTS_ID
+			       WHEN POSITION('mi=' IN MN.MENU_URL) > 0 THEN MN.MENU_URL
+				    ELSE 
+				        MN.menu_url ||
+				        CASE 
+				            WHEN POSITION('?' IN MN.MENU_URL) > 0
+				                THEN '&amp;mi=' || MN.MENU_ID
+				            ELSE
+				                 CHR(63) || 'mi=' || MN.MENU_ID
+				        END
+			   END AS "menuUrl",
+               MN.CNNC_MENU_ID AS "cnncMenuId",
+               MN.USE_AT AS "useAt",
+               MN.CONECT_AT AS "conectAt",
+               MN.CONECT_AUTHOR AS "conectAuthor",
+               MN.SORT_ORDR AS "sortOrdr",
+               MN.NEW_WIN_AT AS "newWinAt",
+               MN.CNTNTS_AT AS "cntntsAt",
+               MN.RCLICK_AT AS "rclickAt",
+               MN.LWPRT_RCLICK_AT AS "lwprtRclickAt",
+               MN.CLSDR_AT AS "clsdrAt",
+               MN.TAB_AT AS "tabAt",
+               CASE 
+			        WHEN MN.MENU_TY = 'BBS' THEN BM.BBS_ID
+			        WHEN MN.MENU_TY = 'SUB' THEN CM.CNTNTS_ID
+			    END AS "contentId"
+          FROM 
+			    TAP_MN_MENU_MANAGE MN
+			LEFT JOIN 
+			    TAP_BM_BBS_MANAGE BM ON MN.CNTNTS_ID = BM.BBS_ID AND MN.MENU_TY = 'BBS'
+			LEFT JOIN 
+			    TAP_CM_CNTNTS_MANAGE CM ON MN.CNTNTS_ID = CM.CNTNTS_ID AND MN.MENU_TY = 'SUB'
+        WHERE 1 = 1
+          AND MN.USE_AT = 'Y'
+          AND MN.SYS_ID = #{sysId}
+        <if test="menuTy != null and menuTy != ''">
+          AND MN.MENU_TY = #{menuTy}
+        </if>
+        <if test="menuUrl != null and menuUrl != ''">
+          AND MN.MENU_URL LIKE CONCAT('%',#{menuUrl},'%')
+        </if>
+    </select>
+    
+    <!-- 템플릿 이미지 순번 조회 -->
+    <select id="selectWbldImageSn" parameterType="map" resultType="int">
+    	SELECT NEXTVAL('SEQ_WBLD_IMAGE_SN')
+    </select>
+    
+    <!-- 템플릿 이미지 저장 -->
+    <insert id="insertImage" parameterType="map">
+        INSERT INTO TAP_WB_WBLD_IMAGE (
+        	WBLD_IMAGE_SN,
+            SYS_ID,
+            WBLD_ID,
+            WBLD_IMAGE_PATH,
+            WBLD_IMAGE_NM,
+            WBLD_IMAGE_ORIGNL_NM,
+            WBLD_IMAGE_TYPE,
+            REG_DT,
+            REG_ID
+        ) VALUES (
+        	#{wbldImageSn},
+            #{sysId},
+            #{wbldId},
+            #{wbldImagePath},
+            #{wbldImageNm},
+            #{wbldImageOrignlNm},
+            #{wbldImageType},
+            CURRENT_TIMESTAMP,
+            #{regId}
+        )
+    </insert>
+    
+    <!-- 템플릿 이미지 조회 -->
+    <select id="selectImageList" parameterType="map" resultType="egovMap">
+        SELECT 
+            WBLD_IMAGE_SN AS "wbldImageSn",
+            SYS_ID AS "sysId",
+            WBLD_ID AS "wbldId",
+            CASE 
+                WHEN WBLD_IMAGE_PATH LIKE '/static%' THEN SUBSTRING(WBLD_IMAGE_PATH FROM 8)
+                ELSE WBLD_IMAGE_PATH 
+            END AS "wbldImagePath",
+            WBLD_IMAGE_NM AS "wbldImageNm",
+            WBLD_IMAGE_TYPE AS "wbldImageType",
+            WBLD_IMAGE_ORIGNL_NM AS "wbldImageOrignlNm",
+            REG_DT AS "regDt",
+            REG_ID AS "regId"
+        FROM 
+            TAP_WB_WBLD_IMAGE
+        WHERE
+            SYS_ID = #{sysId}
+            <if test="wbldImageType != null and wbldImageType != ''">
+                AND WBLD_IMAGE_TYPE = #{wbldImageType}
+            </if>
+            <if test="wbldImageSnList != null">
+            	AND WBLD_IMAGE_SN IN
+                <foreach collection="wbldImageSnList" item="sn" open="(" separator="," close=")">
+			        #{sn}::numeric
+			    </foreach>
+            </if>
+        ORDER BY WBLD_IMAGE_SN DESC
+    </select>
+    
+    <!-- 템플릿 이미지 삭제 -->
+    <delete id="deleteImageList" parameterType="map">
+        DELETE FROM TAP_WB_WBLD_IMAGE 
+        WHERE WBLD_IMAGE_SN IN
+        	<foreach collection="wbldImageSnList" item="sn" open="(" separator="," close=")">
+		        #{sn}::numeric
+		    </foreach>
+        AND SYS_ID = #{sysId}
+    </delete>
+    
+    <!-- 템플릿 사용 건 조회 -->
+    <select id="selectPopularTemplates" parameterType="map" resultType="egovMap">
+        SELECT 
+            WBLD_ID AS "wbldId", 
+            COUNT(*) AS "count"
+        FROM TAP_WB_WBLD_MANAGE
+        GROUP BY WBLD_ID
+        ORDER BY count DESC, WBLD_ID
+    </select>
+    
+    <!-- 퀵메뉴 리스트 조회 -->
+    <select id="selectLinkList" parameterType="map" resultType="egovMap">
+        SELECT 
+            <!-- LINK_ID AS "linkId",
+            SYS_ID AS "sysId", 
+            LINK_NM AS "linkNm",
+            LINK_URL AS "linkUrl",
+            LINK_DESC AS "linkDesc",
+            USE_AT AS "useAt",
+            SORT_ORDR AS "sortOrdr", -->
+            GLAN_LINK_SN,
+            SYS_ID,
+            GLAN_WORDS_INFO,
+            GLAN_LINK_INFO,
+            GLAN_LINK_USE_AT,
+            GLAN_LINK_SORT_ORDR,
+            NEW_WIN_AT,
+            REG_IP,
+            REG_DT,
+            REG_DT AS "regDt",
+            REG_ID AS "regId"
+        FROM TAP_GLAN_LINK_MANAGE 
+        WHERE SYS_ID = #{sysId}
+        AND GLAN_LINK_USE_AT = 'Y'
+        ORDER BY GLAN_LINK_SORT_ORDR, REG_DT DESC
+    </select>
+    
+    <!-- 템플릿 히스토리 상세 조회 -->
+    <select id="selectTmplatHistInfo" parameterType="map" resultType="egovMap">
+        SELECT
+        	WBLD_ID,
+            COALESCE(WBLD_DATA::text, '') AS "wbldData",
+            UTIL_BG_COLOR,
+            UTIL_TEXT_COLOR,
+            MENU_BG_COLOR,
+            MENU_TEXT_COLOR,
+            MENU_ACTIVE_COLOR
+        FROM
+            TAP_WB_WBLD_HIST
+        WHERE
+            SYS_ID = #{sysId}
+            AND WBLD_HIST_SN = #{wbldHistSn}::integer
+    </select>
+	
+</mapper>

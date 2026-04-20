@@ -1,0 +1,96 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "브라이트 오렌지",
+          "labelColor": "rgba(255, 171, 37, 1)",
+          "colors": {
+            "colorPoint": "rgba(255, 171, 37, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(85, 182, 255, 1)",
+          "colors": {
+            "colorPoint": "rgba(85, 182, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "퍼플 블루",
+          "labelColor": "rgba(100, 81, 168, 1)",
+          "colors": {
+            "colorPoint": "rgba(100, 81, 168, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "라이트 블루",
+          "labelColor": "rgba(96, 167, 228, 1)",
+          "colors": {
+            "colorPoint": "rgba(96, 167, 228, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "다크 그레이",
+          "labelColor": "rgba(92, 92, 92, 1)",
+          "colors": {
+            "colorPoint": "rgba(92, 92, 92, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "딥 네이비",
+          "labelColor": "rgba(40, 56, 98, 1)",
+          "colors": {
+            "colorPoint": "rgba(40, 56, 98, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "티얼 블루",
+          "labelColor": "rgba(7, 133, 119, 1)",
+          "colors": {
+            "colorPoint": "rgba(7, 133, 119, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "페일 블루",
+          "labelColor": "rgba(80, 106, 153, 1)",
+          "colors": {
+            "colorPoint": "rgba(80, 106, 153, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "학사일정"
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "강조 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorTextPointBackground",
+      "label": "강조 배경 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    }
+  ]
+}

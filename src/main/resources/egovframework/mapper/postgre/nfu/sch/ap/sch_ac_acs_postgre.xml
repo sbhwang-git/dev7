@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_ac_acs">
+	     
+	<!-- 접근 관리 리스트 (sql) -->	
+	<sql id="selectAcsList">
+		SELECT
+			   AC.SYS_ID
+			  ,SM.SYS_NM
+			  ,AC.ACCES_NO
+			  ,AC.ACCES_TRGET
+			  ,AC.ACCES_TRGET_PSITN
+			  ,AC.ATHRI_IP
+			  ,AC.PVTESBL_IP
+			  ,AC.MACADRS
+			  ,AC.IP_SCOPE
+			  ,AC.MBER_ID
+			  ,AC.CREAT_USID
+			  ,AC.CREAT_IP
+			  ,TO_CHAR(AC.CREAT_DT, 'YYYY/MM/DD HH24:MI:SS') AS CREAT_DT
+			  ,AC.CONFM_AT
+			  ,AC.CONFM_ID
+			  ,AC.CONFM_IP
+			  ,AC.CONFM_DT
+			  ,AC.BAND_IP_USE_AT   	
+			  ,IT.UPPER_INSTT_NM   
+		  FROM 
+		  	   TAP_AC_ACS_MANAGE AC,
+		  	   TAP_SM_SYS_MANAGE SM,
+		  	   TAP_IM_INSTT_MANAGE IT
+		 WHERE AC.SYS_ID =  SM.SYS_ID
+		 AND   IT.INSTT_CODE = SM.INSTT_CODE
+		 
+		<if test="@MybatisUtils@isNotEmpty(manageAcsTy)">
+			  <choose>
+			  	<when test="manageAcsTy.equals('apple')">
+			  		AND AC.SYS_ID = 'apple'
+			  	</when>
+			  	<otherwise>
+			  		AND AC.SYS_ID != 'apple'
+			  	</otherwise>
+			  </choose>
+		 </if>
+		 <if test="@MybatisUtils@isEmpty(acsIpstatusCheck)">
+			 <choose>
+			 	<when test="@MybatisUtils@isNotEmpty(homgAuthAt)">
+			 		AND AC.BAND_IP_USE_AT = 'N'
+			 	</when>
+			 	<otherwise>
+			 		AND AC.BAND_IP_USE_AT = 'Y'
+			 	</otherwise>
+			 </choose>
+		 </if>
+		 
+		 <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+	   			AND ( AC.ACCES_TRGET LIKE '%'||#{srchTxt}||'%' OR AC.ACCES_TRGET LIKE '%'||#{srchTxt}||'%' )
+		 </if>
+		
+		 <if test="@MybatisUtils@isNotEmpty(srchSysId)">
+	   		   AND AC.SYS_ID = #{srchSysId}
+		 </if>
+		 <choose>
+		 	<when test="@MybatisUtils@isNotEmpty(acsIpstatus)">
+		 		AND AC.CONFM_AT = 'B'
+		 	</when>
+		 	<otherwise>
+		 		AND AC.CONFM_AT != 'B'
+		 	</otherwise>
+		 </choose>
+		 <if test="@MybatisUtils@isNotEmpty(manageAcsTy)">
+				<choose>
+					<when test="manageAcsTy.equals('apple')">
+						ORDER BY AC.ACCES_NO DESC
+					</when>
+					<otherwise>
+						ORDER BY AC.SYS_ID, AC.ACCES_NO DESC
+					</otherwise>
+				</choose>  
+			</if>       
+	</sql>
+     
+    <!-- 접근 관리 리스트 -->
+	<select id="selectAcsList" parameterType="map" resultType="egovMap">
+		<include refid="selectAcsList" /> 
+	</select>
+    
+    <!-- 접근 관리 리스트 (페이징) -->
+    <select id="selectAcsListPaging" parameterType="map" resultType="egovMap">
+		SELECT PL.*
+		  FROM ( SELECT PO.* 
+		  		 	   ,ROW_NUMBER() OVER() AS RSN
+		  		 	   ,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+		           FROM ( <include refid="selectAcsList" /> ) PO ) PL
+		 WHERE 1 = 1 
+		 <![CDATA[ 
+		   AND RSN <= #{maxSn}
+		   AND RSN > #{minSn} 
+		 ]]>		
+    </select>
+    
+    <!-- 접근 관리 리스트 (페이징 전체 카운트) -->
+    <select id="selectAcsListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(*) 
+		  FROM ( <include refid="selectAcsList" /> ) AC
+    </select>
+    
+    <!-- 단일 아이피 대역 갯수 체크 -->	
+	<select id="selectAcsSysCount" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		  FROM TAP_AC_ACS_MANAGE
+		 WHERE SYS_ID = #{sysId}
+		   AND BAND_IP_USE_AT = 'N'
+	</select>
+    
+    <!-- 콘텐츠 정보 추가 -->
+    <insert id="insertAcsInfo" parameterType="egovMap">
+		<selectKey keyProperty="accesNo" resultType="java.lang.Integer" order="BEFORE">
+			SELECT NEXTVAL('SEQ_ACS_SN')
+		</selectKey>    
+		INSERT INTO TAP_AC_ACS_MANAGE
+		(
+			 ACCES_NO
+			,SYS_ID
+			,ACCES_TRGET
+			,ACCES_TRGET_PSITN
+			,ATHRI_IP
+			,PVTESBL_IP
+			,MACADRS
+			,IP_SCOPE
+			,MBER_ID
+			,CREAT_USID
+			,CREAT_IP
+			,CREAT_DT
+			,CONFM_AT
+			,CONFM_ID
+			,CONFM_IP
+			,CONFM_DT	      
+			,BAND_IP_USE_AT
+		)
+		VALUES
+		(
+			 #{accesNo}
+			,#{sysId}
+			,#{accesTrget}
+			,#{accesTrgetPsitn}
+			,#{athriIp}
+			,#{pvtesblIp}
+			,#{macadrs}
+			,#{ipScope}
+			,#{mberId}
+			,#{creatUsid}
+			,#{creatIp}
+			,CURRENT_TIMESTAMP
+			<choose>
+				<when test="@MybatisUtils@isNotEmpty(acsIpstatus)">
+				,#{confmAt}
+				</when>
+				<otherwise>
+				,'Y'
+				</otherwise>
+			</choose>
+			,#{confmId}
+			,#{confmIp}
+			,#{confmDt}
+			,#{bandIpUseAt}
+		)    	
+    </insert> 
+    
+	<!-- 접근 관리 정보 -->	
+	<select id="selectAcsInfo" parameterType="map" resultType="egovMap">
+		SELECT
+			   AC.SYS_ID
+			  ,SM.SYS_NM
+			  ,AC.ACCES_NO
+			  ,AC.ACCES_TRGET
+			  ,AC.ACCES_TRGET_PSITN
+			  ,AC.ATHRI_IP
+			  ,AC.PVTESBL_IP
+			  ,AC.MACADRS
+			  ,AC.IP_SCOPE
+			  ,AC.MBER_ID
+			  ,AC.CREAT_USID
+			  ,AC.CREAT_IP
+			  ,TO_CHAR(AC.CREAT_DT::DATE, 'YYYY/MM/DD HH24:MI:SS') AS CREAT_DT
+			  ,AC.CONFM_AT
+			  ,AC.CONFM_ID
+			  ,AC.CONFM_IP
+			  ,AC.CONFM_DT
+			  ,AC.BAND_IP_USE_AT   	   
+		  FROM 
+		  	   TAP_AC_ACS_MANAGE AC,
+		  	   TAP_SM_SYS_MANAGE SM
+		 WHERE 
+		 	   AC.SYS_ID =  SM.SYS_ID
+		   AND 
+		   	   AC.ACCES_NO = #{accesNo}::NUMERIC  
+	</select>
+	
+    <!-- 접근 관리 정보 수정 -->
+    <update id="updateAcsInfo" parameterType="map">
+		UPDATE 
+			   TAP_AC_ACS_MANAGE
+		   SET 
+		       ACCES_TRGET = #{accesTrget}
+		      ,ACCES_TRGET_PSITN = #{accesTrgetPsitn}
+		      <if test="@MybatisUtils@isNotEmpty(athriIp)">
+		      ,ATHRI_IP = #{athriIp}
+		      </if>
+		      <if test="@MybatisUtils@isNotEmpty(ipScope)">
+		      ,IP_SCOPE = #{ipScope}
+		      </if>
+		      ,MBER_ID = #{mberId}
+		      ,BAND_IP_USE_AT = #{bandIpUseAt}
+		      ,CONFM_AT = #{confmAt}
+		      ,SYS_ID = #{sysId}
+		 WHERE 1 = 1 
+		   AND ACCES_NO = #{accesNo}::NUMERIC
+    </update>
+    
+    <!-- 접근 관리 정보 삭제 -->
+	<delete id="deleteAcsInfo" parameterType="map">
+		DELETE FROM TAP_AC_ACS_MANAGE WHERE ACCES_NO = #{accesNo}::NUMERIC
+	</delete>
+	
+	<!-- 접근 제어 정보 확인 -->	
+	<select id="selectAcsCheck" parameterType="map" resultType="egovMap">
+		SELECT 
+			   ACCES_NO
+			  ,ACCES_TRGET
+			  ,ACCES_TRGET_PSITN
+			  ,ATHRI_IP
+			  ,PVTESBL_IP
+			  ,MACADRS
+			  ,IP_SCOPE
+			  ,MBER_ID
+			  ,CREAT_USID
+			  ,CREAT_IP
+			  ,TO_CHAR(CREAT_DT::DATE, 'YYYY/MM/DD HH24:MI:SS') AS CREAT_DT
+			  ,CONFM_AT
+			  ,CONFM_ID
+			  ,CONFM_IP
+			  ,CONFM_DT
+			  ,BAND_IP_USE_AT    
+			  ,SYS_ID 	   
+		  FROM 
+		  	   GNEMNG.TAP_AC_ACS_MANAGE
+		  WHERE
+			   CONFM_AT = 'Y'
+		   <if test="@MybatisUtils@isNotEmpty(athriIp)">
+		   AND 
+		   		ATHRI_IP = #{athriIp}
+		   </if>
+		   <if test="@MybatisUtils@isNotEmpty(bandIpUseAt)">
+		   AND 
+		   		BAND_IP_USE_AT = #{bandIpUseAt}
+		   </if>
+		   AND 
+		   		SYS_ID = #{srchSysId}
+	</select>
+    
+    <select id="selectMgrAcsList" parameterType="map" resultType="egovMap">
+    	SELECT
+			   AC.SYS_ID
+			  ,SM.SYS_NM
+			  ,AC.ACCES_NO
+			  ,AC.ACCES_TRGET
+			  ,AC.ACCES_TRGET_PSITN
+			  ,AC.ATHRI_IP
+			  ,AC.PVTESBL_IP
+			  ,AC.MACADRS
+			  ,AC.IP_SCOPE
+			  ,AC.MBER_ID
+			  ,AC.CREAT_USID
+			  ,AC.CREAT_IP
+			  ,TO_CHAR(AC.CREAT_DT::DATE, 'YYYY/MM/DD HH24:MI:SS') AS CREAT_DT
+			  ,AC.CONFM_AT
+			  ,AC.CONFM_ID
+			  ,AC.CONFM_IP
+			  ,AC.CONFM_DT
+			  ,AC.BAND_IP_USE_AT   	   
+		  FROM 
+		  	   TAP_AC_ACS_MANAGE AC,
+		  	   TAP_SM_SYS_MANAGE SM
+		 WHERE AC.SYS_ID =  SM.SYS_ID
+		 AND AC.CONFM_AT = 'B'
+		 AND AC.SYS_ID =#{sysId}
+		 ORDER BY AC.SYS_ID, AC.ACCES_NO DESC
+    </select>
+    
+     
+</mapper>

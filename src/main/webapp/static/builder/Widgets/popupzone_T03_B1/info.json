@@ -1,0 +1,103 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "팝업존",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "딥 사파이어",
+          "labelColor": "rgba(70, 101, 202, 1)",
+          "colors": {
+            "colorBackground": "rgba(70, 101, 202, 1)",
+            "colorText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "클래식 블랙",
+          "labelColor": "rgba(17, 17, 17, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(17, 17, 17, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(16, 135, 245, 1)",
+          "colors": {
+            "colorBackground": "rgba(16, 135, 245, 1)",
+            "colorText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "소프트 그레이",
+          "labelColor": "rgba(237, 237, 237, 1)",
+          "colors": {
+            "colorBackground": "rgba(237, 237, 237, 1)",
+            "colorText": "rgba(17, 17, 17, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "네이비 블루",
+          "labelColor": "rgba(61, 73, 143, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(61, 73, 143, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "라이트 그레이",
+          "labelColor": "rgba(223, 223, 223, 1)",
+          "colors": {
+            "colorBackground": "rgba(223, 223, 223, 1)",
+            "colorText": "rgba(17, 17, 17, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "스틸 그레이",
+          "labelColor": "rgba(101, 113, 128, 1)",
+          "colors": {
+            "colorBackground": "rgba(101, 113, 128, 1)",
+            "colorText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "다크 올리브",
+          "labelColor": "rgba(26, 62, 12, 1)",
+          "colors": {
+            "colorBackground": "rgba(26, 62, 129, 1)",
+            "colorText": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "POPUP"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "버튼 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "버튼 텍스트 색상"
+    }
+  ]
+}

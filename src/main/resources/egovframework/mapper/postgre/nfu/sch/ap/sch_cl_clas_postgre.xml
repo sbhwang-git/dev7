@@ -1,0 +1,1373 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_cl_clas">
+<!-- 학급관리  -->
+
+<!-- 학급홈페이지 관리 시스템  리스트 sql-->
+	<sql id ="selectClasSmListSql">
+	  SELECT   IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+	          ,SM.SYS_NM
+	          ,SM.SYS_TY
+              ,( <include refid="selectClasStats" />  ) AS TOTAL_CNT
+              ,( <include refid="selectClasStats" />  AND CLAS_TY = 'school' ) AS SCHOOL_CNT 
+              ,( <include refid="selectClasStats" />  AND CLAS_TY = 'kndrgr' ) AS KNDRGR_CNT
+              ,( <include refid="selectClasStats" />  AND CLAS_TY = 'special' ) AS SPECIAL_CNT
+	    FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	   WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+         AND   SM.SYS_STTUS = 'O'
+	   <include refid="srchClasSmSql" /> 
+	ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!--  학급홈페이지 관리 시스템  리스트 팝업 통계 sql-->
+	<sql id ="selectClasStats">
+		SELECT COUNT(*)
+          FROM TAP_CL_CLAS_MANAGE CM
+         WHERE CM.SYS_ID = SM.SYS_ID
+         AND (CLAS_TY = 'school' OR CLAS_TY = 'kndrgr' OR CLAS_TY = 'special')
+           <!-- AND CM.CLAS_YEAR = #{srchClasYear} -->
+	</sql>
+	
+	 <!--  학급홈페이지 관리 시스템  리스트 검색조건 sql-->
+	<sql id ="srchClasSmSql">
+	
+		<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+         AND	SM.SYS_ID NOT IN ('apple')
+        </if>	
+	     
+	     <if test="@MybatisUtils@isNotEmpty(insttCode)">
+	     AND   ( IT.INSTT_CODE =  #{insttCode}
+	     
+                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+                    
+               	)
+         </if>
+         
+	     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+	     AND   ( IT.INSTT_GRAD IS NULL
+	     
+	     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+	                OR IT.INSTT_GRAD = #{dtnt}
+	             </if>
+	             <if test="@MybatisUtils@isNotEmpty(elesch)">
+	                OR IT.INSTT_GRAD = #{elesch}
+	             </if>
+	             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+	                OR IT.INSTT_GRAD = #{mskul}
+	             </if> 
+	             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+	                OR IT.INSTT_GRAD = #{hgschl}
+	             </if>
+	             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+	                OR IT.INSTT_GRAD = #{kndrgr}
+	             </if>
+	             <if test="@MybatisUtils@isNotEmpty(spcl)">
+	                OR IT.INSTT_GRAD = #{spcl}
+	             </if>
+	             
+	           )
+	     </if>
+	     
+	     <if test="@MybatisUtils@isNotEmpty(mberId)">
+	      AND SM.SYS_ID IN (
+	      
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+ 					   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+						
+        	)
+	     </if>
+	     
+	     <if test="@MybatisUtils@isNotEmpty(srchSmTxt)">
+	       AND  (  		 
+	       				 SM.SYS_NM like '%'||#{srchSmTxt}||'%'
+	              	  OR SM.SYS_TY like '%'||#{srchSmTxt}||'%' 
+	              	 
+	            )
+	    </if>
+	    
+	</sql>
+	
+	<!--  학급홈페이지 관리 시스템  리스트  -->
+    <select id="selectClasSmList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectClasSmListSql" /> 
+	 </select>
+	 	
+	<!-- 학급홈페이지 관리 시스템  리스트(페이징) -->
+    <select id="selectClasSmListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectClasSmListSql" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 학급홈페이지 관리 시스템  리스트 (페이징 전체 카운트) -->
+    <select id="selectClasSmListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM  ( <include refid="selectClasSmListSql" /> ) A 
+    </select>
+
+	<!--학급번호 조회 -->
+    <select id="selectClasNoInfo"  resultType="egovMap">
+    	SELECT COALESCE(MAX(CLAS_NO)+1, 0) AS CLAS_NO
+    	  FROM TAP_CL_CLAS_MANAGE
+    	 WHERE SYS_ID = #{sysId}
+    </select>
+
+	<!--학급관리리스트 -->
+    <sql id="selectClasListSql">
+        SELECT   CA.SYS_ID
+				,CA.CLAS_CODE
+				,CA.CLAS_NO
+				,CA.CLAS_TY
+				,CA.CLAS_GRADE_CODE
+				,CA.CLAS_NM
+				,CA.CLAS_TCHER
+				,MM.MBER_NM
+				<if test="@MybatisUtils@isNotEmpty(srchClasYear)">
+				,(SELECT CL.CLAS_MBER_ID FROM TAP_CL_CLAS_MBER CL, TAP_CL_CLAS_HMPG CH WHERE CL.CLAS_HMPG_ID=CH.CLAS_HMPG_ID AND CH.SYS_ID = #{sysId} AND CLAS_AUTHOR_TY = '0' AND  ca.CLAS_CODE=ch.CLAS_CODE and ch.clas_year=#{srchClasYear}) as "clasTcher"
+				,(SELECT MM.MBER_NM FROM TAP_CL_CLAS_MBER CL, TAP_CL_CLAS_HMPG CH ,TAP_MM_MBER_MANAGE MM WHERE CL.CLAS_HMPG_ID=CH.CLAS_HMPG_ID AND CH.SYS_ID = #{sysId} AND CLAS_AUTHOR_TY = '0' AND CL.CLAS_MBER_ID =MM.MBER_ID and ca.CLAS_CODE=ch.CLAS_CODE and ch.clas_year=#{srchClasYear}) as "mberNm"
+				</if>
+				,CA.CLAS_CREAT_USID
+				,CA.CLAS_CREAT_USNM
+				,CA.CLAS_CREAT_USIP
+				,CA.CLAS_GROUP_CLASS
+				,TO_CHAR(CA.CLAS_CREAT_DT, 'yyyy/mm/dd') as CLAS_CREAT_DT
+				,CASE 
+					WHEN REGEXP_REPLACE(replace(CLAS_NM,'반',''), '[0-9]', '', 'g') != '' THEN 
+						1 
+					ELSE 
+						0 
+				END as ORDER_CLAS_NM1
+				,REGEXP_REPLACE(replace(CLAS_NM,'반',''), '[^0-9]', '', 'g') as ORDER_CLAS_NM2
+	      FROM   TAP_CL_CLAS_MANAGE CA
+					LEFT OUTER JOIN 
+                     	TAP_MM_MBER_MANAGE MM 
+                     		ON CA.CLAS_TCHER = MM.MBER_ID
+                     		
+	     WHERE   CA.SYS_ID = #{sysId}
+	     <if test="@MybatisUtils@isNotEmpty(srchGradeCode)">
+	       AND   ( CA.CLAS_GRADE_CODE like '%'||#{srchGradeCode}||'%')
+	     </if>
+	     <if test="@MybatisUtils@isNotEmpty(srchClas)">
+	       AND   ( CA.CLAS_NM like '%'||#{srchClas}||'%' )
+	     </if>
+	     ORDER BY CLAS_GROUP_CLASS desc, CLAS_GRADE_CODE,ORDER_CLAS_NM1,CASE 
+	     																	WHEN length(REGEXP_REPLACE(replace(CLAS_NM,'반',''), '[^0-9]', '', 'g')) > 9 THEN 99
+																	        WHEN REGEXP_REPLACE(replace(CLAS_NM,'반',''), '[^0-9]', '', 'g') ~ '^[0-9]+$' 
+																	        THEN REGEXP_REPLACE(replace(CLAS_NM,'반',''), '[^0-9]', '', 'g')::INTEGER 
+																	        ELSE 99
+																	    END
+    </sql>
+    
+    <select id="selectClasGradeCodeList" parameterType="map" resultType="egovMap">
+        SELECT distinct CLAS_GRADE_CODE,CLAS_GROUP_CLASS 
+			FROM TAP_CL_CLAS_MANAGE
+		WHERE  SYS_ID = #{sysId}
+        <if test="@MybatisUtils@isNotEmpty(srchGradeCode)">
+	       AND   ( CLAS_GRADE_CODE = #{srchGradeCode} )
+	     </if>
+         order by CLAS_GRADE_CODE ASC
+    </select>
+    
+   <!--학급관리리스트 -->
+   <select id="selectClasList" parameterType="map" resultType="egovMap">
+	    <include refid="selectClasListSql" /> 
+   </select>
+   
+    <!-- 학급관리리스트 조회(페이징) -->
+   <select id="selectClasListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectClasListSql" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!--  학급관리조회(페이징 전체 카운트) -->
+   <select id="selectClasListPagingCount" parameterType="map" resultType="int">
+      SELECT  COUNT(*)
+	    FROM  TAP_CL_CLAS_MANAGE 
+	   WHERE  SYS_ID = #{sysId}
+	   <if test="@MybatisUtils@isNotEmpty(srchClas)">
+	     AND  ( CLAS_NM like '%'||#{srchClas}||'%')
+	   </if>
+    </select>
+    
+    <!-- (회원구분) 담임교사 리스트 조회 Sql -->
+     <sql id="selectTcherListSql">
+	     SELECT  MM.MBER_ID
+			       ,MM.MBER_NM
+			       ,MT.MBER_TY
+			       ,SM.SYS_ID
+			       ,MM.MBTLNUM
+			       ,MM.TELNO
+			       ,MM.EMAIL
+			       ,MT.CLSF
+			       ,MT.DEPT
+			 FROM  TAP_MM_MBER_MANAGE MM, TAP_MM_MBER_TY MT, TAP_SM_SYS_MANAGE SM
+			WHERE  MM.MBER_ID = MT.MBER_ID
+			  AND  MT.INSTT_CODE = SM.INSTT_CODE
+			  AND  MT.MBER_TY = '8'
+			  AND  SM.SYS_ID = #{sysId}
+			<if test="@MybatisUtils@isNotEmpty(srchTcherTxt)">
+		      AND  ( MM.MBER_ID like '%'||#{srchTcherTxt}||'%' OR MM.MBER_NM like '%'||#{srchTcherTxt}||'%')
+		   </if>
+     </sql>
+    
+    <!-- (회원구분) 담임교사 리스트 조회  -->
+   <select id="selectTcherList" parameterType="map" resultType="egovMap">
+		<include refid="selectTcherListSql" /> 
+    </select>
+    
+     <!-- 담임교사 리스트  조회(페이징) -->
+   <select id="selectTcherListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,rownum as rsn
+        		,CASE WHEN ROWNUM = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectTcherListSql" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!--  담임교사 조회(페이징 전체 카운트) -->
+   <select id="selectTcherListPagingCount" parameterType="map" resultType="int">
+      SELECT  COUNT(*)
+	    FROM  TAP_MM_MBER_MANAGE MM, TAP_MM_MBER_TY MT, TAP_SM_SYS_MANAGE SM
+	   WHERE  MM.MBER_ID = MT.MBER_ID
+		 AND  MT.INSTT_CODE = SM.INSTT_CODE
+		 AND  MT.MBER_TY = '8'
+		 AND  SM.SYS_ID = #{sysId}
+		<if test="@MybatisUtils@isNotEmpty(srchTcherTxt)">
+	     AND  ( MM.MBER_ID like '%'||#{srchTcherTxt}||'%' OR MM.MBER_NM like '%'||#{srchTcherTxt}||'%')
+	   </if>
+    </select>
+    
+    <!--학급명 중복체크-->
+   <select id="selectClasNmChk" parameterType="map" resultType="egovMap">
+   	    SELECT
+            COUNT(*) AS CLAS_NM_CNT
+       	FROM 
+           	 TAP_CL_CLAS_MANAGE 
+        WHERE
+             SYS_ID = #{sysId}
+          AND 
+             CLAS_GRADE_CODE = #{clasGradeCode}	   
+          AND 
+             CLAS_NM = #{clasNm}	
+             <if test="@MybatisUtils@isNotEmpty(clasGroupClass)">
+          AND 
+             CLAS_GROUP_CLASS = #{clasGroupClass}
+          </if>
+          
+   </select>
+   
+    <!-- 학급홈페이지 해당 게시물 번호 조회-->
+   <select id="selectClasHmpgNttList" parameterType="map" resultType="egovMap">
+   	 SELECT
+   	      NTT_SN 
+   	   FROM 
+   	      TCO_NA_NTT_MANAGE  
+      WHERE
+      	 NTT_USE_AT = 'Y'
+        AND
+		  BBS_ID IN (
+    		SELECT
+    			 CLAS_BBS_ID 
+    		  FROM
+    		  	 TAP_CL_CLAS_BBS 
+    		 WHERE
+    		 	 CLAS_HMPG_ID = #{clasHmpgId}::NUMERIC
+    	 )
+   </select>
+   
+    <!-- 학급홈페이지 해당 게시판 아이디 조회-->
+   <select id="selectClasHmpgBbsList" parameterType="map" resultType="egovMap">
+   	 SELECT
+   	      BBS_ID 
+   	   FROM 
+   	      TAP_BM_BBS_MANAGE  
+      WHERE
+      	 BBS_USE_AT = 'Y'
+        AND
+		  BBS_ID IN (
+    		SELECT
+    			 CLAS_BBS_ID 
+    		  FROM
+    		  	 TAP_CL_CLAS_BBS 
+    		 WHERE
+    		 	 CLAS_HMPG_ID = #{clasHmpgId}::NUMERIC
+    	 )
+   </select>
+    
+    <!-- 학급관리정보 등록 -->
+	<insert id="insertClasInfo" parameterType="map" >
+    	INSERT INTO TAP_CL_CLAS_MANAGE (
+			 SYS_ID
+			,CLAS_YEAR
+			,CLAS_NO
+			,CLAS_TY
+			,CLAS_GRADE_CODE
+			,CLAS_CODE
+			,CLAS_NM
+			,CLAS_TCHER
+			,CLAS_CREAT_USID
+			,CLAS_CREAT_USNM
+			,CLAS_CREAT_USIP
+			,CLAS_CREAT_DT
+			,CLAS_GROUP_CLASS
+
+        ) VALUES (
+             #{sysId}
+            ,#{clasYear}::NUMERIC
+			,#{clasNo}
+			,#{clasTy}
+			,#{clasGradeCode}
+			,#{clasCode}
+			,#{clasNm}
+			,#{clasTcher}
+			,#{clasCreatUsid}
+			,#{clasCreatUsnm}
+			,#{clasCreatUsip}
+			,CURRENT_TIMESTAMP
+			,NULLIF(#{clasGroupClass}, '')
+        )
+	</insert>
+	
+	<!-- 학급관리정보 수정 -->
+    <update id="updateClasInfo" parameterType ="map">
+		UPDATE   TAP_CL_CLAS_MANAGE	
+		   SET   CLAS_NM         = #{clasNm}
+				,CLAS_TCHER      = #{clasTcher}
+		WHERE    CLAS_CODE       = #{clasCode}
+	</update>
+	
+	<!-- 학급홈페이지 게시물 초기화-->
+    <update id="updateClasNttClear" parameterType ="map">
+		UPDATE TCO_NA_NTT_MANAGE 
+		   SET NTT_USE_AT = 'N' 
+		 WHERE
+		    NTT_USE_AT = 'Y'
+		   AND
+		     BBS_ID IN (
+	    		SELECT CLAS_BBS_ID 
+	    		  FROM TAP_CL_CLAS_BBS 
+	    		 WHERE CLAS_HMPG_ID = CAST(#{clasHmpgId} AS NUMERIC)
+    	 )
+</update>
+
+	<!-- 학급홈페이지 게시판 초기화-->
+    <update id="updateClasBbsClear" parameterType ="map">
+		UPDATE TAP_BM_BBS_MANAGE 
+		   SET BBS_USE_AT = 'N' 
+		 WHERE
+		    BBS_USE_AT = 'Y'
+		   AND
+		     BBS_ID IN (
+	    		SELECT CLAS_BBS_ID 
+	    		  FROM TAP_CL_CLAS_BBS 
+	    		 WHERE CLAS_HMPG_ID = #{clasHmpgId}
+    	 )
+	</update>
+	
+	<!--학급관리정보 삭제 -->
+	<delete id="deleteClasInfo" parameterType="map" >
+    	DELETE FROM TAP_CL_CLAS_MANAGE
+         WHERE CLAS_CODE = #{clasCode}
+   	</delete>
+<!-- //학급관리  -->
+
+<!-- 학급홈페이지관리  -->
+
+<!-- 학급홈페이지 관리 시스템  리스트 sql-->
+	<sql id ="selectClasHmpgSmListSql">
+	  SELECT   IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+	          ,SM.SYS_NM
+	          ,SM.SYS_TY
+	    FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	   WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+         AND   SM.SYS_STTUS = 'O'
+	   <include refid="srchClasHmpgSmSql" /> 
+	ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!--  학급홈페이지 관리 시스템  리스트 팝업 통계 sql-->
+	<sql id ="selectClasHmpgStats">
+		SELECT COUNT(*)
+          FROM TAP_CL_CLAS_HMPG CH
+         WHERE CH.SYS_ID = PL.SYS_ID
+           AND CH.CLAS_YEAR = #{srchClasYear}
+	</sql>
+	
+	 <!--  학급홈페이지 관리 시스템  리스트 검색조건 sql-->
+	<sql id ="srchClasHmpgSmSql">
+	
+		<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+         AND	SM.SYS_ID NOT IN ('apple')
+        </if>	
+	     
+	     <if test="@MybatisUtils@isNotEmpty(insttCode)">
+	     AND   ( IT.INSTT_CODE =  #{insttCode}
+	     
+                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+                    
+               	)
+         </if>
+         
+	     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+	     AND   ( IT.INSTT_GRAD IS NULL
+	     
+	     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+	                OR IT.INSTT_GRAD = #{dtnt}
+	             </if>
+	             <if test="@MybatisUtils@isNotEmpty(elesch)">
+	                OR IT.INSTT_GRAD = #{elesch}
+	             </if>
+	             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+	                OR IT.INSTT_GRAD = #{mskul}
+	             </if> 
+	             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+	                OR IT.INSTT_GRAD = #{hgschl}
+	             </if>
+	             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+	                OR IT.INSTT_GRAD = #{kndrgr}
+	             </if>
+	             <if test="@MybatisUtils@isNotEmpty(spcl)">
+	                OR IT.INSTT_GRAD = #{spcl}
+	             </if>
+	             
+	           )
+	     </if>
+	     
+	     <if test="@MybatisUtils@isNotEmpty(mberId)">
+	      AND SM.SYS_ID IN (
+	      
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+ 					   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+						
+        	)
+	     </if>
+	     
+	     <if test="@MybatisUtils@isNotEmpty(srchSmTxt)">
+	       AND  (  		 
+	       				 SM.SYS_NM like '%'||#{srchSmTxt}||'%'
+	              	  OR SM.SYS_TY like '%'||#{srchSmTxt}||'%' 
+	              	 
+	            )
+	    </if>
+	    
+	</sql>
+	
+	<!--  학급홈페이지 관리 시스템  리스트  -->
+    <select id="selectClasHmpgSmList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectClasHmpgSmListSql" /> 
+	 </select>
+	 	
+	<!-- 학급홈페이지 관리 시스템  리스트(페이징) -->
+    <select id="selectClasHmpgSmListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+            ,( <include refid="selectClasHmpgStats" />  ) AS TOTAL_CNT
+            ,( <include refid="selectClasHmpgStats" />  AND CLAS_OPER_AT = 'O' ) AS OPER_CNT 
+            ,( <include refid="selectClasHmpgStats" />  AND CLAS_OPER_AT = 'S' ) AS STOP_CNT
+            ,( <include refid="selectClasHmpgStats" />  AND CLAS_OPER_AT = 'W' ) AS WAIT_CNT
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectClasHmpgSmListSql" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 학급홈페이지 관리 시스템  리스트 (페이징 전체 카운트) -->
+    <select id="selectClasHmpgSmListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM  ( <include refid="selectClasHmpgSmListSql" /> ) A 
+    </select>
+
+	<resultMap id="clobMap" type="egovMap">
+        <result property="CLAS_INTRCN" column="CLAS_INTRCN" jdbcType="LONGVARCHAR" javaType="java.lang.String"/>
+        <result property="CLAS_REPRSNT" column="CLAS_REPRSNT" jdbcType="LONGVARCHAR" javaType="java.lang.String"/>
+	</resultMap>
+	
+	<!--학급명 중복체크-->
+    <select id="selectClasHmpgNmChk" parameterType="map" resultType="egovMap">
+   	    SELECT
+            COUNT(*) AS CLAS_NM_CNT
+       	FROM 
+           	 TAP_CL_CLAS_HMPG 
+        WHERE
+             SYS_ID = #{sysId}
+          AND 
+             CLAS_CODE = #{clasCode}	   
+          AND 
+             CLAS_HMPG_NM = #{clasHmpgNm}	   
+          AND
+          	 CLAS_YEAR = #{clasYear}
+    </select>
+
+	<!-- 학급홈페이지 아이디 조회 -->
+    <select id="selectChIdInfo" parameterType="map" resultType="egovMap">
+   		SELECT NEXTVAL ('SEQ_CLAS_HMPG_SN') AS CLAS_HMPG_ID
+    </select>
+   	
+   	<!-- 학급홈페이지리스트(학년자동조회시사용) -->
+    <sql id="selectAutoClasHmpgGradeListSql">
+		SELECT	 
+			DISTINCT 
+			 CH.SYS_ID
+			,CH.CLAS_YEAR
+			,CM.CLAS_GRADE_CODE
+			,CM.CLAS_GROUP_CLASS
+		 FROM   TAP_CL_CLAS_HMPG CH, TAP_CL_CLAS_MANAGE CM
+         WHERE   	CH.SYS_ID = #{sysId}
+         		AND CH.SYS_ID = CM.SYS_ID
+         		AND CH.CLAS_CODE = CM.CLAS_CODE
+	          	AND CH.CLAS_OPER_AT = 'O'
+         		AND CH.CLAS_YEAR = #{srchClasYear}
+         		AND CM.CLAS_TY = #{clasTy}
+  		 ORDER BY CM.CLAS_GRADE_CODE
+    </sql>
+        
+    <!-- 학급홈페이지관리 리스트(학년자동조회시사용) -->
+    <select id="selectAutoClasHmpgGradeList" parameterType="map" resultType="egovMap">
+	    <include refid="selectAutoClasHmpgGradeListSql" /> 
+    </select>
+   
+   	<!-- 학급홈페이지리스트(학급자동조회시사용) -->
+    <sql id="selectAutoClasHmpgClassListSql">
+		SELECT	 
+				 CH.SYS_ID
+			 	,CH.CLAS_HMPG_ID
+				,CH.CLAS_CODE
+				,CH.CLAS_HMPG_TY
+				,CH.CLAS_HMPG_NM
+				,CH.CLAS_TMPLAT_ID
+				,CH.CLAS_YEAR
+				,CH.CLAS_ACCES_AT
+				,CM.CLAS_GRADE_CODE
+				,CM.CLAS_NO
+				,CM.CLAS_NM
+				,SUBSTR(IN_CH.CLAS_HMPG_NM_ORD_MAX,1,
+                LENGTH(IN_CH.CLAS_HMPG_NM_ORD_MAX) 
+                -LENGTH(REPLACE(CH.CLAS_HMPG_NM,REPLACE(TRANSLATE(CH.CLAS_HMPG_NM, '1234567890', '0000000000'),'0',''),'')))||
+                REPLACE(CH.CLAS_HMPG_NM,REPLACE(TRANSLATE(CH.CLAS_HMPG_NM, '1234567890', '0000000000'),'0',''),'') AS CLAS_HMPG_NM_ORD
+		 FROM   TAP_CL_CLAS_HMPG CH, TAP_CL_CLAS_MANAGE CM, 
+		 		(SELECT 
+		 			MAX(TRANSLATE(REPLACE(CLAS_HMPG_NM,'반',''), '1234567890', '0000000000')) AS CLAS_HMPG_NM_ORD_MAX 
+	 			FROM TAP_CL_CLAS_HMPG  
+	 			WHERE REPLACE(REPLACE(TRANSLATE(CLAS_HMPG_NM, '1234567890', '0000000000'), '0', ''),'반','') IS NULL) IN_CH
+         WHERE   	CH.SYS_ID = #{sysId}
+         		AND CH.SYS_ID = CM.SYS_ID
+         		AND CH.CLAS_CODE = CM.CLAS_CODE
+	          	AND CH.CLAS_OPER_AT = 'O'
+         		AND CH.CLAS_YEAR = #{srchClasYear}
+         		AND CM.CLAS_TY = #{clasTy}
+         		<if test="@MybatisUtils@isNotEmpty(srchGradeCode)">
+                AND CM.CLAS_GRADE_CODE = #{srchGradeCode}
+                </if>
+  		 ORDER BY CM.CLAS_GRADE_CODE, CLAS_HMPG_NM_ORD, CH.CLAS_HMPG_NM
+    </sql>
+        
+    <!-- 학급홈페이지관리 리스트(학급자동조회시사용) -->
+    <select id="selectAutoClasHmpgClassList" parameterType="map" resultType="egovMap">
+	    <include refid="selectAutoClasHmpgClassListSql" /> 
+    </select>
+   
+   
+   	<!-- 학급홈페이지리스트(알림장자동조회시사용) -->
+    <sql id="selectAutoClasHmpgListSql">
+  		 SELECT	 
+		     CH.SYS_ID
+		    ,CH.CLAS_HMPG_ID
+		    ,CH.CLAS_CODE
+		    ,CH.CLAS_HMPG_TY
+		    ,CH.CLAS_HMPG_NM
+		    ,CH.CLAS_TMPLAT_ID
+		    ,CH.CLAS_YEAR
+		    ,CH.CLAS_ACCES_AT
+		    ,CM.CLAS_GRADE_CODE
+		    ,CM.CLAS_NO
+		    <if test="@MybatisUtils@isNotEmpty(noticeSe)">
+		    ,BBS.CLAS_BBS_ID
+		    </if>
+		    ,SUBSTR(IN_CH.CLAS_HMPG_NM_ORD_MAX,1,
+		        LENGTH(IN_CH.CLAS_HMPG_NM_ORD_MAX) 
+		        - LENGTH(REPLACE(CH.CLAS_HMPG_NM,
+		            REPLACE(TRANSLATE(CH.CLAS_HMPG_NM, '1234567890', '0000000000'),'0','')
+		        ,''))
+		     )
+		     ||
+		     REPLACE(CH.CLAS_HMPG_NM,
+		        REPLACE(TRANSLATE(CH.CLAS_HMPG_NM, '1234567890', '0000000000'),'0','')
+		     ,'') AS CLAS_HMPG_NM_ORD
+		FROM TAP_CL_CLAS_HMPG CH
+		JOIN TAP_CL_CLAS_MANAGE CM
+		  ON CH.SYS_ID = CM.SYS_ID
+		 AND CH.CLAS_CODE = CM.CLAS_CODE
+		<if test="@MybatisUtils@isNotEmpty(noticeSe)">
+		LEFT JOIN (
+		    SELECT DISTINCT ON (CB.CLAS_HMPG_ID)
+		           CB.CLAS_HMPG_ID,
+		           CB.CLAS_BBS_ID
+		    FROM TAP_CL_CLAS_BBS CB
+		    JOIN TAP_BM_BBS_MANAGE BM
+		      ON CB.CLAS_BBS_ID = BM.BBS_ID
+		    WHERE BM.NOTICE_SE = #{noticeSe}
+		    ORDER BY CB.CLAS_HMPG_ID
+		) BBS
+		  ON BBS.CLAS_HMPG_ID = CH.CLAS_HMPG_ID
+		</if>
+		CROSS JOIN (
+		    SELECT MAX(
+		            TRANSLATE(REPLACE(CLAS_HMPG_NM,'반',''),
+		            '1234567890','0000000000')
+		        ) AS CLAS_HMPG_NM_ORD_MAX
+		    FROM TAP_CL_CLAS_HMPG
+		    WHERE SYS_ID = #{sysId}
+		      AND CLAS_YEAR = #{srchClasYear}
+		      AND REPLACE(
+		            REPLACE(
+		                TRANSLATE(CLAS_HMPG_NM, '1234567890', '0000000000'),
+		            '0',''),
+		        '반',''
+		      ) IS NULL
+		) IN_CH
+		WHERE CH.SYS_ID = #{sysId}
+		  AND CH.CLAS_OPER_AT = 'O'
+		  AND CH.CLAS_YEAR = #{srchClasYear}
+		ORDER BY CM.CLAS_GRADE_CODE, CLAS_HMPG_NM_ORD, CH.CLAS_HMPG_NM
+    </sql>
+        
+    <!--학급홈페이지관리 리스트(알림장자동조회시사용) -->
+    <select id="selectAutoClasHmpgList" parameterType="map" resultType="egovMap">
+	    <include refid="selectAutoClasHmpgListSql" /> 
+    </select>
+   
+   
+	<!--학급홈페이지리스트 -->
+    <sql id="selectClasHmpgListSql">
+     	 SELECT	 CH.SYS_ID
+			 	,CH.CLAS_HMPG_ID
+				,CH.CLAS_CODE
+				,COALESCE((SELECT CLAS_GRADE_CODE FROM TAP_CL_CLAS_MANAGE WHERE CLAS_CODE = CH.CLAS_CODE), '99')  AS CLAS_GRADE_CODE
+				,CH.CLAS_OPER_AT
+				,CH.CLAS_HMPG_TY
+				,CH.CLAS_TMPLAT_ID
+				,CH.CLAS_HMPG_NM
+				,CH.CLAS_IMG_ID
+				,CH.CLAS_YEAR
+				,CH.CLAS_ACCES_AT
+				,CH.CLAS_REPRSNT
+				,CH.CLAS_INTRCN
+				,CH.CLAS_HMPG_LINK
+				,CH.CLAS_CREAT_USID
+				,CH.CLAS_CREAT_USNM
+				,CH.CLAS_CREAT_USIP
+				,TO_CHAR(CH.CLAS_CREAT_DT, 'yyyy/mm/dd') as CLAS_CREAT_DT
+				,CH.CLAS_CONFM_USID
+				,CH.CLAS_CONFM_USNM
+				,CH.CLAS_CONFM_USIP
+				,TO_CHAR(CH.CLAS_CONFM_DT, 'yyyy/mm/dd') as CLAS_CONFM_DT
+				,CM.CLAS_MBER_ID
+			    ,CASE 
+			        WHEN REGEXP_REPLACE(replace(CLAS_NM,'반',''), '[0-9]', '', 'g') != '' THEN 
+			            1 
+			        ELSE 
+			            0 
+			    END as ORDER_CLAS_HMPG_NM1
+			    ,REGEXP_REPLACE(replace(CLAS_NM,'반',''), '[^0-9]', '', 'g') as ORDER_CLAS_HMPG_NM2
+				,(SELECT CL.CLAS_GROUP_CLASS FROM TAP_CL_CLAS_MANAGE CL WHERE CH.CLAS_CODE = CL.CLAS_CODE) AS CLAS_GROUP_CLASS
+				 <if test="@MybatisUtils@isNotEmpty(apple)">
+                               ,MM.MBER_NM
+                 </if>
+		  FROM   TAP_CL_CLAS_HMPG CH
+                    LEFT OUTER JOIN 
+                        TAP_CL_CLAS_MBER CM
+                            ON CH.CLAS_HMPG_ID = CM.CLAS_HMPG_ID
+                                AND CM.CLAS_AUTHOR_TY = '0'
+                                LEFT OUTER JOIN TAP_CL_CLAS_MANAGE CL ON CL.CLAS_CODE = CH.CLAS_CODE
+                                <if test="@MybatisUtils@isNotEmpty(apple)">
+                                LEFT OUTER JOIN TAP_MM_MBER_MANAGE MM ON MM.MBER_ID = CM.CLAS_MBER_ID
+                                </if>
+                               
+                                
+         WHERE   CH.SYS_ID = #{sysId}
+         AND 	 CH.CLAS_OPER_AT != 'A'
+	     <if test="@MybatisUtils@isNotEmpty(srchClas)">
+	       AND   ( CH.CLAS_HMPG_NM like '%'||#{srchClas}||'%')
+	     </if>
+	     <if test="@MybatisUtils@isNotEmpty(srchOperAt)">
+	       AND   ( CH.CLAS_OPER_AT like '%'||#{srchOperAt}||'%')
+	     </if>
+	     <if test="@MybatisUtils@isNotEmpty(srchClasYear)">
+	       AND   ( CH.CLAS_YEAR = #{srchClasYear} )
+	     </if>
+	     <if test="@MybatisUtils@isNotEmpty(srchClasCodeExcp)">
+	       AND   ( CH.CLAS_CODE NOT like '%c08%')
+	       AND   ( COALESCE(CLAS_GRADE_CODE, '99') NOT like '%201%' and COALESCE(CLAS_GRADE_CODE, '99') NOT like '%202c%' and COALESCE(CLAS_GRADE_CODE, '99') NOT like '%203c%' and COALESCE(CLAS_GRADE_CODE, '99') NOT like '%204c%' and COALESCE(CLAS_GRADE_CODE, '99') NOT like '%205c%')
+	     </if>
+	     <if test="@MybatisUtils@isNotEmpty(srchClasSpCode)">
+	       AND   ( COALESCE(CLAS_GRADE_CODE, '99')  like '%201%' or COALESCE(CLAS_GRADE_CODE, '99')  like '%202c%' or COALESCE(CLAS_GRADE_CODE, '99')  like '%203c%' or COALESCE(CLAS_GRADE_CODE, '99')  like '%204c%' or COALESCE(CLAS_GRADE_CODE, '99')  like '%205c%')
+	     </if>
+	     
+	     <if test="@MybatisUtils@isNotEmpty(srchClasCode)">
+	       AND   ( CH.CLAS_CODE like '%'||#{srchClasCode}||'%')
+	     </if>
+	     <choose>
+	     	<when test="@MybatisUtils@isEmpty(srchClasCodeExcp)">
+	     		ORDER BY CLAS_GROUP_CLASS,CLAS_GRADE_CODE,ORDER_CLAS_HMPG_NM1,CASE 
+																			       WHEN REGEXP_REPLACE(replace(CLAS_NM,'반',''), '[^0-9]', '', 'g') ~ '^[0-9]+$' 
+																			       THEN REGEXP_REPLACE(replace(CLAS_NM,'반',''), '[^0-9]', '', 'g')::INTEGER 
+																			       ELSE 0 
+																			   END
+	     	</when>
+	     	<otherwise>
+	     		ORDER BY CLAS_ORDR, CLAS_GRADE_CODE,ORDER_CLAS_HMPG_NM1,CASE 
+																	       WHEN REGEXP_REPLACE(replace(CLAS_NM,'반',''), '[^0-9]', '', 'g') ~ '^[0-9]+$' 
+																	       THEN REGEXP_REPLACE(replace(CLAS_NM,'반',''), '[^0-9]', '', 'g')::INTEGER 
+																	       ELSE 0 
+																	   END
+	     	</otherwise>
+	     </choose>
+    </sql>
+    
+    <!--학급홈페이지관리 리스트 -->
+   <select id="selectClasHmpgList" parameterType="map" resultType="egovMap">
+	    <include refid="selectClasHmpgListSql" /> 
+   </select>
+   
+      <!-- 학급홈페이지관리 조회(페이징) -->
+   <select id="selectClasHmpgListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectClasHmpgListSql" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!--  학급홈페이지관리 조회(페이징 전체 카운트) -->
+   <select id="selectClasHmpgListPagingCount" parameterType="map" resultType="int">
+      SELECT  COUNT(*)
+	    FROM  TAP_CL_CLAS_HMPG 
+	   WHERE  SYS_ID = #{sysId}
+	     <if test="@MybatisUtils@isNotEmpty(srchClas)">
+	       AND   ( CLAS_HMPG_NM like '%'||#{srchClas}||'%')
+	     </if>
+	     <if test="@MybatisUtils@isNotEmpty(srchOperAt)">
+	       AND   ( CLAS_OPER_AT like '%'||#{srchOperAt}||'%')
+	     </if>
+	     <if test="@MybatisUtils@isNotEmpty(srchClasYear)">
+	       AND   ( CLAS_YEAR = #{srchClasYear}::NUMERIC )
+	     </if>
+	     <if test="@MybatisUtils@isNotEmpty(srchClasCode)">
+	       AND   ( CLAS_CODE like '%'||#{srchClasCode}||'%')
+	     </if>
+    </select>
+    
+    <!--학급홈페이지 정보 조회 -->
+    <select id="selectClasHmpgInfo" parameterType="map" resultMap="clobMap">
+         SELECT	 COALESCE((SELECT SYS_NM FROM TAP_SM_SYS_MANAGE WHERE SYS_ID = CH.SYS_ID),'0') AS SYS_NM
+         		,CH.SYS_ID
+			 	,CH.CLAS_HMPG_ID
+				,CH.CLAS_CODE
+				,CH.BASE_CLAS_HMPG_ID
+				,COALESCE((SELECT CLAS_GRADE_CODE FROM TAP_CL_CLAS_MANAGE WHERE CLAS_CODE = CH.CLAS_CODE), '99') AS CLAS_GRADE_CODE
+				,CH.CLAS_OPER_AT
+				,CH.CLAS_HMPG_TY
+				,CH.CLAS_TMPLAT_ID
+				,CH.CLAS_HMPG_NM
+				,CH.CLAS_IMG_ID
+				,CH.CLAS_YEAR
+				,CH.CLAS_ACCES_AT
+				,CH.CLAS_REPRSNT
+				,CH.CLAS_INTRCN
+				,CH.CLAS_HMPG_LINK
+				,CH.CLAS_CREAT_USID
+				,CH.CLAS_CREAT_USNM
+				,CH.CLAS_CREAT_USIP
+				,TO_CHAR(CH.CLAS_CREAT_DT, 'yyyy/mm/dd') as CLAS_CREAT_DT
+				,CH.CLAS_CONFM_USID
+				,CH.CLAS_CONFM_USNM
+				,CH.CLAS_CONFM_USIP
+				,TO_CHAR(CH.CLAS_CONFM_DT, 'yyyy/mm/dd') as CLAS_CONFM_DT
+				,CM.CLAS_MBER_ID
+				,(SELECT CL.CLAS_GROUP_CLASS FROM TAP_CL_CLAS_MANAGE CL WHERE CH.CLAS_CODE = CL.CLAS_CODE) AS CLAS_GROUP_CLASS
+				,COALESCE((SELECT MBER_NM FROM TAP_MM_MBER_MANAGE WHERE MBER_ID = CM.CLAS_MBER_ID), '') AS MBER_NM
+	       FROM   TAP_CL_CLAS_HMPG CH
+                    LEFT OUTER JOIN 
+                        TAP_CL_CLAS_MBER CM
+                            ON CH.CLAS_HMPG_ID = CM.CLAS_HMPG_ID
+                                AND CM.CLAS_AUTHOR_TY = '0'
+	     WHERE   CH.CLAS_HMPG_ID = #{clasHmpgId}::NUMERIC
+	       <if test="@MybatisUtils@isNotEmpty(srchClasYear)">
+	       AND   CH.CLAS_YEAR = #{srchClasYear}
+	       </if> 
+    </select>
+    
+    <!--학급홈페이지 정보 조회 ( 학급홈페이지 백업 ) -->
+    <select id="selectDownClasHmpgInfo" parameterType="map" resultType="egovMap">
+         SELECT	 CH.CLAS_HMPG_ID
+				,CH.CLAS_CODE
+				,( SELECT
+                       CMMN_DETAIL_CODE_NM 
+                     FROM 
+                       TAP_CD_CMMNCODE_DETAIL
+                    WHERE 
+                       CMMN_CODE = 'clasGradeCode' 
+                      AND
+                	   CMMN_DETAIL_CODE = (COALESCE((SELECT CLAS_GRADE_CODE FROM TAP_CL_CLAS_MANAGE WHERE CLAS_CODE = CH.CLAS_CODE), '99'))
+                 ) AS CLAS_GRADE   
+				,CH.CLAS_TMPLAT_ID
+				,CH.CLAS_HMPG_NM
+				,CH.CLAS_YEAR
+				,TO_CHAR(CH.CLAS_CREAT_DT, 'yyyy/mm/dd') as CLAS_CREAT_DT
+				,TO_CHAR(CH.CLAS_CONFM_DT, 'yyyy/mm/dd') as CLAS_CONFM_DT
+	       FROM  TAP_CL_CLAS_HMPG CH
+                    LEFT OUTER JOIN 
+                        TAP_CL_CLAS_MBER CM
+                            ON CH.CLAS_HMPG_ID = CM.CLAS_HMPG_ID
+                                AND CM.CLAS_AUTHOR_TY = '0'
+	     WHERE  
+	       	CH.SYS_ID = #{sysId}
+	       <if test="@MybatisUtils@isEmpty(viewAt)">
+	       AND
+	        CH.CLAS_HMPG_ID::TEXT IN 
+			     <foreach collection="clasHmpgIdList" item="item"  open="(" close=")" separator=",">
+			     	#{item}
+		 		</foreach>
+		    </if>
+		    
+		    <if test="@MybatisUtils@isNotEmpty(viewAt)">
+		    AND
+		     CH.CLAS_HMPG_ID = #{clasHmpgId}::NUMERIC
+		    </if>
+		    
+	  ORDER BY 
+	        CH.CLAS_HMPG_ID
+    </select>
+    
+    <resultMap id="clobNttMap" type="egovMap">
+        <result property="NTT_CN" column="NTT_CN" jdbcType="LONGVARCHAR" javaType="java.lang.String"/>
+ 	</resultMap>
+    
+    <!--학급홈페이지 게시물 정보 조회 ( 학급홈페이지 백업 ) -->
+    <select id="selectDownClasHmpgNttInfo" parameterType="map" resultMap="clobNttMap">
+         SELECT
+             CH.CLAS_YEAR  
+            ,CH.CLAS_HMPG_ID
+            ,( SELECT
+                       CMMN_DETAIL_CODE_NM 
+                     FROM 
+                       TAP_CD_CMMNCODE_DETAIL
+                    WHERE 
+                       CMMN_CODE = 'clasGradeCode' 
+                      AND
+                	   CMMN_DETAIL_CODE = (COALESCE((SELECT CLAS_GRADE_CODE FROM TAP_CL_CLAS_MANAGE WHERE CLAS_CODE = CH.CLAS_CODE), '99'))
+                 ) AS CLAS_GRADE
+            ,CH.CLAS_HMPG_NM
+            ,BM.BBS_ID
+            ,BM.BBS_SJ
+			,NT.NTT_SN
+			,NT.NTT_SJ
+            ,NT.NTT_CN
+            ,NT.NTT_RDCNT
+			,NT.REG_ID
+            ,NT.REG_NM
+			,NT.REG_IP
+			,TO_CHAR(NT.REG_DT, 'yyyy/mm/dd') AS REG_DT
+			,(SELECT COUNT(*) FROM TCO_NA_NTT_FILE NF WHERE NF.NTT_SN = NT.NTT_SN )  AS FILE_CHK
+		 FROM 
+		 	TAP_CL_CLAS_HMPG CH,
+            TAP_CL_CLAS_BBS CB,
+            TCO_NA_NTT_MANAGE NT,
+            TAP_BM_BBS_MANAGE BM
+		WHERE 
+		 	CH.CLAS_HMPG_ID = CB.CLAS_HMPG_ID
+          AND
+            CB.clas_bbs_id = BM.BBS_ID
+          AND
+            CB.clas_bbs_id = NT.BBS_ID
+          AND
+            BM.bbs_id = NT.BBS_ID
+          AND
+            BM.BBS_USE_AT = 'Y'
+          AND
+            NT.NTT_USE_AT = 'Y'
+          AND 
+            CH.SYS_ID = #{sysId}
+          <if test="@MybatisUtils@isEmpty(viewAt)">
+	       AND
+	        CH.CLAS_HMPG_ID::TEXT IN 
+			     <foreach collection="clasHmpgIdList" item="item"  open="(" close=")" separator=",">
+			     	#{item}
+		 		</foreach>
+		    </if>
+		    
+		    <if test="@MybatisUtils@isNotEmpty(viewAt)">
+		    AND
+		     CH.CLAS_HMPG_ID = #{clasHmpgId}::NUMERIC
+		    </if>
+	 ORDER BY 
+	        CH.CLAS_HMPG_ID
+    </select>
+    
+    <!--학급홈페이지 게시물 파일 정보 조회 ( 학급홈페이지 백업 ) -->
+    <select id="selectDownClasHmpgNttFileInfo" parameterType="map" resultType="egovMap">
+         SELECT
+             CH.CLAS_YEAR  
+            ,CH.CLAS_HMPG_ID
+            ,CH.CLAS_HMPG_NM
+            ,BM.BBS_ID
+            ,BM.BBS_SJ
+			,NT.NTT_SN
+			,NT.NTT_SJ
+			,NT.REG_ID
+            ,NT.REG_NM
+			,NT.REG_IP
+			,TO_CHAR(NT.REG_DT, 'yyyy/mm/dd') AS REG_DT
+			,NF.FILE_SN
+			,NF.FILE_NM
+       		,NF.FLPTH
+       		,NF.THUMB_FILPTH
+		 FROM 
+		 	TAP_CL_CLAS_HMPG CH,
+            TAP_CL_CLAS_BBS CB,
+            TCO_NA_NTT_MANAGE NT,
+            TCO_NA_NTT_FILE NF,
+            TAP_BM_BBS_MANAGE BM
+		WHERE 
+		 	CH.CLAS_HMPG_ID = CB.CLAS_HMPG_ID
+          AND
+            CB.CLAS_BBS_ID = BM.BBS_ID
+          AND
+            CB.CLAS_BBS_ID = NT.BBS_ID
+          AND
+            BM.BBS_ID = NT.BBS_ID
+          AND
+            NT.NTT_SN = NF.NTT_SN
+          AND
+            BM.BBS_USE_AT = 'Y'
+          AND
+            NT.NTT_USE_AT = 'Y'
+          AND 
+            CH.SYS_ID = #{sysId}
+          AND
+            CH.CLAS_HMPG_ID = #{clasHmpgId}::NUMERIC
+	 	  AND 
+	 	  	NT.NTT_SN = #{nttSn}::NUMERIC 
+	 ORDER BY 
+	        CH.CLAS_HMPG_ID
+    </select>
+    
+    <!-- 학급홈페이지 조회 ( 나의 학급 바로가기  ) -->
+    <select id="selectMbClasHmpgInfo" parameterType="map" resultMap="clobMap">
+         SELECT	 CLAS_HMPG_ID
+	       FROM  TAP_CL_CLAS_HMPG
+	     WHERE   CLAS_HMPG_NM = #{clasNm}
+	       AND   SYS_ID = #{sysId}
+	       AND   ( CLAS_CODE like #{clasCode} ||'%' )
+	       AND   CLAS_YEAR = #{srchClasYear} 
+    </select>
+    
+    <!-- 학급홈페이지 생성여부 조회 ( 학급홈페이지 일괄생성  ) -->
+    <select id="selectClasCodeUseAt" parameterType="map" resultType="int">
+	   SELECT
+		    COUNT(*) AS CLAS_U_CNT
+		FROM
+		    TAP_CL_CLAS_HMPG 
+		WHERE
+		    CLAS_YEAR = #{clasYear} 
+		AND 
+		    CLAS_CODE = #{clasCode}
+    </select>
+    
+    <!-- 학급홈페이지 관리자 선택 ( 학생을 제외한 회원 조회 ) -->
+   <select id="selectNoneStdntList" parameterType="map" resultType="egovMap">
+		 SELECT  MM.MBER_ID
+			       ,MM.MBER_NM
+			       ,MT.MBER_TY
+			       ,SM.SYS_ID
+			       ,MM.MBTLNUM
+			       ,MM.TELNO
+			       ,MM.EMAIL
+			       ,MT.CLSF
+			       ,MT.DEPT
+			 FROM  TAP_MM_MBER_MANAGE MM, TAP_MM_MBER_TY MT, TAP_SM_SYS_MANAGE SM
+			WHERE  MM.MBER_ID = MT.MBER_ID
+			  AND  MT.INSTT_CODE = SM.INSTT_CODE
+			  AND  MT.MBER_TY = '8'
+			  AND  SM.SYS_ID = #{sysId}
+			<if test="@MybatisUtils@isNotEmpty(srchTcherTxt)">
+		      AND  ( MM.MBER_ID like '%'||#{srchTcherTxt}||'%' OR MM.MBER_NM like '%'||#{srchTcherTxt}||'%')
+		   </if>
+    </select>
+    
+    
+    <!--학급홈페이지 갱신 여부  -->
+    <select id="selectChUpdtInfo" parameterType="map" resultType="int">
+         SELECT	 COUNT(*) 
+           FROM  TAP_CL_CLAS_HMPG
+	      WHERE  BASE_CLAS_HMPG_ID = #{baseClasHmpgId}::NUMERIC
+	        AND  CLAS_YEAR = #{clasYear} 
+    </select>
+    
+    <!-- 학급홈페이지 등록 -->
+	<insert id="insertClasHmpgInfo" parameterType="map" >
+    	INSERT INTO TAP_CL_CLAS_HMPG (
+				 SYS_ID
+			 	,CLAS_HMPG_ID
+				,CLAS_CODE
+				,CLAS_OPER_AT
+				,CLAS_HMPG_TY
+				,CLAS_TMPLAT_ID
+				,CLAS_HMPG_NM
+				,CLAS_IMG_ID
+				,CLAS_YEAR
+				,CLAS_ACCES_AT
+				,CLAS_REPRSNT
+				,CLAS_INTRCN
+				,CLAS_HMPG_LINK
+				,CLAS_CREAT_USID
+				,CLAS_CREAT_USNM
+				,CLAS_CREAT_USIP
+				,CLAS_CREAT_DT
+				,CLAS_CONFM_USID
+				,CLAS_CONFM_USNM
+				,CLAS_CONFM_USIP
+				,CLAS_CONFM_DT
+				,BASE_CLAS_HMPG_ID
+				
+        ) VALUES (
+	             #{sysId}
+				,#{clasHmpgId}
+				,#{clasCode}
+				,#{clasOperAt}
+				,#{clasHmpgTy}
+				,#{clasTmplatId}
+				,#{clasHmpgNm}
+				,#{clasImgId}
+				,#{clasYear}
+				,#{clasAccesAt}
+				,#{clasReprsnt}
+				,#{clasIntrcn}
+				,#{clasHmpgLink}
+				,#{clasCreatUsid}
+				,#{clasCreatUsnm}
+				,#{clasCreatUsip}
+				,CURRENT_TIMESTAMP
+				,#{clasConfmUsid}
+				,#{clasConfmUsnm}
+				,#{clasConfmUsip}
+				,TO_DATE(#{clasConfmDt}, 'YYYY/MM/DD')
+				,#{baseClasHmpgId}
+        )
+	</insert>
+	
+    <!-- 학급홈페이지 일괄등록 -->
+	<insert id="insertClasHmpgAllInfo" parameterType="map" >
+    	INSERT INTO TAP_CL_CLAS_HMPG (
+				 SYS_ID
+			 	,CLAS_HMPG_ID
+				,CLAS_CODE
+				,CLAS_OPER_AT
+				,CLAS_HMPG_TY
+				,CLAS_TMPLAT_ID
+				,CLAS_HMPG_NM
+				,CLAS_IMG_ID
+				,CLAS_YEAR
+				,CLAS_ACCES_AT
+				,CLAS_REPRSNT
+				,CLAS_INTRCN
+				,CLAS_HMPG_LINK
+				,CLAS_CREAT_USID
+				,CLAS_CREAT_USNM
+				,CLAS_CREAT_USIP
+				,CLAS_CREAT_DT
+				,CLAS_CONFM_USID
+				,CLAS_CONFM_USNM
+				,CLAS_CONFM_USIP
+				,CLAS_CONFM_DT
+				,BASE_CLAS_HMPG_ID
+				
+        ) VALUES (
+	             #{sysId}
+				,#{clasHmpgId}
+				,#{clasCode}
+				,#{clasOperAt}
+				,#{clasHmpgTy}
+				,#{clasTmplatId}
+				,#{clasHmpgNm}
+				,#{clasImgId}
+				,#{clasYear}
+				,#{clasAccesAt}
+				,#{clasReprsnt}
+				,#{clasIntrcn}
+				,#{clasHmpgLink}
+				,#{clasCreatUsid}
+				,#{clasCreatUsnm}
+				,#{clasCreatUsip}
+				,CURRENT_TIMESTAMP
+				,#{clasConfmUsid}
+				,#{clasConfmUsnm}
+				,#{clasConfmUsip}
+				,CURRENT_TIMESTAMP
+				,#{baseClasHmpgId}
+        )
+	</insert>
+    
+    <!-- 학급홈페이지 기본정보 수정 -->
+    <update id="updateClasBaseHmpgInfo" parameterType ="map">
+		UPDATE   TAP_CL_CLAS_HMPG	
+		   SET   CLAS_HMPG_TY   = #{clasHmpgTy}
+				,CLAS_TMPLAT_ID = #{clasTmplatId}
+				,CLAS_HMPG_LINK = #{clasHmpgLink}
+				,CLAS_ACCES_AT  = #{clasAccesAt}
+		WHERE    CLAS_HMPG_ID   = #{clasHmpgId}::NUMERIC
+	</update>
+	
+	<!--학급홈페이지 운영여부 수정 -->
+	<update id="updateClasHmpgOperAt" parameterType="map" >
+    	UPDATE TAP_CL_CLAS_HMPG
+           SET  CLAS_OPER_AT    = #{clasOperAt}
+           	   ,CLAS_CONFM_USID = #{clasConfmUsId}
+			   ,CLAS_CONFM_DT   = CURRENT_TIMESTAMP
+			   ,CLAS_CONFM_USNM = #{clasConfmUsnm}
+			   ,CLAS_CONFM_USIP = #{clasConfmUsip}
+         WHERE CLAS_HMPG_ID = #{clasHmpgId}::NUMERIC
+   	</update>
+   	
+   	<!--학급홈페이지 회원 삭제 ( 승인 거부 시 ) -->
+   	<delete id="deleteClasAllMberInfo" parameterType="map" >
+    	DELETE FROM TAP_CL_CLAS_MBER
+         WHERE CLAS_HMPG_ID = #{clasHmpgId}::NUMERIC
+   	</delete>
+   	
+   	<!--학급홈페이지 삭제 ( 승인 거부 시 ) -->
+   	<delete id="deleteClasHmpgInfo" parameterType="map" >
+    	DELETE FROM TAP_CL_CLAS_HMPG
+         WHERE CLAS_HMPG_ID = #{clasHmpgId}::NUMERIC
+   	</delete>
+   	
+   	<select id="selectmyClasList" parameterType="map" resultType="egovMap">
+        SELECT 
+        CL.CLAS_HMPG_ID
+        ,(SELECT CMMN_DETAIL_CODE_NM FROM TAP_CD_CMMNCODE_DETAIL WHERE (CMMN_CODE ='clasGradeCode' OR CMMN_CODE ='specialGradeCode') AND CMMN_DETAIL_CODE = CLAS_GRADE_CODE) AS CLASS_GRADE_NM
+        ,CH.CLAS_HMPG_NM
+        ,CM.SYS_ID
+        ,SM.SYS_NM
+        FROM TAP_CL_CLAS_MBER CL,TAP_CL_CLAS_HMPG CH,TAP_CL_CLAS_MANAGE CM,TAP_SM_SYS_MANAGE SM
+		WHERE CH.CLAS_HMPG_ID = CL.CLAS_HMPG_ID
+		AND SM.SYS_ID = CH.SYS_ID
+		AND CH.CLAS_CODE = CM.CLAS_CODE
+		AND CH.CLAS_OPER_AT ='O'
+		AND CL.CLAS_MBER_ID = #{mberId} <!-- AND CH.SYS_ID = #{sysId} -->
+		AND CH.CLAS_YEAR = #{srchClasYear}
+		ORDER BY CLASS_GRADE_NM,CLAS_HMPG_NM
+   	</select>
+  	
+  	<select id="selectClassList" parameterType="map" resultType="egovMap">
+		SELECT	 
+			 CH.SYS_ID
+		 	,CH.CLAS_HMPG_ID
+			,CH.CLAS_CODE
+			,CH.CLAS_HMPG_TY
+			,CH.CLAS_HMPG_NM
+			,CH.CLAS_TMPLAT_ID
+			,CH.CLAS_YEAR
+			,CH.CLAS_ACCES_AT
+			,CM.CLAS_GRADE_CODE
+			,CM.CLAS_NO
+			,CM.CLAS_NM
+			,SUBSTR(IN_CH.CLAS_HMPG_NM_ORD_MAX,1,
+            LENGTH(IN_CH.CLAS_HMPG_NM_ORD_MAX) 
+            -LENGTH(REPLACE(CH.CLAS_HMPG_NM,REPLACE(TRANSLATE(CH.CLAS_HMPG_NM, '1234567890', '0000000000'),'0',''),'')))||
+            REPLACE(CH.CLAS_HMPG_NM,REPLACE(TRANSLATE(CH.CLAS_HMPG_NM, '1234567890', '0000000000'),'0',''),'') AS CLAS_HMPG_NM_ORD
+		 FROM  TAP_CL_CLAS_HMPG CH, TAP_CL_CLAS_MANAGE CM, 
+	 	   (SELECT 
+	 	   MAX(TRANSLATE(REPLACE(CLAS_HMPG_NM,'반',''), '1234567890', '0000000000')) AS CLAS_HMPG_NM_ORD_MAX 
+ 		   FROM TAP_CL_CLAS_HMPG  
+ 		   WHERE REPLACE(REPLACE(TRANSLATE(CLAS_HMPG_NM, '1234567890', '0000000000'), '0', ''),'반','') IS NULL) IN_CH
+         WHERE   
+       	   CH.SYS_ID = #{sysId}
+       	   AND CH.SYS_ID = CM.SYS_ID
+       	   AND CH.CLAS_CODE = CM.CLAS_CODE(+)
+           AND CH.CLAS_OPER_AT = 'O'
+       	   AND CH.CLAS_YEAR = #{srchClasYear}
+       	   AND CM.CLAS_TY = #{clasTy}
+       	   <if test="@MybatisUtils@isNotEmpty(srchGradeCode)">
+       	   AND CLAS_GRADE_CODE = #{srchGradeCode}
+       	   </if>
+  		 ORDER BY CM.CLAS_GRADE_CODE, CLAS_HMPG_NM_ORD, CH.CLAS_HMPG_NM
+  	</select>
+<!-- //학급홈페이지관리  -->
+	
+	<select id="selectMyClassInfo" parameterType="map" resultType="egovMap">
+        SELECT 
+        CL.CLAS_HMPG_ID
+        ,(SELECT CMMN_DETAIL_CODE_NM FROM TAP_CD_CMMNCODE_DETAIL WHERE CMMN_CODE ='clasGradeCode' AND CMMN_DETAIL_CODE = CLAS_GRADE_CODE) AS CLASS_GRADE_NM
+        ,CH.CLAS_HMPG_NM
+        ,CM.SYS_ID
+        ,CL.CLAS_MBER_SN
+        FROM TAP_CL_CLAS_MBER CL,TAP_CL_CLAS_HMPG CH,TAP_CL_CLAS_MANAGE CM
+		WHERE CH.CLAS_HMPG_ID = CL.CLAS_HMPG_ID
+		AND CH.CLAS_CODE = CM.CLAS_CODE
+		AND CH.CLAS_OPER_AT ='O'
+        AND CL.CLAS_MBER_ID = #{mberId}
+        AND CM.SYS_ID = #{sysId}
+		AND CH.CLAS_YEAR = #{srchClasYear}
+        AND CM.CLAS_GRADE_CODE = #{srchGradeCode}
+        AND CH.CLAS_HMPG_NM = #{clasHmpgNm}
+	</select>
+	
+	<select id="selectClassInfo" parameterType="map" resultType="egovMap">
+		SELECT * 
+		 FROM TAP_CL_CLAS_HMPG CH,TAP_CL_CLAS_MANAGE CM 
+		WHERE 
+		CH.CLAS_CODE = CM.CLAS_CODE
+		 AND CM.CLAS_GRADE_CODE = #{srchGradeCode}
+		 AND CH.CLAS_HMPG_NM = #{clasHmpgNm}
+		 AND CM.SYS_ID = #{sysId}
+		 AND CH.CLAS_YEAR = #{srchClasYear}
+		 AND CH.CLAS_OPER_AT = 'O'
+	</select>
+
+	<select id="selectStdnHmpgInfo" parameterType="map" resultType="egovMap">
+        SELECT * FROM TAP_CL_CLAS_MBER WHERE CLAS_HMPG_ID IN (
+        SELECT 
+        CLAS_HMPG_ID
+        FROM 
+        TAP_MM_STDNPRNT_CHLDRN CN ,TAP_CL_CLAS_MANAGE CM , TAP_CL_CLAS_HMPG CH
+        WHERE 
+        CN.SYS_ID = CM.SYS_ID
+        AND CN.MBER_ID = #{mberId}
+        AND CN.SYS_ID = #{sysId}
+        AND CM.CLAS_GRADE_CODE = CN.CHLDRN_GRADE
+        AND CM.CLAS_NM = CN.CHLDRN_CLAS
+        AND CM.CLAS_CODE = CH.CLAS_CODE
+        AND CH.CLAS_YEAR = #{srchClasYear}
+        AND CN.STDNPRNT_SN = #{stdnprntSn}
+ 	 	) AND CLAS_MBER_ID =#{mberId}
+	</select>
+	
+	<select id="selectclasAuthor" parameterType="map" resultType="egovMap">
+        SELECT CA.*
+		,(SELECT CLAS_GRADE_CODE FROM TAP_CL_CLAS_MANAGE CL WHERE CL.CLAS_CODE = CA.CLAS_CODE) as "gradeCode"
+		FROM TAP_CL_CLAS_HMPG CA
+		WHERE SYS_ID = #{sysId}
+  		AND CLAS_HMPG_ID IN(
+    		SELECT CLAS_HMPG_ID
+    		FROM TAP_CL_CLAS_MBER
+    		WHERE CLAS_MBER_ID =#{mberId}
+      	AND CLAS_AUTHOR_TY = '0' )
+      	AND CA.CLAS_YEAR = #{clasYear}
+	</select>
+	
+	<select id="selectClasId" parameterType="map" resultType="egovMap">
+        SELECT *
+		FROM TAP_CL_CLAS_HMPG
+		WHERE SYS_ID = #{sysId}
+		AND CLAS_CODE = #{clasCode}
+		AND CLAS_YEAR = #{clasYear}
+	</select>
+	
+	<select id="selectAutoClas" parameterType="map" resultType="egovMap">
+        SELECT *
+		FROM TAP_CL_CLAS_HMPG
+		WHERE SYS_ID = #{sysId}
+		AND CLAS_CODE = #{clasCode}
+		AND CLAS_YEAR = #{clasYear}
+		AND CLAS_OPER_AT = 'A'
+	</select>
+	
+	<!--학급홈페이지 운영여부 수정 -->
+	<update id="updateAutoClasHmpgOperAt" parameterType="map" >
+    	UPDATE TAP_CL_CLAS_HMPG
+           SET  CLAS_OPER_AT    = #{clasOperAt}
+         WHERE CLAS_HMPG_ID = #{clasHmpgId}::NUMERIC
+         AND CLAS_CODE = #{clasCode}
+         AND CLAS_YEAR = #{clasYear}
+   	</update>
+	
+	<delete id="deleteClasMber" parameterType="map" >
+    	DELETE FROM TAP_CL_CLAS_MBER
+		WHERE CLAS_HMPG_ID = #{clasHmpgId}::NUMERIC
+   	</delete>
+	
+
+
+
+
+
+
+</mapper>
+
+

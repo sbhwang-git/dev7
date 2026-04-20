@@ -1,0 +1,152 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "기타",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "코랄 레드",
+          "labelColor": "rgba(244, 91, 105, 1)",
+          "colors": {
+            "colorLeftBackground": "rgba(244, 91, 105, 1)",
+            "colorLeftText": "rgba(255, 255, 255, 1)",
+            "colorRightBackground": "rgba(74, 144, 226, 1)",
+            "colorRightText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "브릴리언트 블루",
+          "labelColor": "rgba(0, 129, 221, 1)",
+          "colors": {
+            "colorLeftBackground": "rgba(0, 129, 221, 1)",
+            "colorLeftText": "rgba(255, 255, 255, 1)",
+            "colorRightBackground": "rgba(145, 251, 205, 1)",
+            "colorRightText": "rgba(17, 17, 17, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "티파니 그린",
+          "labelColor": "rgba(0, 151, 138, 1)",
+          "colors": {
+            "colorLeftBackground": "rgba(255, 209, 103, 1)",
+            "colorLeftText": "rgba(17, 17, 17, 1)",
+            "colorRightBackground": "rgba(0, 151, 138, 1)",
+            "colorRightText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "다크 청록",
+          "labelColor": "rgba(0, 116, 142, 1)",
+          "colors": {
+            "colorLeftBackground": "rgba(93, 194, 167, 1)",
+            "colorLeftText": "rgba(17, 17, 17, 1)",
+            "colorRightBackground": "rgba(0, 116, 142, 1)",
+            "colorRightText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "다크 브라운",
+          "labelColor": "rgba(93, 64, 55, 1)",
+          "colors": {
+            "colorLeftBackground": "rgba(255, 209, 102, 1)",
+            "colorLeftText": "rgba(17, 17, 17, 1)",
+            "colorRightBackground": "rgba(93, 64, 55, 1)",
+            "colorRightText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "딥 블루",
+          "labelColor": "rgba(6, 120, 197, 1)",
+          "colors": {
+            "colorLeftBackground": "rgba(14, 130, 150, 1)",
+            "colorLeftText": "rgba(255, 255, 255, 1)",
+            "colorRightBackground": "rgba(6, 120, 197, 1)",
+            "colorRightText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "미드나이트 블루",
+          "labelColor": "rgba(16, 75, 135, 1)",
+          "colors": {
+            "colorLeftBackground": "rgba(164, 86, 2, 1)",
+            "colorLeftText": "rgba(255, 255, 255, 1)",
+            "colorRightBackground": "rgba(16, 75, 135, 1)",
+            "colorRightText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(63, 178, 234, 1)",
+          "colors": {
+            "colorLeftBackground": "rgba(63, 178, 234, 1)",
+            "colorLeftText": "rgba(255, 255, 255, 1)",
+            "colorRightBackground": "rgba(66, 205, 180, 1)",
+            "colorRightText": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "titleMeal",
+      "label": "식단 제목",
+      "default": "오늘의식단"
+    },
+    {
+      "type": "text",
+      "name": "descriptionMeal",
+      "label": "식단 내용",
+      "default": "오늘의 메뉴는 무엇일까요?"
+    },
+    {
+      "type": "text",
+      "name": "titleGallery",
+      "label": "갤러리 제목",
+      "default": "포토갤러리"
+    },
+    {
+      "type": "text",
+      "name": "descriptionGallery",
+      "label": "갤러리 내용",
+      "default": "우리의 추억이 가득한 사진"
+    },
+    {
+      "type": "form-list-gallery",
+      "name": "targetGallery",
+      "label": "갤러리 게시판"
+    },
+    {
+      "type": "color",
+      "name": "colorLeftBackground",
+      "label": "좌측 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorLeftText",
+      "label": "좌측 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorRightBackground",
+      "label": "우측 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorRightText",
+      "label": "우측 텍스트 색상"
+    }
+  ]
+}

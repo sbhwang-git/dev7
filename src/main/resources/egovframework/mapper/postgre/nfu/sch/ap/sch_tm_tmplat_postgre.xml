@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_tm_tmplat">
+	
+	<!-- 템플릿 전체 리스트 조회 -->
+    <select id="selectTmplatList" parameterType="map" resultType="egovMap">
+        SELECT	
+        	*
+        FROM	
+        	TAP_TM_TMPLAT_MANAGE
+        ORDER	BY 
+        	TMPLAT_TY, TMPLAT_ID
+    </select>
+    
+    <!-- 템플릿 조회 SQL -->
+    <sql id ="selectTmplatListSql">
+    	SELECT A.*
+    		,B.CMMN_DETAIL_CODE_NM AS TMPLAT_TY_NM
+    		,C.CMMN_DETAIL_CODE_NM AS TMPLAT_GROUP_NM
+    		,( SELECT COUNT(*) FROM TAP_SM_SYS_MANAGE D WHERE A.TMPLAT_ID = D.TMPLAT_ID ) AS TMPLAT_USE_CO
+        FROM TAP_TM_TMPLAT_MANAGE A 
+        	LEFT OUTER JOIN TAP_CD_CMMNCODE_DETAIL B ON A.TMPLAT_TY = B.CMMN_DETAIL_CODE AND B.CMMN_CODE = 'tmplatTy'
+        	LEFT OUTER JOIN TAP_CD_CMMNCODE_DETAIL C ON A.TMPLAT_GROUP = C.CMMN_DETAIL_CODE AND C.CMMN_CODE = 'tmplatGroup'
+        WHERE 1=1
+        <if test="@MybatisUtils@isNotEmpty(srchTmplatTy)">
+        	AND TMPLAT_TY = #{srchTmplatTy}
+        </if>
+        <if test="@MybatisUtils@isNotEmpty(srchTmplatUseAt)">
+        	AND TMPLAT_USE_AT = #{srchTmplatUseAt}
+        </if>
+        <if test="@MybatisUtils@isNotEmpty(srchTmplatKey)">
+        	AND (
+			    TMPLAT_NM ILIKE '%' || #{srchTmplatKey} || '%' OR
+			    TMPLAT_ID ILIKE '%' || #{srchTmplatKey} || '%'
+			)
+        </if>
+    </sql>
+    
+    <!-- 템플릿 리스트 조회 (페이징) -->
+    <select id="selectTmplatListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY TMPLAT_ID) as rsn
+        		,COUNT(*) OVER() AS list_total_count
+			FROM (
+	    		<include refid="selectTmplatListSql" /> 
+	    		ORDER BY TMPLAT_ID DESC
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 템플릿 리스트 조회 (페이징 전체 카운트) -->
+    <select id="selectTmplatListPagingCount" parameterType="map" resultType="int">
+    	SELECT COUNT(*)
+	    FROM TAP_TM_TMPLAT_MANAGE
+	    WHERE 1=1
+        <if test="@MybatisUtils@isNotEmpty(srchTmplatTy)">
+        	AND TMPLAT_TY = #{srchTmplatTy}
+        </if>
+        <if test="@MybatisUtils@isNotEmpty(srchTmplatUseAt)">
+        	AND TMPLAT_USE_AT = #{srchTmplatUseAt}
+        </if>
+        <if test="@MybatisUtils@isNotEmpty(srchTmplatKey)">
+        	AND ( INSTR(TMPLAT_NM,#{srchTmplatKey}) > 0
+        		OR INSTR(TMPLAT_ID,#{srchTmplatKey}) > 0 )
+        </if>
+    </select>
+    
+	<!-- 사용가능한 템플릿 리스트 조회 -->
+    <select id="selectTmplatUseList" parameterType="map" resultType="egovMap">
+        SELECT	
+        	*
+        FROM	
+        	TAP_TM_TMPLAT_MANAGE
+       	WHERE
+       		TMPLAT_USE_AT = 'Y'
+        ORDER	BY 
+<!--         	TMPLAT_TY, TMPLAT_ID -->
+			TMPLAT_MENU_ID
+    </select>
+    
+    <!-- 템플릿 단건 조회 -->
+    <select id="selectTmplatInfo" parameterType="map" resultType="egovMap">
+        SELECT	A.*
+        	,B.CMMN_DETAIL_CODE_NM AS TMPLAT_TY_NM
+    		,C.CMMN_DETAIL_CODE_NM AS TMPLAT_GROUP_NM
+    		,( SELECT COUNT(*) FROM TAP_SM_SYS_MANAGE D WHERE A.TMPLAT_ID = D.TMPLAT_ID ) AS TMPLAT_USE_CO
+        FROM TAP_TM_TMPLAT_MANAGE A 
+        	LEFT OUTER JOIN TAP_CD_CMMNCODE_DETAIL B ON A.TMPLAT_TY = B.CMMN_DETAIL_CODE AND B.CMMN_CODE = 'tmplatTy'
+        	LEFT OUTER JOIN TAP_CD_CMMNCODE_DETAIL C ON A.TMPLAT_GROUP = C.CMMN_DETAIL_CODE AND C.CMMN_CODE = 'tmplatGroup'
+        WHERE	
+        	TMPLAT_ID = #{tmplatId}
+    </select>
+    
+    <!-- 템플릿 시퀀스 조회 -->
+    <select id="selectSeqByTmplatSn" resultType="string">
+		SELECT nextval('SEQ_TMPLAT_SN')
+    </select>
+    
+    <!-- 템플릿  등록 -->
+    <insert id="insertTmplatInfo" parameterType="map" >
+    	INSERT INTO TAP_TM_TMPLAT_MANAGE (
+    		TMPLAT_SN
+    		,TMPLAT_ID
+    		,TMPLAT_NM
+    		,TMPLAT_TY
+    		,TMPLAT_DC
+    		,TMPLAT_GROUP
+    		,TMPLAT_USE_AT
+    		,TMPLAT_MENU_ID
+    	) VALUES (
+    		#{tmplatSn}::NUMERIC
+    		,SUBSTR((100000 + #{tmplatSn}::INTEGER)::TEXT, 2)
+    		,#{tmplatNm}
+    		,#{tmplatTy}
+    		,#{tmplatDc}
+    		,#{tmplatGroup}
+    		,#{tmplatUseAt}
+    		,#{tmplatMenuId}
+    	)
+    </insert>
+    
+    <!-- 템플릿 수정 -->
+    <update id="updateTmplatInfo" parameterType="map" >
+    	UPDATE TAP_TM_TMPLAT_MANAGE
+    	SET TMPLAT_NM = #{tmplatNm}
+    		,TMPLAT_TY = #{tmplatTy}
+    		,TMPLAT_DC = #{tmplatDc}
+    		,TMPLAT_GROUP = #{tmplatGroup}
+    		,TMPLAT_USE_AT = #{tmplatUseAt}
+    		,TMPLAT_MENU_ID = #{tmplatMenuId}
+    	WHERE TMPLAT_ID = #{tmplatId}
+    </update>
+    
+    <!-- 템플릿 삭제 -->
+    <update id="deleteTmplatInfo" parameterType="map" >
+    	DELETE FROM TAP_TM_TMPLAT_MANAGE
+    	WHERE TMPLAT_ID = #{tmplatId}
+    </update>
+    
+    <!-- 템플릿 전체 리스트 조회 -->
+    <select id="selectTmplatUseSysListCount" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM TAP_SM_SYS_MANAGE
+        WHERE TMPLAT_ID = #{tmplatId}
+    </select>
+    
+    <!-- 템플릿 위젯 리스트 조회 -->
+    <select id="selectTmplatWidgList" parameterType="map" resultType="egovMap">
+    	SELECT *
+    	FROM TAP_TM_SYS_WIDG_MANAGE 
+    	WHERE SYS_ID = #{tmplatId}
+    	ORDER BY SYS_WIDG_ID
+    </select>
+    
+    <!-- 템플릿 위젯 그룹 조회 -->
+    <select id="selectTmplatWidgGroupInfo" parameterType="map" resultType="egovMap">
+    	SELECT *
+    	FROM TAP_TM_SYS_WIDG_GROUP 
+    	WHERE SYS_ID = #{tmplatId}
+    		AND SYS_WIDG_GROUP_STTUS = 'S'
+    </select>
+    
+</mapper>

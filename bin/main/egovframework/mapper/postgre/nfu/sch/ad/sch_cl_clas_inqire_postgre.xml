@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_cl_clas_inqire">
+
+	<!-- 학급 조회 리스트 -->
+    <sql id="selectClasInqireList">
+    	SELECT 
+    		*
+	    FROM 
+	        TAD_CLAS_INQIRE
+	    WHERE 1 = 1
+	      AND SYS_ID = #{sysId}
+	     <if test="@MybatisUtils@isNotEmpty(clasInqireSn)">
+		   AND CLAS_INQIRE_SN = #{clasInqireSn}::numeric
+		</if>
+		<if test="@MybatisUtils@isEmpty(apple)">
+		  AND USE_AT='Y' AND CURRENT_TIMESTAMP BETWEEN BGNDE AND ENDDE
+		</if>
+		ORDER BY CLAS_INQIRE_SN DESC
+    </sql>
+    
+	<select id="selectClasInqireList" parameterType="map" resultType="egovMap">
+		<include refid="selectClasInqireList" /> 
+	</select>
+    
+    <!-- 반 배정 페이징 -->
+    <select id="selectClasInqireListPaging"  parameterType="map" resultType="egovMap">
+    	SELECT PL.*
+		  FROM ( SELECT PO.* 
+		  		 	   ,ROW_NUMBER() OVER() AS RSN
+		  		 	   ,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+		           FROM ( <include refid="selectClasInqireList" /> ) PO ) PL
+		 WHERE 1 = 1 
+		 <![CDATA[ 
+		   AND RSN <= #{maxSn}
+		   AND RSN > #{minSn} 
+		 ]]>
+    </select>
+    
+    <!-- 반배정 (페이징 전체 카운트) -->
+    <select id="selectClasInqireListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(1)
+		  FROM (<include refid="selectClasInqireList" />)
+		 WHERE 1=1
+    </select>
+    
+	<!-- 학급(학년,반) 검색 -->
+    <select id="selectClasInqireSearch"  parameterType="map" resultType="egovMap">
+    	SELECT 
+    		*
+	    FROM 
+	        TAD_CLAS_INQIRE_DATA
+	    WHERE 1 = 1
+		  AND CLAS_INQIRE_SN = #{clasInqireSn}::numeric
+		  AND ADIT_COL1 = #{aditCol1}
+		  AND ADIT_COL2 = #{aditCol2}
+    </select>
+    
+	<!--현재 시퀀스 검색 -->
+    <select id="selectClasInqireSn"  parameterType="map" resultType="int">
+    	SELECT nextval('SEQ_CLAS_INQIRE_SN')
+    </select>
+    
+    <!-- 반배정(학급) 신규 등록 -->
+    <insert id="insertClasInqire" parameterType="map" >
+    	INSERT INTO 
+    		TAD_CLAS_INQIRE(
+    			 CLAS_INQIRE_SN
+    			,SYS_ID
+    			,NTT_SJ	
+    			,BGNDE
+    			,ENDDE
+    			,BEGIN_TIME
+    			,END_TIME
+    			,USE_AT	
+    		)VALUES(
+    			 #{clasInqireSn}::numeric
+    			,#{sysId}
+    			,#{nttSj}
+    			,TO_TIMESTAMP(#{bgnde}||' '||#{beginTime},'YYYY/MM/DD HH24:MI:SS')
+	            ,TO_TIMESTAMP(#{endde}||' '||#{endTime},'YYYY/MM/DD HH24:MI:SS')
+	            ,#{beginTime}
+	            ,#{endTime}
+    			,#{useAt}
+    		)
+    </insert>
+    
+	<!-- 반배정(학급) 수정  -->
+    <update id="updateClasInqire" parameterType="map" >
+    	UPDATE TAD_CLAS_INQIRE
+		SET  NTT_SJ = #{nttSj},
+       		 BGNDE = TO_TIMESTAMP(#{bgnde}||' '||#{beginTime}, 'YYYY/MM/DD HH24:MI:SS'),
+       		 ENDDE = TO_TIMESTAMP(#{endde}||' '||#{endTime}, 'YYYY/MM/DD HH24:MI:SS'),
+       		 BEGIN_TIME = #{beginTime},
+       	  	 END_TIME = #{endTime},
+       	     USE_AT =#{useAt}
+		WHERE  CLAS_INQIRE_SN = #{clasInqireSn}::numeric
+    </update>
+    
+	<!-- 반배정 조회 정보 등록 - 경남온라인학교(cneonline-h) 사용  -->
+    <update id="updateClasInqireData" parameterType="map" >
+		UPDATE
+			TAD_CLAS_INQIRE_DATA
+		SET
+			CMNUSE_IP = #{cmnuseIp}
+			, CONECT_DT = CURRENT_TIMESTAMP
+		WHERE
+			CLAS_INQIRE_SN = #{clasInqireSn}::numeric
+			AND CLAS_INQIRE_DATA_SN = #{clasInqireDataSn}::numeric
+    </update>
+    
+    <!-- 학급 조회 데이터 신규 등록 -->
+    <insert id="insertClasInqireData" parameterType="map" >
+    	INSERT INTO 
+    		TAD_CLAS_INQIRE_DATA(
+    			 CLAS_INQIRE_DATA_SN
+    			,CLAS_INQIRE_SN
+    			,ADIT_COL1
+    			,ADIT_COL2
+    			,ADIT_COL3
+    			,ADIT_COL4
+    			,ADIT_COL5
+    		)VALUES(
+    			 nextval('SEQ_CLAS_INQIRE_DATA_SN')
+    			,#{clasInqireSn}::numeric
+    			,#{aditCol1}
+    			,#{aditCol2}
+    			,#{aditCol3}
+    			,#{aditCol4}
+   				,#{aditCol5}
+    		)
+    </insert>
+    
+    <!-- 합격 조회 삭제 -->
+    <delete id="deleteClasInqire" parameterType="map" >
+    	DELETE FROM TAD_CLAS_INQIRE
+    	WHERE CLAS_INQIRE_SN = #{clasInqireSn}::numeric
+    </delete>
+    
+    <!-- 합격 조회 상세 데이터 삭제 -->
+    <delete id="deleteClasInqireData" parameterType="map" >
+    	DELETE FROM TAD_CLAS_INQIRE_DATA
+    	WHERE CLAS_INQIRE_SN = #{clasInqireSn}::numeric
+    </delete>
+    
+    <!-- 합격자 조회 리스트 -->
+    <sql id="selectPsexamInqireList">
+    	SELECT 
+    		*
+	    FROM 
+	        TAD_PSEXAM_INQIRE
+	    WHERE 1 = 1
+	      AND SYS_ID = #{sysId}
+	    <if test="@MybatisUtils@isNotEmpty(psexamInqireSn)">
+		   AND PSEXAM_INQIRE_SN = #{psexamInqireSn}::numeric
+		</if>
+		<if test="@MybatisUtils@isEmpty(apple)">
+		  AND USE_AT='Y' AND CURRENT_TIMESTAMP BETWEEN BGNDE AND ENDDE
+		</if>
+		ORDER BY PSEXAM_INQIRE_SN DESC
+    </sql>
+    
+    <select id="selectPsexamInqireList" parameterType="map" resultType="egovMap">
+		<include refid="selectPsexamInqireList" /> 
+	</select>
+    
+    <!-- 합격자 조회 페이징 -->
+    <select id="selectPsexamInqireListPaging"  parameterType="map" resultType="egovMap">
+    	SELECT PL.*
+		  FROM ( SELECT PO.* 
+		  		 	   ,ROW_NUMBER() OVER() AS RSN
+		  		 	   ,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+		           FROM ( <include refid="selectPsexamInqireList" /> ) PO ) PL
+		 WHERE 1 = 1 
+		 <![CDATA[ 
+		   AND RSN <= #{maxSn}
+		   AND RSN > #{minSn} 
+		 ]]>
+    </select>
+    
+    <!-- 합격자 조회 페이징(전체건수) -->
+    <select id="selectPsexamInqireListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(1)
+		  FROM (<include refid="selectPsexamInqireList" />)
+		 WHERE 1=1
+    </select>
+    
+    <!-- 합격 여부 검색 -->
+    <select id="selectPsexamInqireSearch"  parameterType="map" resultType="egovMap">
+    	SELECT 
+    		*
+	    FROM 
+	        TAD_PSEXAM_INQIRE_DATA
+	    WHERE 1 = 1
+		  AND PSEXAM_INQIRE_SN = #{psexamInqireSn}::numeric
+		  AND ADIT_COL1 = #{aditCol1}
+		  AND ADIT_COL2 = #{aditCol2}
+    </select>
+    
+    <!--합격자발표관리 시퀀스 -->
+    <select id="selectPsexamInqireSn"  parameterType="map" resultType="int">
+    	SELECT nextval('SEQ_PSEXAM_INQIRE_SN')
+    </select>
+    
+    <!-- 반배정(학급) 신규 등록 -->
+    <insert id="insertPsexamInqire" parameterType="map" >
+    	INSERT INTO 
+    		TAD_PSEXAM_INQIRE(
+    			 PSEXAM_INQIRE_SN
+    			,SYS_ID
+    			,NTT_SJ
+    			,BGNDE
+    			,ENDDE
+    			,BEGIN_TIME
+    			,END_TIME
+    			,USE_AT	
+    		)VALUES(
+    			 #{psexamInqireSn}::numeric
+    			,#{sysId}
+    			,#{nttSj}
+	            ,TO_TIMESTAMP(#{bgnde}||' '||#{beginTime},'YYYY/MM/DD HH24:MI:SS')
+	            ,TO_TIMESTAMP(#{endde}||' '||#{endTime},'YYYY/MM/DD HH24:MI:SS')
+	            ,#{beginTime}
+	            ,#{endTime}
+    			,#{useAt}
+    		)
+    </insert>
+    
+    <!-- 학급 조회 데이터 신규 등록 -->
+    <insert id="insertPsexamInqireData" parameterType="map" >
+    	INSERT INTO 
+    		TAD_PSEXAM_INQIRE_DATA(
+    			 PSEXAM_INQIRE_DATA_SN
+    			,PSEXAM_INQIRE_SN
+    			,ADIT_COL1
+    			,ADIT_COL2
+    			,ADIT_COL3
+    			,ADIT_COL4
+    		)VALUES(
+    			 nextval('SEQ_PSEXAM_INQIRE_DATA_SN')
+    			,#{psexamInqireSn}::numeric
+    			,#{aditCol1}
+    			,#{aditCol2}
+    			,#{aditCol3}
+    			,#{aditCol4}
+    		)
+    </insert>
+    
+    <!-- 합격 조회 삭제 -->
+    <delete id="deletePsexamInqire" parameterType="map" >
+    	DELETE FROM TAD_PSEXAM_INQIRE
+    	WHERE PSEXAM_INQIRE_SN = #{psexamInqireSn}::numeric
+    </delete>
+    
+    <!-- 합격 조회 상세 데이터 삭제 -->
+    <delete id="deletePsexamInqireData" parameterType="map" >
+    	DELETE FROM TAD_PSEXAM_INQIRE_DATA
+    	WHERE PSEXAM_INQIRE_SN = #{psexamInqireSn}::numeric
+    </delete>
+	
+	<!-- 합격 조회 체크 -->
+    <select id="selectPsexamCheck"  parameterType="map" resultType="int">
+		SELECT 
+    		COUNT(*)
+	    FROM 
+	        TAD_PSEXAM_INQIRE
+	    WHERE 1 = 1
+	      AND SYS_ID = #{sysId}
+     	  AND PSEXAM_INQIRE_SN = #{psexamInqireSn}::numeric
+		<if test="sysId != 'apple'">
+		  AND USE_AT='Y' AND CURRENT_TIMESTAMP BETWEEN BGNDE AND ENDDE
+		</if>
+    </select>
+    
+	<!-- 반배정 조회 체크 -->
+    <select id="selectClasInqireCheck"  parameterType="map" resultType="int">
+		SELECT 
+    		COUNT(*)
+	    FROM 
+	        TAD_CLAS_INQIRE
+	    WHERE 1 = 1
+	      AND SYS_ID = #{sysId}
+     	  AND CLAS_INQIRE_SN = #{clasInqireSn}::numeric
+		<if test="sysId != 'apple'">
+		  AND USE_AT='Y' AND CURRENT_TIMESTAMP BETWEEN BGNDE AND ENDDE
+		</if>
+    </select>
+    
+     <select id="selectClasInqireView"  parameterType="map"  resultType="egovMap">
+		    SELECT CLAS_INQIRE_SN,
+		       SYS_ID,
+		       NTT_SJ,
+		       TO_CHAR(BGNDE,'yyyy/mm/dd') as BGNDE,
+		       TO_CHAR(ENDDE,'yyyy/mm/dd') as ENDDE,
+		       BEGIN_TIME, 
+		       END_TIME,
+		       USE_AT
+		    FROM TAD_CLAS_INQIRE
+			WHERE  SYS_ID = #{sysId}
+			AND CLAS_INQIRE_SN = #{clasInqireSn}::numeric
+	</select>
+	
+	<select id="selectClasInqireData"  parameterType="map"  resultType="egovMap">
+	    SELECT CLAS_INQIRE_DATA_SN,
+			   CLAS_INQIRE_SN,
+		       ADIT_COL1,
+		       ADIT_COL2,
+		       ADIT_COL3,
+		       ADIT_COL4,
+		       ADIT_COL5,
+		       CMNUSE_IP,
+		       CONECT_DT
+		FROM   TAD_CLAS_INQIRE_DATA
+		WHERE  CLAS_INQIRE_SN = #{clasInqireSn}::numeric
+	</select>
+	
+	<select id="selectPsexamInqireData"  parameterType="map"  resultType="egovMap">
+	    SELECT PSEXAM_INQIRE_DATA_SN,
+			   PSEXAM_INQIRE_SN,
+		       ADIT_COL1,
+		       ADIT_COL2,
+		       ADIT_COL3,
+		       ADIT_COL4
+		FROM   TAD_PSEXAM_INQIRE_DATA
+		WHERE  PSEXAM_INQIRE_SN = #{psexamInqireSn}::numeric
+		ORDER BY PSEXAM_INQIRE_DATA_SN
+	</select>
+	
+	 
+     <select id="selectPsexamInqireView"  parameterType="map"  resultType="egovMap">
+		    SELECT PSEXAM_INQIRE_SN,
+		       SYS_ID,
+		       NTT_SJ,
+		       TO_CHAR(BGNDE,'yyyy/mm/dd') as BGNDE,
+		       TO_CHAR(ENDDE,'yyyy/mm/dd') as ENDDE,
+		       BEGIN_TIME, 
+		       END_TIME,
+		       USE_AT
+		    FROM TAD_PSEXAM_INQIRE
+			WHERE  SYS_ID = #{sysId}
+			AND PSEXAM_INQIRE_SN = #{psexamInqireSn}::numeric
+	</select>
+	  <!-- 반배정(학급) 수정  -->
+    <update id="updatePsexamInqire" parameterType="map" >
+    	UPDATE TAD_PSEXAM_INQIRE
+		SET  NTT_SJ = #{nttSj},
+       		 BGNDE = TO_TIMESTAMP(#{bgnde}||' '||#{beginTime}, 'YYYY/MM/DD HH24:MI:SS'),
+       		 ENDDE = TO_TIMESTAMP(#{endde}||' '||#{endTime}, 'YYYY/MM/DD HH24:MI:SS'),
+       		 BEGIN_TIME = #{beginTime},
+       	  	 END_TIME = #{endTime},
+       	     USE_AT =#{useAt}
+		WHERE  PSEXAM_INQIRE_SN = #{psexamInqireSn}::numeric
+    </update>
+    
+	
+         
+</mapper>
+

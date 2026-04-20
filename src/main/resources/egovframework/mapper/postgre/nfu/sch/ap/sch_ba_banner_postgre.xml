@@ -1,0 +1,672 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_ba_banner">
+
+<!-- 배너관리 시스템  리스트 sql-->
+	<sql id ="selectBannerSmList">
+	  SELECT   IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+	          ,SM.SYS_NM
+	          ,SM.SYS_TY
+              ,( <include refid="selectBannerStats" />  ) AS TOTAL_CNT
+              ,( <include refid="selectBannerStats" />  AND BA.ALL_AT  = 'Y' ) AS ALL_BANNER_CNT 
+              ,( <include refid="selectBannerStats" />  AND BA.ALL_AT  = 'N' ) AS INDVDLZ_BANNER_CNT
+              ,( 
+              	 <include refid="selectBannerStats" />
+					<![CDATA[
+						AND BI.BGNDE <= CURRENT_TIMESTAMP
+					    AND BI.ENDDE >= CURRENT_TIMESTAMP
+					 ]]>            	
+        			       
+               ) AS NOW_BANNER_CNT
+              ,( 
+              	  ( <include refid="selectBannerStats" /> ) 
+              	  	- ( <include refid="selectBannerStats" />
+              	  		<![CDATA[
+						AND BI.BGNDE <= CURRENT_TIMESTAMP
+					    AND BI.ENDDE >= CURRENT_TIMESTAMP
+					 	]]>
+              	      )
+              ) AS NOT_BANNER_CNT
+	    FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	   WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+         AND   SM.SYS_STTUS = 'O'
+	   <include refid="srchBannerSmList" /> 
+	ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!--  배너관리 시스템  리스트 배너 통계 sql-->
+	<sql id ="selectBannerStats">
+		SELECT COUNT(*)
+          FROM TAP_BA_BANNER_MANAGE BA, TAP_BA_BANNER_INSTT BI
+         WHERE BA.BANNER_SN = BI.BANNER_SN
+           AND BI.SYS_ID = SM.SYS_ID
+	</sql>
+	
+	 <!--  배너관리 시스템  리스트 검색조건 sql-->
+	<sql id ="srchBannerSmList">
+		<include refid="sch_sm_sys.selectInsttInQry_SM" /> 
+	    <if test="@MybatisUtils@isNotEmpty(srchSmTxt)">
+	       AND  (  		 
+	       				 SM.SYS_NM like '%'||#{srchSmTxt}||'%'
+	              	  OR SM.SYS_TY like '%'||#{srchSmTxt}||'%' 
+	              	 
+	            )
+	    </if>
+	    
+	</sql>
+	
+	<!-- 배너관리 시스템  리스트  -->
+    <select id="selectBannerSmList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectBannerSmList" /> 
+	 </select>
+	 	
+	<!-- 배너관리 시스템  리스트(페이징) -->
+    <select id="selectBannerSmListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectBannerSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 배너관리 시스템  리스트 (페이징 전체 카운트) -->
+    <select id="selectBannerSmListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	     WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+           AND   SM.SYS_STTUS = 'O'
+	   <include refid="srchBannerSmList" /> 
+    </select>
+
+	<!-- 배너 시퀀스 획득 -->
+	<select id="selectBannerSnInfo" resultType="string">
+        SELECT NEXTVAL('SEQ_BANNER_SN')
+    </select>
+    
+	<!--배너리스트 -->
+     <sql id="selectBannerList">
+          SELECT  A.BANNER_SN,     
+           		  A.BANNER_TITLE, 
+           		  A.IMAGE_ID,
+           		  A.ALL_AT,
+           		  A.URL,
+           		  B.SYS_ID,
+           		  B.SYS_NM,
+           		  B.BGNDE,
+           		  B.ENDDE,
+           		  B.USE_AT	  
+           FROM   TAP_BA_BANNER_MANAGE A, TAP_BA_BANNER_INSTT B
+           WHERE  A.BANNER_SN = B.BANNER_SN
+             AND  A.ALL_AT = 'N'
+             <if test="@MybatisUtils@isNotEmpty(bgnde)">
+             <![CDATA[
+      		 AND (B.BGNDE between to_date(#{bgnde}, 'yyyy/mm/dd') AND to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR B.ENDDE between to_date(#{bgnde}, 'yyyy/mm/dd') and to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR to_date(#{bgnde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE
+		           	OR to_date(#{endde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE)
+		           	]]>
+		      </if>
+		   
+           <if test="@MybatisUtils@isNotEmpty(sysId)">
+             AND  SYS_ID = #{sysId}
+       	   </if>
+       	    <choose >
+	       	  <when test='useAt == "N"'> AND   B.USE_AT = 'N' </when>
+	       	  <when test='useAt == "Y"'> AND   B.USE_AT = 'Y' AND <![CDATA[ TO_DATE(TO_CHAR(CURRENT_TIMESTAMP, 'YYYY/MM/DD'), 'yyyy/mm/dd') < ENDDE]]> </when>
+	       	  <when test='useAt == "E"'> AND  <![CDATA[ TO_DATE(TO_CHAR(CURRENT_TIMESTAMP, 'YYYY/MM/DD'), 'yyyy/mm/dd') > ENDDE]]> AND   B.USE_AT = 'Y' </when>
+       	  </choose>
+       	   <if test="@MybatisUtils@isNotEmpty(srchBanTxt)">
+             AND  ( A.BANNER_TITLE like '%'||#{srchBanTxt}||'%' or B.SYS_NM like '%'||#{srchBanTxt}||'%' )  		
+           </if>
+        ORDER BY  A.BANNER_SN DESC
+     </sql>
+     
+     <!--배너리스트조회 -->
+    <select id="selectBannerList" parameterType="map" resultType="egovMap">
+	    <include refid="selectBannerList" /> 
+    </select>
+    
+    <!-- 배너리스트조회 (페이징) -->
+    <select id="selectBannerListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectBannerList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 배너리스트조회 (페이징 전체 카운트) -->
+    <select id="selectBannerListPagingCount" parameterType="map" resultType="int">
+    	SELECT  COUNT(*)
+	      FROM  TAP_BA_BANNER_MANAGE A, TAP_BA_BANNER_INSTT B
+	     WHERE  A.BANNER_SN = B.BANNER_SN
+	     <![CDATA[
+	      AND (B.BGNDE between to_date(#{bgnde}, 'yyyy/mm/dd') AND to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR B.ENDDE between to_date(#{bgnde}, 'yyyy/mm/dd') and to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR to_date(#{bgnde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE
+		           	OR to_date(#{endde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE)
+		  ]]>
+	     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+	       AND  ( A.BANNER_TITLE like '%'||#{srchBanTxt}||'%' or B.SYS_NM like '%'||#{srchBanTxt}||'%' )
+	     </if>
+	     <if test="@MybatisUtils@isNotEmpty(sysId)">
+           AND  SYS_ID = #{sysId}
+       	 </if>
+    </select>
+    
+     <!--배너정보조회 -->
+     <select id="selectBannerInfo" parameterType="map" resultType="egovMap">
+     <![CDATA[
+           SELECT  B.SYS_ID, 
+           		   B.SYS_NM, 
+           		   A.BANNER_SN,
+           		   A.IMAGE_ID,
+           		   A.BANNER_TITLE, 
+           		   A.BANNER_TEMP, 
+           		   A.BCRN_TY,
+			       A.CNRS_AT,
+			       A.BANNER_CN,
+			       A.URL,
+			       A.NEW_WIN_AT,
+			       A.ALL_AT,
+			       B.USE_AT,
+                   TO_CHAR(B.BGNDE, 'YYYY/MM/DD') as BGNDE,
+                   TO_CHAR(B.ENDDE, 'YYYY/MM/DD') as ENDDE,
+                   B.BEGIN_TIME,
+                   B.END_TIME,
+				   A.IMAGE_CN
+            FROM   TAP_BA_BANNER_MANAGE A, TAP_BA_BANNER_INSTT B
+           WHERE   A.BANNER_SN = B.BANNER_SN
+             AND   A.BANNER_SN = #{bannerSn}::NUMERIC
+             AND   B.SYS_ID = #{sysId}
+    ]]>       	   
+     </select>
+     
+      <!--공통 배너리스트 -->
+     <sql id="selectAllBannerList">
+         SELECT   DISTINCT
+         		  A.BANNER_SN,     
+           		  A.BANNER_TITLE, 
+           		  A.IMAGE_ID,
+           		  A.ALL_AT,
+           		  A.URL,
+           		  B.BGNDE,
+           		  B.ENDDE,
+           		  B.BEGIN_TIME,
+				  B.END_TIME,
+				  B.USE_AT	  
+           FROM   TAP_BA_BANNER_MANAGE A, TAP_BA_BANNER_INSTT B
+          WHERE   A.BANNER_SN = B.BANNER_SN
+            AND   A.ALL_AT = 'Y'
+             <if test="@MybatisUtils@isNotEmpty(schl)">
+            AND   B.USE_AT = 'Y'
+            <![CDATA[
+            AND B.ENDDE >= CURRENT_TIMESTAMP
+            ]]>
+            </if>
+            
+              <if test="@MybatisUtils@isNotEmpty(bgnde)">
+             <![CDATA[
+               AND (B.BGNDE between to_date(#{bgnde}, 'yyyy/mm/dd') AND to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR B.ENDDE between to_date(#{bgnde}, 'yyyy/mm/dd') and to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR to_date(#{bgnde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE
+		           	OR to_date(#{endde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE)
+		  	]]>
+		  	</if>
+		   <choose >
+	       	  <when test='useAt == "N"'> AND   B.USE_AT = 'N' </when>
+	       	  <when test='useAt == "Y"'> AND   B.USE_AT = 'Y' AND <![CDATA[ TO_DATE(TO_CHAR(CURRENT_TIMESTAMP, 'YYYY/MM/DD'), 'yyyy/mm/dd') < ENDDE]]> </when>
+	       	  <when test='useAt == "E"'> AND  <![CDATA[ TO_DATE(TO_CHAR(CURRENT_TIMESTAMP, 'YYYY/MM/DD'), 'yyyy/mm/dd') > ENDDE]]> AND   B.USE_AT = 'Y' </when>
+       	  </choose>
+       	  <if test="@MybatisUtils@isNotEmpty(srchBanTxt)">
+            AND   A.BANNER_TITLE like '%'||#{srchBanTxt}||'%'    
+          </if>
+       	  <if test="@MybatisUtils@isNotEmpty(srchAllTxt)">
+            AND   (B.SYS_NM like '%'||#{srchAllTxt}||'%' or A.BANNER_TITLE like '%'||#{srchAllTxt}||'%' )   
+          </if>
+          <if test="@MybatisUtils@isEmpty(srchComTy)">
+          	AND B.SYS_ID = #{sysId}
+          </if>
+          ORDER BY   A.BANNER_SN DESC 
+     </sql>
+     
+    <!--공통 배너리스트 조회 -->
+    <select id="selectAllBannerList" parameterType="map" resultType="egovMap">
+	    <include refid="selectAllBannerList" /> 
+    </select>
+    
+     <!-- 공통 배너리스트조회(페이징) -->
+    <select id="selectAllBannerListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectAllBannerList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 공통 배너리스트조회 (페이징 전체 카운트) -->
+    <select id="selectAllBannerListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(DISTINCT A.BANNER_SN)
+	      FROM   TAP_BA_BANNER_MANAGE A, TAP_BA_BANNER_INSTT B
+	     WHERE   A.BANNER_SN = B.BANNER_SN
+	       AND   A.ALL_AT = 'N'
+	    <![CDATA[
+	     AND (B.BGNDE between to_date(#{bgnde}, 'yyyy/mm/dd') AND to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR B.ENDDE between to_date(#{bgnde}, 'yyyy/mm/dd') and to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR to_date(#{bgnde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE
+		           	OR to_date(#{endde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE)
+		  ]]>
+	    <if test="@MybatisUtils@isNotEmpty(srchAllTxt)">
+	       AND  (B.SYS_NM like '%'||#{srchAllTxt}||'%' or A.BANNER_TITLE like '%'||#{srchAllTxt}||'%')
+	    </if>
+    </select>
+    
+     <!--공통 배너 상세 조회 -->
+     <select id="selectAllBannerInfo" parameterType="map" resultType="egovMap">
+           SELECT
+	         		  A.BANNER_SN,
+					  A.BANNER_TITLE,
+					  A.FILE_PATH,
+					  A.FILE_NM,
+					  A.URL,
+					  A.NEW_WIN_AT,
+					  A.BCRN_TY,
+					  A.BANNER_TEMP,
+					  A.CNRS_AT,
+					  A.IMAGE_ID,
+					  A.BANNER_CN,
+					  A.ALL_AT,
+					  A.BCRN_IMAGE_PATH,
+					  A.INSTT_GROUP,
+			          A.AREA_CODE,
+			          A.BANNER_FOND,
+	           		  TO_CHAR(B.BGNDE, 'YYYY/MM/DD') as BGNDE,
+	                  TO_CHAR(B.ENDDE, 'YYYY/MM/DD') as ENDDE,
+	           		  B.BEGIN_TIME,
+					  B.END_TIME,	  
+	           		  B.USE_AT,
+				      A.IMAGE_CN
+           FROM   TAP_BA_BANNER_MANAGE A, TAP_BA_BANNER_INSTT B
+          WHERE   A.BANNER_SN = B.BANNER_SN
+            AND   A.ALL_AT = 'Y'
+            AND   A.BANNER_SN = #{bannerSn}::NUMERIC
+            AND   B.BA_INSTT_SN IN (SELECT MAX(BA_INSTT_SN) FROM TAP_BA_BANNER_INSTT WHERE BANNER_SN = #{bannerSn}::NUMERIC GROUP BY BANNER_SN)
+     </select>
+     
+     <!--공유배너리스트 -->
+     <sql id="selectBannerCnrsList">
+         SELECT   A.BANNER_SN,     
+           		  A.BANNER_TITLE, 
+           		  A.IMAGE_ID,
+           		  A.ALL_AT,
+           		  B.SYS_ID,
+           		  B.SYS_NM,
+           		  B.BGNDE,
+           		  B.ENDDE	  
+           FROM   TAP_BA_BANNER_MANAGE A, TAP_BA_BANNER_INSTT B 
+          WHERE   A.BANNER_SN = B.BANNER_SN
+          	AND   A.CNRS_AT = 'Y'
+          	AND   B.USE_AT = 'Y'
+          	AND   A.ALL_AT = 'N'
+       	    <![CDATA[
+       	     AND (B.BGNDE between to_date(#{bgnde}, 'yyyy/mm/dd') AND to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR B.ENDDE between to_date(#{bgnde}, 'yyyy/mm/dd') and to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR to_date(#{bgnde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE
+		           	OR to_date(#{endde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE)
+		  ]]>
+       	  <if test="@MybatisUtils@isNotEmpty(srchCnrsTxt)">
+            AND   (B.SYS_NM like '%'||#{srchCnrsTxt}||'%' or A.BANNER_TITLE like '%'||#{srchCnrsTxt}||'%' )   
+          </if>
+       ORDER BY   A.BANNER_SN DESC 
+     </sql>
+     
+     <!--공유배너리스트조회 -->
+    <select id="selectBannerCnrsList" parameterType="map" resultType="egovMap">
+	    <include refid="selectBannerCnrsList" /> 
+    </select>
+    
+    <!-- 공유배너리스트조회(페이징) -->
+    <select id="selectBannerCnrsListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectBannerCnrsList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 공유배너리스트조회 (페이징 전체 카운트) -->
+    <select id="selectBannerCnrsListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM   TAP_BA_BANNER_MANAGE A, TAP_BA_BANNER_INSTT B
+	     WHERE   A.BANNER_SN = B.BANNER_SN
+	       AND   A.CNRS_AT = 'Y'
+	       AND   B.USE_AT = 'Y'
+	       AND   A.ALL_AT = 'N'
+	      <![CDATA[
+	       AND (B.BGNDE between to_date(#{bgnde}, 'yyyy/mm/dd') AND to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR B.ENDDE between to_date(#{bgnde}, 'yyyy/mm/dd') and to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR to_date(#{bgnde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE
+		           	OR to_date(#{endde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE)
+		  ]]>
+	    <if test="@MybatisUtils@isNotEmpty(srchCnrsTxt)">
+	       AND  (B.SYS_NM like '%'||#{srchCnrsTxt}||'%' or A.BANNER_TITLE like '%'||#{srchCnrsTxt}||'%')
+	    </if>
+    </select>
+    
+	<!--배너수정 -->
+    <update id="updateBannerInfo" parameterType ="map">
+		 UPDATE  TAP_BA_BANNER_MANAGE	
+			SET  BANNER_TITLE	  = #{bannerTitle},  
+				 BANNER_CN        = #{bannerCn},		   
+				 BANNER_TEMP      = #{bannerTemp},    				   
+				 BCRN_TY          = CASE 
+									    WHEN #{bcrnTy} = '' THEN NULL 
+									    ELSE #{bcrnTy}::numeric 
+									END,
+				 BCRN_IMAGE_PATH  = #{bcrnImagePath},
+				 CNRS_AT	      = #{cnrsAt},    
+				 URL		      = #{url},  
+			     NEW_WIN_AT       = #{newWinAt},
+			     IMAGE_ID         = #{imageId},
+			     ALL_AT		      = #{allAt},
+                 INSTT_GROUP      = #{trgetInstt},
+                 AREA_CODE        = #{bannerAreaCode},
+                 BANNER_FOND      = #{bannerFond}
+	      WHERE  BANNER_SN        = #{bannerSn}::NUMERIC 
+	</update>
+		
+	<!--배너등록 -->
+     <insert id="insertBannerInfo" parameterType="map">
+     <![CDATA[
+          INSERT INTO TAP_BA_BANNER_MANAGE (
+            BANNER_SN  
+           ,BANNER_TITLE
+           ,BANNER_TEMP
+           ,BCRN_TY
+           ,BCRN_IMAGE_PATH
+           ,URL
+           ,BANNER_CN
+           ,NEW_WIN_AT
+           ,CNRS_AT
+           ,IMAGE_ID
+           ,All_AT
+           ,INSTT_GROUP
+           ,AREA_CODE
+           ,BANNER_FOND
+        ) VALUES (
+            #{bannerSn}::NUMERIC
+           ,#{bannerTitle}
+           ,#{bannerTemp}
+           ,CASE 
+			    WHEN #{bcrnTy} = '' THEN NULL 
+			    ELSE #{bcrnTy}::numeric 
+			END
+           ,#{bcrnImagePath}
+           ,#{url}
+           ,#{bannerCn}
+           ,#{newWinAt}
+           ,#{cnrsAt}
+           ,#{imageId}
+           ,#{allAt}
+           ,#{trgetInstt}
+           ,#{bannerAreaCode}
+           ,#{bannerFond}
+           )
+     ]]>       	   
+     </insert>
+     
+    <!--배너삭제 -->
+     <delete id="deleteBannerInfo" parameterType="map" >
+           DELETE 
+             FROM  TAP_BA_BANNER_MANAGE
+            WHERE  BANNER_SN = #{bannerSn}::NUMERIC
+     </delete>   
+     
+      <!--배너 사용여부 업데이트   -->
+     <update id="updateBannerUseAt" parameterType ="map">
+		<![CDATA[
+	     UPDATE  TAP_BA_BANNER_INSTT
+			SET  USE_AT = #{useAt}
+	      WHERE  BANNER_SN = #{bannerSn} ::NUMERIC
+		]]>
+	 </update>	
+     
+     <!--배너기관정보등록 -->
+     <insert id="insertBannerInsttInfo" parameterType="map">
+         INSERT INTO TAP_BA_BANNER_INSTT (
+            BA_INSTT_SN  
+           ,BANNER_SN
+           ,BGNDE
+           ,ENDDE
+           ,BEGIN_TIME
+           ,END_TIME
+           ,SYS_ID
+           ,SYS_NM
+           ,USE_AT
+           
+        ) VALUES (
+            NEXTVAL('SEQ_BANNER_INSTT_SN')
+           ,#{bannerSn}::NUMERIC
+           ,TO_DATE(#{bgnde},'YYYY/MM/DD')
+           ,TO_DATE(#{endde},'YYYY/MM/DD')
+           ,#{beginTime}
+           ,#{endTime}
+           ,#{sysId}
+           ,#{sysNm}
+           ,#{useAt}
+       	)
+     </insert>
+     
+   <!--배너 이력 등록 -->
+   <insert id="insertBannerHist" parameterType="map">
+     <![CDATA[
+          INSERT INTO TAP_BA_BANNER_HIST (
+           	 HIST_SN
+			,HIST_GROUP_SN
+			,BANNER_SN
+			,HIST_MBER_ID
+			,HIST_MBER_NM
+			,HIST_MBER_IP
+			,HIST_DATE
+			,HIST_TY
+           
+        ) VALUES (
+            NEXTVAL('SEQ_BANNER_HIST_SN')
+           ,NEXTVAL('SEQ_HIST_GROUP_SEQ')
+           ,#{bannerSn}::NUMERIC
+           ,#{histMberId}
+           ,#{histMberNm}
+           ,#{histMberIp}
+           ,CURRENT_TIMESTAMP
+           ,#{histTy}
+           )
+    ]]>       	    
+     </insert>
+     
+     <!--배너기관정보수정 -->
+     <update id="updateBannerInsttInfo" parameterType ="map">
+		<![CDATA[
+			UPDATE  TAP_BA_BANNER_INSTT	
+			   SET  BGNDE = TO_DATE(#{bgnde},'YYYY/MM/DD')
+           		   ,ENDDE = TO_DATE(#{endde},'YYYY/MM/DD')
+				   ,BEGIN_TIME = #{beginTime}
+				   ,END_TIME = #{endTime}   
+				   ,USE_AT = #{useAt} 
+			WHERE   BANNER_SN = #{bannerSn} ::NUMERIC
+		]]>	
+	 </update>	
+	 
+	  <!--배너 순서 저장 -->
+     <update id="updateBannerOrdr" parameterType ="map">
+		<![CDATA[
+			UPDATE  TAP_BA_BANNER_INSTT	
+			   SET  BANNER_ORDR = #{bannerOrdr} ::NUMERIC
+			 WHERE  BA_INSTT_SN = #{baInsttSn}  ::NUMERIC
+		]]>	
+	 </update>	
+	 
+	 <!--배너기관정보삭제 -->
+	 <delete id="deleteBannerInsttInfo" parameterType="map" >
+           DELETE 
+             FROM  TAP_BA_BANNER_INSTT
+            WHERE  BANNER_SN = #{bannerSn} ::NUMERIC
+     </delete>
+     
+	<!-- 사이트별 배너리스트 조회 -->
+	<select id="selectBannerListBySysId" parameterType="map" resultType="egovMap">
+		SELECT 
+        	A.*,      
+           	B.SYS_ID,
+           	B.SYS_NM,
+           	B.BGNDE,
+           	B.ENDDE,
+           	B.BA_INSTT_SN,
+           	C.FILE_STRE_COURS,
+           	C.ORIGNL_FILE_NM 	   
+       	FROM 
+           	TAP_BA_BANNER_MANAGE A 
+           	LEFT OUTER JOIN 
+           		TSA_ATCH_FILE_DETAIL C 
+           	ON 
+           		A.IMAGE_ID = C.FILE_ID 
+            ,TAP_BA_BANNER_INSTT B
+        WHERE
+           	A.BANNER_SN = B.BANNER_SN 
+        	AND B.SYS_ID = #{sysId}
+        	AND B.USE_AT = 'Y'
+	<![CDATA[
+        	AND B.BGNDE <= CURRENT_TIMESTAMP
+        	AND B.ENDDE >= CURRENT_TIMESTAMP
+    ]]>
+       	ORDER BY 
+           B.BANNER_ORDR, A.BANNER_SN DESC
+	</select>
+	
+	
+	   <!--공통배너 제외학교 조회 -->
+    <select id="selectBannerExclSchlList" parameterType="map" resultType="egovMap">
+		SELECT * FROM TAP_IM_INSTT_MANAGE IT,TAP_SM_SYS_MANAGE SM 
+		WHERE 
+		IT.INSTT_CODE = SM.INSTT_CODE
+	   <if test="@MybatisUtils@isNotEmpty(bsisInsttCodeList)">
+       AND IT.BSIS_INSTT_CODE IN
+       <foreach collection="bsisInsttCodeList" item="bsisInsttCodeList" index="index" open="(" close=")" separator=",">
+       		#{bsisInsttCodeList}
+       </foreach>
+       </if>
+		AND SM.SYS_ID NOT IN (
+		SELECT  SM.SYS_ID
+		      FROM  TAP_SM_SYS_MANAGE SM, TAP_BA_BANNER_INSTT BI
+		      WHERE SM.SYS_ID = BI.SYS_ID
+		      AND BI.BANNER_SN = #{bannerSn} ::NUMERIC
+		      )
+	   <if test="@MybatisUtils@isNotEmpty(insttGradList)">
+	   AND IT.INSTT_GRAD IN
+	   <foreach collection="insttGradList" item="insttGradList" index="index" open="(" close=")" separator=",">
+	   		#{insttGradList}
+	   </foreach>
+	   </if>
+	   ORDER BY SM.SYS_NM      
+    </select>
+    
+
+
+
+
+
+
+    <!--공통배너 추가학교 조회 -->
+    <select id="selectBannerAddSchlList" parameterType="map" resultType="egovMap">
+    SELECT  IT.INSTT_CODE
+           ,IT.INSTT_NM
+           ,IT.INSTT_TY
+           ,IT.INSTT_GRAD
+           ,IT.INSTT_LEVEL
+           ,IT.UPPER_INSTT_CODE
+           ,IT.UPPER_INSTT_NM
+           ,IT.BSIS_INSTT_CODE
+           ,IT.BSIS_INSTT_NM
+           ,SM.SYS_ID
+           ,SM.SYS_NM
+           ,SM.SYS_TY
+           ,SM.SYS_STTUS
+           ,SM.TMPLAT_ID
+           ,SM.TMPLAT_TY
+           ,SM.INTRO_AT
+           ,SM.SYS_PRPOS
+           ,SM.REG_ID
+           ,SM.REG_NM
+           ,SM.REG_IP
+           ,SM.REG_DT
+           ,SM.ESTBLDE
+      FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM, TAP_BA_BANNER_INSTT BI
+      WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+      AND SM.SYS_ID = BI.SYS_ID
+      AND BI.BANNER_SN = #{bannerSn} ::NUMERIC
+      <if test="@MybatisUtils@isNotEmpty(insttGradList) and @MybatisUtils@isNotEmpty(bsisInsttCodeList)">
+		AND (IT.BSIS_INSTT_CODE NOT IN
+       <foreach collection="bsisInsttCodeList" item="bsisInsttCodeList" index="index" open="(" close=")" separator=",">
+       		#{bsisInsttCodeList}
+       </foreach>
+        OR
+		IT.INSTT_GRAD NOT IN
+		<foreach collection="insttGradList" item="insttGradList" index="index" open="(" close=")" separator=",">
+	       		#{insttGradList}
+	     </foreach>
+	     )
+	  </if>
+	  ORDER BY SM.SYS_NM      
+    </select>
+	
+</mapper>
+
+

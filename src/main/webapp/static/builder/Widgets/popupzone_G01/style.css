@@ -1,0 +1,124 @@
+/* Basic */
+.popupzone_G01 {display: flex; flex-direction: row-reverse; border-radius: 1rem; background-color: var(--colorBackground);
+
+  /* size */
+  --page-gap: 1.7rem;
+  --page-gap-bar: 0.75rem;
+
+  /* color */
+  --colorButton: #7cacb8;
+  --colorActive: #0a6dde;
+  --colorBackground: #e7f3f6;
+}
+.popupzone_G01 .control-group {display: flex; flex-direction: column; justify-content: space-between; align-items: center; width: 2.65rem; padding: 1.2rem 0;}
+.popupzone_G01 .control-group .page {display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 0.85rem; color: var(--colorActive); font-weight: 700;}
+.popupzone_G01 .control-group .page span {padding-top: var(--page-gap); position: relative; color: #646464;}
+.popupzone_G01 .control-group .page span::before {content: ""; display: block; width: 1px; height: var(--page-gap-bar); background-color: #a1aec9; position: absolute; left: 50%; top: calc((var(--page-gap) - var(--page-gap-bar)) / 2); transform: rotate(15deg);}
+.popupzone_G01 .control-group .control {display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; font-size: 1rem; line-height: 1; margin-top: 1.25rem; color: var(--colorButton);}
+.popupzone_G01 .control-group .control .btn-pause-play {font-size: 0.9rem;}
+.popupzone_G01 .control-group .control .btn-more {font-size: 0.75rem;}
+.popupzone_G01 .control-group .control button i {transition: 0.3s}
+.popupzone_G01 .slick-slider {width: calc(100% - 2.65rem); height: 100%; border-radius: 1rem; background-color: rgba(255, 255, 255, 0.5); box-shadow: 0.2rem 0 0.4rem rgba(0, 0, 0, 0.05); overflow: hidden;}
+.popupzone_G01 .slick-slider div {height: 100%;}
+.popupzone_G01 .slick-slide {font-size: 0; line-height: 0;}
+.popupzone_G01 .slick-slide a {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; outline: none; position: relative;}
+.popupzone_G01 .slick-slide a:focus-visible::after {content: ""; position: absolute; inset: 0; border: 2px solid #111; border-radius: 1rem; pointer-events: none;}
+.popupzone_G01 .slick-slide a img {width: 100%; height: 100%;}
+
+/* Basic - Type2 */
+.popupzone_G01.type2 {flex-direction: column; padding: 0.75rem 1rem;
+
+  /* size */
+  --page-gap: 1.5rem;
+  --page-gap-bar: 0.6rem;
+}
+.popupzone_G01.type2 .control-group {flex-direction: row; justify-content: space-between; width: 100%; height: 1.1rem; padding: 0 1rem;}
+.popupzone_G01.type2 .control-group .page {flex-direction: row; font-size: 0.75rem;}
+.popupzone_G01.type2 .control-group .page span {padding-top: 0; padding-left: var(--page-gap);}
+.popupzone_G01.type2 .control-group .page span::before {width: var(--page-gap-bar); height: 1px; left: calc((var(--page-gap) - var(--page-gap-bar)) / 2); top: 50%; transform: rotate(115deg);}
+.popupzone_G01.type2 .control-group .control {flex-direction: row; gap: 0.8rem; margin-top: 0;}
+.popupzone_G01.type2 .control-group .control .btn-prev .ri-arrow-up-long-fill::before {content: "\f5d5";}
+.popupzone_G01.type2 .control-group .control .btn-next .ri-arrow-down-long-fill::before {content: "\f5db";}
+.popupzone_G01.type2 .slick-slider {width: 100%; height: calc(100% - 1.1rem - 0.5rem); box-shadow: unset; margin-top: 0.5rem;}
+
+/* No Data */
+.popupzone_G01 .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%;}
+
+/* No Data - Type2 */
+.popupzone_G01.type2:has(.no-data) {padding: 0;}
+
+/* Active */
+.popupzone_G01 .control-group .control .btn-prev:hover i,
+.popupzone_G01 .control-group .control .btn-prev:focus-visible i,
+.popupzone_G01 .control-group .control .btn-next:hover i,
+.popupzone_G01 .control-group .control .btn-next:focus-visible i {color: var(--colorActive);}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .popupzone_G01 {flex-direction: column; padding: 0.75rem 1rem;
+
+    /* size */
+    --page-gap: 1.5rem;
+    --page-gap-bar: 0.6rem;
+  }
+  .popupzone_G01 .control-group {flex-direction: row; justify-content: space-between; width: 100%; height: 1.1rem; padding: 0 1rem;}
+  .popupzone_G01 .control-group .page {flex-direction: row; font-size: 0.75rem;}
+  .popupzone_G01 .control-group .page span {padding-top: 0; padding-left: var(--page-gap);}
+  .popupzone_G01 .control-group .page span::before {width: var(--page-gap-bar); height: 1px; left: calc((var(--page-gap) - var(--page-gap-bar)) / 2); top: 50%; transform: rotate(115deg);}
+  .popupzone_G01 .control-group .control {flex-direction: row; gap: 0.8rem; margin-top: 0;}
+  .popupzone_G01 .control-group .control .btn-prev .ri-arrow-up-long-fill::before {content: "\f5d5";}
+  .popupzone_G01 .control-group .control .btn-next .ri-arrow-down-long-fill::before {content: "\f5db";}
+  .popupzone_G01 .slick-slider {width: 100%; height: calc(100% - 1.1rem - 0.5rem); box-shadow: unset; margin-top: 0.5rem;}
+
+  /* No Data */
+  .popupzone_G01:has(.no-data) {padding: 0;}
+}
+
+
+
+@media (max-width: 1280px) and (min-width: 769px) {
+
+  /* Responsive - Type2 */
+  .popupzone_G01.type2 .slick-slider {width: calc(100% + 0.75rem); background: none; margin-left: -0.375rem;}
+  .popupzone_G01.type2 .slick-slide {padding: 0 0.375rem;}
+  .popupzone_G01.type2 .slick-slide a {border-radius: 0.8rem; background-color: rgba(255, 255, 255, 0.5);}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .popupzone_G01.type2 {height: auto !important; padding: 0;}
+  .popupzone_G01.type2 .control-group {height: calc(var(--mobile-height-title) * 2.36); padding: 0 1rem;}
+  .popupzone_G01.type2 .control-group .page {font-size: var(--mobile-font-size-description);}
+  .popupzone_G01.type2 .control-group .control {font-size: var(--mobile-font-size-title);}
+  .popupzone_G01.type2 .slick-slider {margin-top: 0; box-shadow: 0 -0.2rem 0.4rem rgba(0, 0, 0, 0.05);}
+  .popupzone_G01.type2 .slick-slide a img {height: var(--mobile-popupzone-image-height);}
+
+  /* No Data */
+  .popupzone_G01.type2 .no-data {height: calc((var(--mobile-height-title) * 1.75) + var(--mobile-popupzone-image-height));}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

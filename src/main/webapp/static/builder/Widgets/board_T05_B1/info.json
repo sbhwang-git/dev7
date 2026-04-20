@@ -1,0 +1,103 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "골든 브라운",
+          "labelColor": "rgba(183, 132, 0, 1)",
+          "colors": {
+            "colorTabActive": "rgba(253, 230, 138, 1)",
+            "colorTextActive": "rgba(183, 132, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "샤프란 오렌지",
+          "labelColor": "rgba(251, 146, 60, 1)",
+          "colors": {
+            "colorTabActive": "rgba(253, 230, 138, 1)",
+            "colorTextActive": "rgba(251, 146, 60, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "코랄 레드",
+          "labelColor": "rgba(234, 110, 125, 1)",
+          "colors": {
+            "colorTabActive": "rgba(255, 226, 201, 1)",
+            "colorTextActive": "rgba(234, 110, 125, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "아쿠아 블루",
+          "labelColor": "rgba(74, 193, 224, 1)",
+          "colors": {
+            "colorTabActive": "rgba(184, 240, 255, 1)",
+            "colorTextActive": "rgba(74, 193, 224, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "딥 네이비",
+          "labelColor": "rgba(48, 77, 138, 1)",
+          "colors": {
+            "colorTabActive": "rgba(218, 218, 243, 1)",
+            "colorTextActive": "rgba(48, 77, 138, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "로열 퍼플",
+          "labelColor": "rgba(139, 92, 246, 1)",
+          "colors": {
+            "colorTabActive": "rgba(233, 213, 255, 1)",
+            "colorTextActive": "rgba(139, 92, 246, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "다크 그레이",
+          "labelColor": "rgba(55, 65, 81, 1)",
+          "colors": {
+            "colorTabActive": "rgba(241, 210, 210, 1)",
+            "colorTextActive": "rgba(55, 65, 81, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "미드나이트 블루",
+          "labelColor": "rgba(30, 58, 138, 1)",
+          "colors": {
+            "colorTabActive": "rgba(250, 204, 21, 1)",
+            "colorTextActive": "rgba(30, 58, 138, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorTabActive",
+      "label": "탭 버튼 / 활성화 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorTextActive",
+      "label": "내용 / 활성화 색상"
+    }
+  ]
+}

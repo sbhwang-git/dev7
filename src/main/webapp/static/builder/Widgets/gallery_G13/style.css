@@ -1,0 +1,152 @@
+/* Basic */
+.gallery_G13 {position: relative;
+
+  /* size */
+  --title-font-size: 1.2rem;
+  --title-height: calc(var(--title-font-size) * 1.5);
+  --more-btn-size: 3rem;
+  --btw-title-content: 0.7rem;
+  --item-gap: 2rem;
+  --item-radius: 2rem;
+
+  /* color */
+  --colorMoreBackground: #01143f;
+  --colorMoreText: #fff;
+}
+.gallery_G13 .title-group h2 {display: flex; align-items: center; width: calc(100% - (var(--more-btn-size) * 1.5)); font-size: var(--title-font-size); color: #000; font-weight: 700; white-space: nowrap; position: relative; z-index: 2; overflow: hidden;}
+.gallery_G13 .title-group .btn-more {display: flex; justify-content: center; align-items: center; width: var(--more-btn-size); height: var(--more-btn-size); font-size: 1.2rem; color: #fff; position: absolute; right: 0; top: 0; z-index: 1;}
+.gallery_G13 .title-group .btn-more::before {content: ""; display: block; width: 200%; height: 200%; background: url('/static/builder/Widgets/gallery_G13/image/btn_more_background.png') right top / contain no-repeat; position: absolute; right: 0; top: 0; z-index: -2;}
+.gallery_G13 .title-group .btn-more::after {content: ""; display: block; width: 100%; height: 100%; border-radius: 50%; background-color: var(--colorMoreBackground); position: absolute; right: 0; top: 0; z-index: -1;}
+.gallery_G13 .content-group {display: flex; gap: var(--item-gap); height: calc(100% - var(--title-height) - var(--btw-title-content)); margin-top: var(--btw-title-content);}
+.gallery_G13 .content-group .item-wrap {display: block; width: calc((100% - (var(--item-gap) * 3)) / 4); position: relative;}
+.gallery_G13 .content-group .item-wrap .img {width: 100%; height: 100%; border-radius: var(--item-radius) var(--item-radius) var(--item-radius) 0; font-size: 0; line-height: 0; overflow: hidden;}
+.gallery_G13 .content-group .item-wrap .img img {width: 100%; height: 100%; object-fit: cover; transition: 0.3s;}
+.gallery_G13 .content-group .item-wrap .txt {width: 78.125%; border-top-right-radius: var(--item-radius); background-color: #fff; padding-top: 1.15rem; padding-right: 1rem; position: absolute; left: 0; bottom: 0;}
+.gallery_G13 .content-group .item-wrap .txt span {display: block; font-size: 0.9rem; color: #000; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+
+
+
+/* No Auth */
+.gallery_G13 .no-auth {border-radius: var(--item-radius);}
+
+
+
+/* No Data */
+.gallery_G13 .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; border-radius: var(--item-radius); background-color: var(--color-no-data); font-size: var(--font-size-no-data); text-align: center;}
+
+
+
+/* Active */
+.gallery_G13 .content-group .item-wrap:hover .img img,
+.gallery_G13 .content-group .item-wrap:focus-visible .img img {transform: scale(1.1);}
+
+
+
+@media (min-width: 1281px) {
+
+  /* Responsive */
+  .gallery_G13.w-25 .content-group .item-wrap,
+  .gallery_G13.w-33 .content-group .item-wrap {width: 100%;}
+  .gallery_G13.w-25 .content-group .item-wrap:nth-child(n + 2),
+  .gallery_G13.w-33 .content-group .item-wrap:nth-child(n + 2) {display: none;}
+  .gallery_G13.w-50 .content-group .item-wrap,
+  .gallery_G13.w-66 .content-group .item-wrap {width: calc((100% - (var(--item-gap) * 1)) / 2);}
+  .gallery_G13.w-50 .content-group .item-wrap:nth-child(n + 3),
+  .gallery_G13.w-66 .content-group .item-wrap:nth-child(n + 3) {display: none;}
+  .gallery_G13.w-75 .content-group .item-wrap {width: calc((100% - (var(--item-gap) * 2)) / 3);}
+  .gallery_G13.w-75 .content-group .item-wrap:nth-child(n + 4) {display: none;}
+}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .gallery_G13 {
+
+    /* size */
+    --item-gap: 1.5rem;
+  }
+  .gallery_G13 .content-group .item-wrap {width: calc((100% - (var(--item-gap) * 2)) / 3);}
+  .gallery_G13 .content-group .item-wrap:nth-child(n + 4) {display: none;}
+}
+
+
+
+@media (max-width: 1280px) and (min-width: 1025px) {
+
+  /* Responsive */
+  .gallery_G13.w-25 .content-group .item-wrap,
+  .gallery_G13.w-33 .content-group .item-wrap,
+  .gallery_G13.w-66 .content-group .item-wrap,
+  .gallery_G13.w-75 .content-group .item-wrap {width: calc((100% - (var(--item-gap) * 1)) / 2);}
+  .gallery_G13.w-25 .content-group .item-wrap:nth-child(n + 3),
+  .gallery_G13.w-33 .content-group .item-wrap:nth-child(n + 3),
+  .gallery_G13.w-66 .content-group .item-wrap:nth-child(n + 3),
+  .gallery_G13.w-75 .content-group .item-wrap:nth-child(n + 3) {display: none;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 1024px) and (min-width: 769px) {
+
+  /* Responsive */
+  .gallery_G13.w-25 .content-group .item-wrap,
+  .gallery_G13.w-33 .content-group .item-wrap,
+  .gallery_G13.w-66 .content-group .item-wrap,
+  .gallery_G13.w-75 .content-group .item-wrap {width: 100%;}
+  .gallery_G13.w-25 .content-group .item-wrap:nth-child(n + 2),
+  .gallery_G13.w-33 .content-group .item-wrap:nth-child(n + 2),
+  .gallery_G13.w-66 .content-group .item-wrap:nth-child(n + 2),
+  .gallery_G13.w-75 .content-group .item-wrap:nth-child(n + 2) {display: none;}
+}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .gallery_G13 {
+
+    /* size */
+    --title-font-size: 1rem;
+    --more-btn-size: 2rem;
+    --btw-title-content: 0.5rem;
+    --item-gap: 1rem;
+    --item-radius: 1rem;
+  }
+  .gallery_G13 .content-group {height: 10rem;}
+  .gallery_G13 .content-group .item-wrap {width: calc((100% - (var(--item-gap) * 1)) / 2);}
+  .gallery_G13 .content-group .item-wrap:nth-child(n + 3) {display: none;}
+  .gallery_G13 .content-group .item-wrap .txt {padding-top: 0.85rem;}
+  .gallery_G13 .content-group .item-wrap .txt span {font-size: 0.8rem;}
+
+  /* No Auth */
+  .gallery_G13 .no-auth {height: calc(var(--title-height) + var(--btw-title-content) + 10rem);}
+  .gallery_G13 .content-group .no-auth {height: 10rem !important;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {
+
+  /* Basic */
+  .gallery_G13 .content-group .item-wrap {width: 100%;}
+  .gallery_G13 .content-group .item-wrap:nth-child(n + 2) {display: none;}
+}
+
+
+
+@media (max-width: 380px) {}

@@ -1,0 +1,109 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "팝업존",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "소프트 그레이",
+          "labelColor": "rgba(217, 217, 217, 1)",
+          "colors": {
+            "colorPoint": "rgba(217, 217, 217, 1)",
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "샌드 베이지",
+          "labelColor": "rgba(200, 176, 170, 1)",
+          "colors": {
+            "colorPoint": "rgba(200, 176, 170, 1)",
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "미스트 그린",
+          "labelColor": "rgba(220, 245, 217, 1)",
+          "colors": {
+            "colorPoint": "rgba(73, 150, 64, 1)",
+            "colorBackground": "rgba(220, 245, 217, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "아쿠아 민트",
+          "labelColor": "rgba(204, 240, 229, 1)",
+          "colors": {
+            "colorPoint": "rgba(101, 186, 160, 1)",
+            "colorBackground": "rgba(204, 240, 229, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "로얄 블루",
+          "labelColor": "rgba(60, 111, 205, 1)",
+          "colors": {
+            "colorPoint": "rgba(60, 111, 205, 1)",
+            "colorBackground": "rgba(172, 221, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "프레시 그린",
+          "labelColor": "rgba(100, 195, 115, 1)",
+          "colors": {
+            "colorPoint": "rgba(100, 195, 115, 1)",
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "라이트 그레이",
+          "labelColor": "rgba(197, 197, 197, 1)",
+          "colors": {
+            "colorPoint": "rgba(197, 197, 197, 1)",
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "피치 오렌지",
+          "labelColor": "rgba(255, 188, 114, 1)",
+          "colors": {
+            "colorPoint": "rgba(255, 188, 114, 1)",
+            "colorBackground": "rgba(255, 255, 191, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "팝업존"
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "점 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상",
+      "default": "rgba(0, 0, 0, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상"
+    }
+  ]
+}

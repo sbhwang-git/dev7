@@ -1,0 +1,129 @@
+{
+  "target": "중학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "웜 크림",
+          "labelColor": "rgba(255, 245, 186, 1)",
+          "colors": {
+            "colorBackgroundFirst": "rgba(255, 245, 186, 1)",
+            "colorBackgroundSecond": "rgba(232, 246, 225, 1)",
+            "colorText": "rgba(90, 102, 88, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "소프트 피치",
+          "labelColor": "rgba(249, 220, 196, 1)",
+          "colors": {
+            "colorBackgroundFirst": "rgba(249, 220, 196, 1)",
+            "colorBackgroundSecond": "rgba(248, 237, 235, 1)",
+            "colorText": "rgba(92, 80, 77, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "라이트 라벤더",
+          "labelColor": "rgba(239, 235, 255, 1)",
+          "colors": {
+            "colorBackgroundFirst": "rgba(239, 235, 255, 1)",
+            "colorBackgroundSecond": "rgba(255, 229, 236, 1)",
+            "colorText": "rgba(140, 105, 141, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "프레시 그린",
+          "labelColor": "rgba(239, 251, 237, 1)",
+          "colors": {
+            "colorBackgroundFirst": "rgba(239, 251, 237, 1)",
+            "colorBackgroundSecond": "rgba(213, 248, 236, 1)",
+            "colorText": "rgba(105, 120, 141, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "소프트 블루",
+          "labelColor": "rgba(217, 232, 255, 1)",
+          "colors": {
+            "colorBackgroundFirst": "rgba(217, 232, 255, 1)",
+            "colorBackgroundSecond": "rgba(225, 246, 239, 1)",
+            "colorText": "rgba(105, 120, 141, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "크림 로즈",
+          "labelColor": "rgba(255, 246, 243, 1)",
+          "colors": {
+            "colorBackgroundFirst": "rgba(255, 246, 243, 1)",
+            "colorBackgroundSecond": "rgba(233, 249, 249, 1)",
+            "colorText": "rgba(105, 120, 141, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "아이스 시안",
+          "labelColor": "rgba(233, 248, 254, 1)",
+          "colors": {
+            "colorBackgroundFirst": "rgba(233, 248, 254, 1)",
+            "colorBackgroundSecond": "rgba(255, 240, 240, 1)",
+            "colorText": "rgba(105, 120, 141, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "소프트 민트",
+          "labelColor": "rgba(218, 238, 232, 1)",
+          "colors": {
+            "colorBackgroundFirst": "rgba(218, 238, 232, 1)",
+            "colorBackgroundSecond": "rgba(240, 246, 225, 1)",
+            "colorText": "rgba(105, 120, 141, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 2
+    },
+    {
+      "type": "text",
+      "name": "subTitle1",
+      "label": "첫 번째 부제목",
+      "default": "Student Lounge"
+    },
+    {
+      "type": "text",
+      "name": "subTitle2",
+      "label": "두 번째 부제목",
+      "default": "Directions"
+    },
+    {
+      "type": "color",
+      "name": "colorBackgroundFirst",
+      "label": "첫 번째 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorBackgroundSecond",
+      "label": "두 번째 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "부제목 색상"
+    }
+  ]
+}

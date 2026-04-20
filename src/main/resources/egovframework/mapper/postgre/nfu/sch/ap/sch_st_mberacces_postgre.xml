@@ -1,0 +1,741 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_st_mberacces">
+   <!--사용자 접속 통계 리스트  SQL -->
+  <sql id="selectMberAccesList" >
+	   SELECT   MBER_ACCES_SEQ
+               ,CONECTR_ID
+	           ,CONECTR_NM
+               ,INSTT_NM
+               ,INSTT_CODE
+	   	       ,CMNUSE_IP
+               ,CONECT_DATE
+	           ,CONECT_URL
+	           ,CONECT_TY
+	           ,ACCES_TRMNL
+	           ,ACCES_BRWSR      	               
+	           ,ACCES_BRWSR_VER
+	           ,ACCES_OS
+	           ,ACCES_OS_VER
+	    FROM    (SELECT * FROM TAP_ST_MBER_ACCES UNION All SELECT * FROM TAP_ST_MBER_ACCES_TODAY)
+	   WHERE    1 = 1
+	   <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+	     AND    ( INSTT_NM like '%'||#{srchTxt}||'%' or CONECTR_ID like '%'||#{srchTxt}||'%' or CONECTR_NM like '%'||#{srchTxt}||'%' )
+	   </if>
+	   <if test="@MybatisUtils@isNotEmpty(beginDt)">
+	    <![CDATA[
+		 AND   TO_CHAR(CONECT_DATE, 'YYYY/MM/DD') >= #{beginDt}
+		 AND   TO_CHAR(CONECT_DATE, 'YYYY/MM/DD') <=  #{endDt}
+		]]>
+	   </if>
+	    <if test="insttCode != null and !insttCode.equals('all') and @MybatisUtils@isNotEmpty(insttCode) ">
+		 AND   INSTT_CODE = #{insttCode}
+	   </if>
+	ORDER BY   CONECT_DATE DESC 
+   </sql>
+	     
+   <!-- 사용자 접속 통계 리스트 -->
+   <select id="selectMberAccesList" parameterType="map" resultType="egovMap">
+	    <include refid="selectMberAccesList" /> 
+   </select>
+    
+   <!-- 사용자 접속 통계 리스트 조회(페이징) -->
+   <select id="selectMberAccesListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER () as rsn
+        		,CASE WHEN ROW_NUMBER() OVER () = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectMberAccesList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 사용자 접속 통계 리스트 조회(페이징 전체 카운트) -->
+   <select id="selectMberAccesListPagingCount" parameterType="map" resultType="int">
+      SELECT  COUNT(*)
+	    FROM  (SELECT * FROM TAP_ST_MBER_ACCES UNION All SELECT * FROM TAP_ST_MBER_ACCES_TODAY)
+	   WHERE  1 = 1
+	   <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+	     AND  ( INSTT_NM like '%'||#{srchTxt}||'%' or CONECTR_ID like '%'||#{srchTxt}||'%' or CONECTR_NM like '%'||#{srchTxt}||'%' )
+	   </if>
+	   <if test="@MybatisUtils@isNotEmpty(beginDt)">
+	    <![CDATA[
+	     AND  TO_CHAR(CONECT_DATE, 'YYYY/MM/DD') >= #{beginDt}
+		 AND  TO_CHAR(CONECT_DATE, 'YYYY/MM/DD') <=  #{endDt}
+		]]>   
+		</if>
+	   <if test="insttCode != null and !insttCode.equals('all') and @MybatisUtils@isNotEmpty(insttCode) ">
+	     AND  INSTT_CODE = #{insttCode}
+	   </if>
+    </select>
+    
+    <!-- 접속이력 총관리자 리스트 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+    <!-- 접속이력 시스템 리스트 통계 sql -->
+	<sql id="selectMberAccesListState">
+		SELECT COUNT(*) 
+		FROM (SELECT * FROM TAP_ST_MBER_ACCES UNION All SELECT * FROM TAP_ST_MBER_ACCES_TODAY) ST
+		WHERE ST.INSTT_CODE = PL.INSTT_CODE
+	</sql>
+	
+	<!-- 접속이력 시스템 리스트 통계 sql (당일) -->
+	<sql id="selectMberAccesListStateToday">
+		SELECT COUNT(*) 
+		FROM (SELECT * FROM TAP_ST_MBER_ACCES_TODAY) ST
+		WHERE ST.INSTT_CODE = PL.INSTT_CODE
+	</sql>
+	
+	<!-- 접속이력 시스템 리스트 sql -->
+	<sql id="selectMberAccesSmList">
+		SELECT IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+			  ,SM.SYS_NM 
+			  FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+			 
+			 ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!-- 접속이력 시스템 리스트 -->
+	<select id="selectMberAccesSmList" parameterType="map" resultType="egovMap">
+		<include refid="selectMberAccesSmList"/>
+	</select>
+	
+	<!-- 접속이력 시스템 페이징 -->
+	<select id="selectMberAccesSmListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    		,( <include refid="selectMberAccesListState" /> ) AS TOTAL_CNT                                                                
+			,( <include refid="selectMberAccesListStateToday" /> AND TO_CHAR(CONECT_DATE, 'YYYY/MM/DD') =TO_CHAR(CURRENT_TIMESTAMP, 'YYYY/MM/DD')) AS T_CNT
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER () as rsn
+        		,CASE WHEN ROW_NUMBER() OVER () = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectMberAccesSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	<!-- 접속이력 시스템 페이징 카운트 -->
+	<select id="selectMberAccesSmListPagingCount" parameterType="map" resultType="int">
+		SELECT 
+			COUNT(*)
+			FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+	</select>
+    <!-- 접속이력 총관리자 리스트 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ --> 
+    
+	 <!--사용자 접속 통계 입력 -->
+	 <insert id="insertMberAccesInfo" parameterType="map" >
+		INSERT INTO TAP_ST_MBER_ACCES_TODAY (
+		
+		    MBER_ACCES_SEQ  
+		   ,CMNUSE_IP
+		   ,PVTESBL_IP
+		   ,MAC_ADRS 
+	       ,INSTT_CODE
+	       ,INSTT_NM
+		   ,CONECTR_ID
+		   ,CONECTR_NM
+		   ,CONECT_DATE
+		   ,CONECT_URL
+		   ,CONECT_TY
+		   ,ACCES_TRMNL
+		   ,ACCES_BRWSR      	               
+		   ,ACCES_BRWSR_VER
+	       ,ACCES_OS
+	       ,ACCES_OS_VER
+	       ,SESSION_ID
+		   
+		 ) VALUES (
+		 
+		    nextval('seq_mber_acces_sn')
+		   ,#{cmnuseIp}           
+		   ,#{pvtesblIp}  
+		   ,#{macAdrs}
+		   ,#{insttCode}
+		   ,#{insttNm}
+		   ,#{mberId}
+		   ,#{mberNm}
+		   ,CURRENT_TIMESTAMP
+		   ,#{conectUrl}
+		   ,#{conectTy}
+		   ,#{accesTrmnl}
+		   ,#{accesBrwsr}      	               
+		   ,#{accesBrwsrVer}
+	       ,#{accesOs}
+	       ,#{accesOsVer}
+	       ,#{sessionId}
+		 )
+	  </insert>
+    
+	 <!--사용자 접속 통계 입력 -->
+	 <insert id="insertMberAccesOldInfo" parameterType="map" >
+		INSERT INTO TAP_ST_MBER_ACCES (
+		
+		    MBER_ACCES_SEQ  
+		   ,CMNUSE_IP
+		   ,PVTESBL_IP
+		   ,MAC_ADRS 
+	       ,INSTT_CODE
+	       ,INSTT_NM
+		   ,CONECTR_ID
+		   ,CONECTR_NM
+		   ,CONECT_DATE
+		   ,CONECT_URL
+		   ,CONECT_TY
+		   ,ACCES_TRMNL
+		   ,ACCES_BRWSR      	               
+		   ,ACCES_BRWSR_VER
+	       ,ACCES_OS
+	       ,ACCES_OS_VER
+	       ,SESSION_ID
+		   
+		 ) VALUES (
+		 
+		    #{mberAccesSeq}
+		   ,#{cmnuseIp}           
+		   ,#{pvtesblIp}  
+		   ,#{macAdrs}
+		   ,#{insttCode}
+		   ,#{insttNm}
+		   ,#{mberId}
+		   ,#{mberNm}
+		   ,CURRENT_TIMESTAMP
+		   ,#{conectUrl}
+		   ,#{conectTy}
+		   ,#{accesTrmnl}
+		   ,#{accesBrwsr}      	               
+		   ,#{accesBrwsrVer}
+	       ,#{accesOs}
+	       ,#{accesOsVer}
+	       ,#{sessionId}
+		 )
+	  </insert>
+	  
+ <!-- 사용자 접근 수 -->
+	<select id="selectMberAccesCount" parameterType="egovMap" resultType="egovMap">
+		SELECT  TO_CHAR(CONECT_DATE, 'YYYY/MM/DD') CONECT_DATE
+			   ,COUNT(*) VISIT_CO
+	      FROM  (SELECT * FROM TAP_ST_MBER_ACCES UNION All SELECT * FROM TAP_ST_MBER_ACCES_TODAY)
+	    <![CDATA[ 
+	     WHERE  TO_CHAR(CONECT_DATE, 'YYYY/MM/DD') >=  #{beginDt}
+		   AND  TO_CHAR(CONECT_DATE, 'YYYY/MM/DD') <=  #{endDt}
+		 ]]>
+	    <if test="insttCode != null and !insttCode.equals('all') and @MybatisUtils@isNotEmpty(insttCode) ">
+		   AND  INSTT_CODE = #{insttCode}
+	    </if>
+	  GROUP BY  TO_CHAR(CONECT_DATE, 'YYYY/MM/DD')
+	  ORDER BY  CONECT_DATE
+   </select>
+	    
+	<!-- 방문수 -->
+    <select id="selectVisitCount" parameterType="egovMap" resultType="egovMap">
+		<![CDATA[
+		WITH RECURSIVE DATE_RANGE AS (
+		    -- 초기값 (시작 날짜)
+		    SELECT 
+		        TO_DATE(#{beginDt}, 'YYYY/MM/DD') AS GEN_DATE,
+		        1 AS LEVEL
+		    
+		    UNION ALL
+		    
+		    -- 재귀 부분
+		    SELECT 
+		       GEN_DATE + 1 AS GEN_DATE,
+		        LEVEL + 1
+		    FROM 
+		        DATE_RANGE
+		    WHERE 
+		        GEN_DATE + 1 BETWEEN TO_DATE(#{beginDt}, 'YYYY/MM/DD') + 1 AND TO_DATE(#{endDt}, 'YYYY/MM/DD')
+		)
+		]]>
+    	SELECT D.GEN_DATE AS CONECT_DATE
+				,SUM(CASE WHEN B.CONECT_DATE IS NULL THEN 0 ELSE 1 END) AS CONECT_CO
+		FROM
+		(
+			SELECT 
+			    TO_CHAR(GEN_DATE, 'YYYY/MM/DD') AS GEN_DATE
+			FROM 
+			    DATE_RANGE
+			ORDER BY 
+			    GEN_DATE
+		) D
+		LEFT OUTER JOIN
+		(
+			SELECT TO_CHAR(ST.CONECT_DATE, 'YYYY/MM/DD') CONECT_DATE
+			<if test="@MybatisUtils@isEmpty(mberTy)">
+			FROM (SELECT * FROM TAP_ST_MBER_ACCES UNION All SELECT * FROM TAP_ST_MBER_ACCES_TODAY) ST, TAP_SM_SYS_MANAGE SM
+			WHERE ST.INSTT_CODE = SM.INSTT_CODE
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(mberTy)">
+			FROM (SELECT * FROM TAP_ST_MBER_ACCES UNION All SELECT * FROM TAP_ST_MBER_ACCES_TODAY) ST, TAP_SM_SYS_MANAGE SM,TAP_MM_MBER_TY TM
+			WHERE ST.INSTT_CODE = SM.INSTT_CODE
+			AND ST.CONECTR_ID= TM.MBER_ID
+			AND TM.MBER_TY= #{mberTy} 
+		  	</if>
+		  	AND SM.SYS_ID = #{sysId}
+			AND ST.CONECT_TY NOT IN ('logout')
+			<![CDATA[
+			AND TO_CHAR(ST.CONECT_DATE, 'YYYY/MM/DD') >= #{beginDt}
+			AND TO_CHAR(ST.CONECT_DATE, 'YYYY/MM/DD') <= #{endDt}
+			]]>
+			ORDER BY ST.CONECT_DATE
+		) B ON D.GEN_DATE = B.CONECT_DATE
+		GROUP BY D.GEN_DATE
+		ORDER BY D.GEN_DATE
+    </select>
+    
+    <select id="selectVisitDayCount" parameterType="egovMap" resultType="egovMap">
+    	SELECT 
+		      B.SYS_ID
+		    , B.SYS_NM
+		    , D.YY
+		    , COALESCE(B.jan, 0) AS jan
+		    , COALESCE(B.feb, 0) AS feb
+		    , COALESCE(B.mar, 0) AS mar
+		    , COALESCE(B.apr, 0) AS apr
+		    , COALESCE(B.may, 0) AS may
+		    , COALESCE(B.jun, 0) AS jun
+		    , COALESCE(B.jul, 0) AS jul
+		    , COALESCE(B.aug, 0) AS aug
+		    , COALESCE(B.sep, 0) AS sep
+		    , COALESCE(B.oct, 0) AS oct
+		    , COALESCE(B.nov, 0) AS nov
+		    , COALESCE(B.dec, 0) AS dec
+		    , COALESCE(B.total, 0) AS total
+		FROM 
+		    (
+		        SELECT generate_series(
+		            to_char(to_date(#{beginDt}, 'YYYY/MM/DD'), 'YYYY')::int,
+		            to_char(to_date(#{endDt}, 'YYYY/MM/DD'), 'YYYY')::int
+		        ) AS YY
+		    ) D
+		LEFT OUTER JOIN
+		(	
+			SELECT SM.SYS_ID
+					,SM.SYS_NM 
+					,TO_CHAR(ST.CONECT_DATE, 'YYYY') AS YY
+					,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '01' THEN 1 ELSE 0 END) AS "JAN"
+					,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '02' THEN 1 ELSE 0 END) AS "FEB"
+					,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '03' THEN 1 ELSE 0 END) AS "MAR"
+					,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '04' THEN 1 ELSE 0 END) AS "APR"
+					,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '05' THEN 1 ELSE 0 END) AS "MAY"
+					,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '06' THEN 1 ELSE 0 END) AS "JUN"
+					,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '07' THEN 1 ELSE 0 END) AS "JUL"
+					,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '08' THEN 1 ELSE 0 END) AS "AUG"
+					,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '09' THEN 1 ELSE 0 END) AS "SEP"
+					,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '10' THEN 1 ELSE 0 END) AS "OCT"
+					,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '11' THEN 1 ELSE 0 END) AS "NOV"
+					,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '12' THEN 1 ELSE 0 END) AS "DEC"
+					,COUNT(*) AS TOTAL
+			<if test="@MybatisUtils@isEmpty(mberTy)">
+			FROM (SELECT * FROM TAP_ST_MBER_ACCES UNION All SELECT * FROM TAP_ST_MBER_ACCES_TODAY) ST, TAP_SM_SYS_MANAGE SM
+			WHERE ST.INSTT_CODE = SM.INSTT_CODE
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(mberTy)">
+			FROM (SELECT * FROM TAP_ST_MBER_ACCES UNION All SELECT * FROM TAP_ST_MBER_ACCES_TODAY) ST, TAP_SM_SYS_MANAGE SM,TAP_MM_MBER_TY TM
+			WHERE ST.INSTT_CODE = SM.INSTT_CODE
+			AND ST.CONECTR_ID= TM.MBER_ID
+			AND TM.MBER_TY= #{mberTy} 
+		  	</if>
+		  	AND SM.SYS_ID = #{sysId}
+			AND ST.CONECT_TY NOT IN ('logout')
+			<![CDATA[
+			AND TO_CHAR(ST.CONECT_DATE, 'YYYY/MM/DD') >= #{beginDt}
+			AND TO_CHAR(ST.CONECT_DATE, 'YYYY/MM/DD') <= #{endDt}
+			]]>
+			GROUP BY SM.SYS_ID, SM.SYS_NM,TO_CHAR(ST.CONECT_DATE, 'YYYY')
+			ORDER BY YY
+		) B ON D.YY = B.YY
+		ORDER BY D.YY
+    </select>
+    
+	<!-- 검색 년도 조회  -->
+    <select id="selectVisitStatsYearList" resultType="egovMap">
+		SELECT TO_CHAR(CONECT_DATE, 'YYYY') VISIT_YY 
+		FROM (SELECT * FROM TAP_ST_MBER_ACCES UNION All SELECT * FROM TAP_ST_MBER_ACCES_TODAY) ST, TAP_SM_SYS_MANAGE SM
+		WHERE ST.INSTT_CODE = SM.INSTT_CODE
+		AND ST.CONECT_TY NOT IN ('logout')
+		AND SM.SYS_ID = #{sysId}
+		GROUP BY TO_CHAR(CONECT_DATE, 'YYYY')
+		ORDER BY TO_CHAR(CONECT_DATE, 'YYYY') DESC
+    </select>
+	
+	<!-- 방문수 (년도) [SYS_ID, VISIT_YY] -->
+    <select id="selectVisitYearCount" parameterType="egovMap" resultType="egovMap">
+    	SELECT SM.SYS_ID
+				,SM.SYS_NM
+				,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '01' THEN 1 ELSE 0 END) AS "JAN"
+				,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '02' THEN 1 ELSE 0 END) AS "FEB"
+				,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '03' THEN 1 ELSE 0 END) AS "MAR"
+				,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '04' THEN 1 ELSE 0 END) AS "APR"
+				,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '05' THEN 1 ELSE 0 END) AS "MAY"
+				,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '06' THEN 1 ELSE 0 END) AS "JUN"
+				,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '07' THEN 1 ELSE 0 END) AS "JUL"
+				,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '08' THEN 1 ELSE 0 END) AS "AUG"
+				,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '09' THEN 1 ELSE 0 END) AS "SEP"
+				,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '10' THEN 1 ELSE 0 END) AS "OCT"
+				,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '11' THEN 1 ELSE 0 END) AS "NOV"
+				,SUM(CASE WHEN TO_CHAR(ST.CONECT_DATE, 'MM') = '12' THEN 1 ELSE 0 END) AS "DEC"
+				,COUNT(*) AS "TOTAL"
+		<if test="@MybatisUtils@isEmpty(mberTy)">		
+		FROM (SELECT * FROM TAP_ST_MBER_ACCES UNION All SELECT * FROM TAP_ST_MBER_ACCES_TODAY) ST, TAP_SM_SYS_MANAGE SM
+		WHERE ST.INSTT_CODE = SM.INSTT_CODE
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(mberTy)">
+		FROM (SELECT * FROM TAP_ST_MBER_ACCES UNION All SELECT * FROM TAP_ST_MBER_ACCES_TODAY) ST, TAP_SM_SYS_MANAGE SM, TAP_MM_MBER_TY TM
+		WHERE ST.INSTT_CODE = SM.INSTT_CODE
+		AND ST.CONECTR_ID= TM.MBER_ID
+			 AND TM.MBER_TY= #{mberTy} 
+		</if>
+		AND SM.SYS_ID = #{sysId}
+		AND ST.CONECT_TY NOT IN ('logout')
+		AND TO_CHAR(ST.CONECT_DATE, 'YYYY') = #{visitYy}
+		GROUP BY SM.SYS_ID, SM.SYS_NM
+    </select>  
+    
+	<!-- 접속통계 총관리자 리스트 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+    <!-- 접속통계 시스템 리스트 통계 sql -->
+	<sql id="selectMberAccesStatState">
+		SELECT COUNT(*) 
+		FROM (SELECT * FROM TAP_ST_MBER_ACCES) ST
+		WHERE ST.INSTT_CODE = SM.INSTT_CODE
+		AND ST.CONECT_TY NOT IN ('logout')
+	</sql>
+	
+	<sql id="selectMberAccesStatStatePlus">
+		SELECT COUNT(*) 
+		FROM (SELECT * FROM TAP_ST_MBER_ACCES UNION All SELECT * FROM TAP_ST_MBER_ACCES_TODAY) ST
+		WHERE ST.INSTT_CODE = SM.INSTT_CODE
+		AND ST.CONECT_TY NOT IN ('logout')
+	</sql>
+	
+	<!-- 접속통계 시스템 리스트 sql -->
+	<sql id="selectMberAccesSmStat">
+		SELECT IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+			  ,SM.SYS_NM 
+			 <!--  ,( <include refid="selectMberAccesStatState" /> ) AS TOTAL_CNT                                                                
+			  ,( <include refid="selectMberAccesStatState" /> AND TO_CHAR(CONECT_DATE,'YYYY/MM') = to_char(add_months(CURRENT_TIMESTAMP,-1),'YYYY/MM')) AS L_MONTH
+			  ,( <include refid="selectMberAccesStatStatePlus" /> AND TO_CHAR(CONECT_DATE,'YYYY/MM') = TO_CHAR(CURRENT_TIMESTAMP,'YYYY/MM')) AS T_MONTH
+			  ,( <include refid="selectMberAccesStatStatePlus" /> AND TO_CHAR(CONECT_DATE, 'YYYY/MM/DD') =TO_CHAR(CURRENT_TIMESTAMP, 'YYYY/MM/DD')) AS T_CNT -->
+			  FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+			 
+			 ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!-- 접속통계 시스템 리스트 -->
+	<select id="selectMberAccesSmStat" parameterType="map" resultType="egovMap">
+		<include refid="selectMberAccesSmStat"/>
+	</select>
+	
+	<!-- 접속통계 시스템 페이징 -->
+	<select id="selectMberAccesSmStatPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectMberAccesSmStat" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	<!-- 접속통계 시스템 페이징 카운트 -->
+	<select id="selectMberAccesSmStatPagingCount" parameterType="map" resultType="int">
+		SELECT 
+			COUNT(*)
+			FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+	</select>
+    <!-- 접속통계 총관리자 리스트 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ --> 
+	<select id="selectLastAccesDate" parameterType="map" resultType="egovMap">
+		SELECT MAX(A.CONECT_DATE) AS LAST_DATE
+		FROM (
+			SELECT CONECTR_ID, INSTT_CODE, CONECT_DATE 
+			FROM TAP_ST_MBER_ACCES 
+			WHERE CONECT_TY not in('logout')
+			UNION ALL
+			SELECT CONECTR_ID, INSTT_CODE, CONECT_DATE 
+			FROM TAP_ST_MBER_ACCES_TODAY 
+			WHERE CONECT_TY not in('logout')
+		) A
+		WHERE A.CONECTR_ID = #{mberId}
+	</select>
+</mapper>

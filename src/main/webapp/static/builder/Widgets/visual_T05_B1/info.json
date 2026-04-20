@@ -1,0 +1,81 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "비주얼",
+  "width": "75%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "유치원 01",
+          "colors": {
+            "colorBar": "rgba(191, 219, 254, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "유치원 02",
+          "colors": {
+            "colorBar": "rgba(251, 146, 60, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "초등학교 01",
+          "colors": {
+            "colorBar": "rgba(242, 193, 189, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "초등학교 02",
+          "colors": {
+            "colorBar": "rgba(174, 233, 56, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "중학교 01",
+          "colors": {
+            "colorBar": "rgba(48, 77, 138, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "중학교 02",
+          "colors": {
+            "colorBar": "rgba(139, 92, 246, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "고등학교 01",
+          "colors": {
+            "colorBar": "rgba(185, 28, 28, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "고등학교 02",
+          "colors": {
+            "colorBar": "rgba(250, 204, 21, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-image",
+      "name": "items",
+      "label": "슬라이드 관리"
+    },
+    {
+      "type": "color",
+      "name": "colorBar",
+      "label": "컨트롤 강조 색상"
+    }
+  ]
+}

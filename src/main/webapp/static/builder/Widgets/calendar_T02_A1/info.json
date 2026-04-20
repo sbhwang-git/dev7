@@ -1,0 +1,116 @@
+{
+  "target": "유치원",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "포레스트 그린",
+          "labelColor": "rgba(0, 141, 30, 1)",
+          "colors": {
+            "colorBackground": "rgba(210, 237, 179, 1)",
+            "colorText": "rgba(17, 17, 17, 1)",
+            "colorPoint": "rgba(0, 141, 30, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "터코이즈 오렌지",
+          "labelColor": "rgba(191, 83, 59, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 227, 81, 1)",
+            "colorText": "rgba(17, 17, 17, 1)",
+            "colorPoint": "rgba(191, 83, 59, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "코랄 핑크",
+          "labelColor": "rgba(242, 107, 94, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 233, 227, 1)",
+            "colorText": "rgba(17, 17, 17, 1)",
+            "colorPoint": "rgba(242, 107, 94, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "빌리언트 레드",
+          "labelColor": "rgba(255, 54, 54, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 54, 54, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorPoint": "rgba(0, 131, 203, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "위치 퍼플",
+          "labelColor": "rgba(167, 139, 250, 1)",
+          "colors": {
+            "colorBackground": "rgba(233, 213, 255, 1)",
+            "colorText": "rgba(17, 17, 17, 1)",
+            "colorPoint": "rgba(167, 139, 250, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "일렉트릭 블루",
+          "labelColor": "rgba(37, 99, 235, 1)",
+          "colors": {
+            "colorBackground": "rgba(37, 99, 235, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorPoint": "rgba(37, 99, 235, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "딥 네이비",
+          "labelColor": "rgba(8, 28, 77, 1)",
+          "colors": {
+            "colorBackground": "rgba(8, 28, 77, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorPoint": "rgba(8, 28, 77, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "미드나이트 블루",
+          "labelColor": "rgba(23, 24, 64, 1)",
+          "colors": {
+            "colorBackground": "rgba(23, 24, 64, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorPoint": "rgba(23, 24, 64, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "학사일정"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "텍스트 강조 색상"
+    }
+  ]
+}

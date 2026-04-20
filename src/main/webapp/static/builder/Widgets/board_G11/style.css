@@ -1,0 +1,173 @@
+/* Basic */
+.board_G11 {
+
+  /* size */
+  --title-gap: 2.25rem;
+  --title-height: 1.5rem;
+  --tab-btn-gap: 1.75rem;
+  --more-btn-font-size: 0.85rem;
+  --btw-title-content: 1rem;
+
+  /* color */
+  --colorCategoryBackground: #fef1e1;
+  --colorCategoryBorder: #ea6900;
+  --colorCategoryText: #333;
+}
+.board_G11 .tab-btn-group {display: flex; justify-content: space-between; align-items: center; gap: var(--title-gap); height: var(--title-height); line-height: var(--title-height);}
+.board_G11 .tab-btn-group * {height: 100%; line-height: inherit;}
+.board_G11 .tab-btn-group h2 {flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.6rem; width: calc((100% - var(--title-gap)) * 0.25); white-space: nowrap; overflow: hidden;}
+.board_G11 .tab-btn-group h2 strong {font-size: 1.5rem; color: #111; font-weight: 700;}
+.board_G11 .tab-btn-group h2 span {font-size: 0.9rem; color: #888;}
+.board_G11:not(.isSwiper) .tab-btn-group .tab-btn-wrap {width: calc(((100% - var(--title-gap)) * 0.75) - var(--title-gap) - (var(--more-btn-font-size) * 3.65));}
+.board_G11 .tab-btn-group .tab-btn-wrap button {max-width: 100%; font-size: 1.1rem; color: #111; transition: 0.3s;}
+.board_G11 .tab-btn-group .tab-btn-wrap button span {position: relative;}
+.board_G11 .tab-btn-group .tab-btn-wrap button span::before {content: ""; display: block; width: 0; height: 0.65rem; background-color: var(--colorCategoryBackground); position: absolute; left: 0; bottom: 0; z-index: -1; transition: 0.3s;}
+.board_G11 .tab-btn-group .tab-btn-wrap ul {display: flex; justify-content: flex-end;}
+.board_G11 .tab-btn-group .tab-btn-wrap ul li {max-width: calc((100% - (var(--tab-btn-gap) * 2)) / 3);}
+.board_G11 .tab-btn-group .tab-btn-wrap ul li + li {max-width: calc(((100% - (var(--tab-btn-gap) * 2)) / 3) + var(--tab-btn-gap)); padding-left: var(--tab-btn-gap); position: relative;}
+.board_G11 .tab-btn-group .tab-btn-wrap ul li + li::before {content: ""; display: block; width: 1px; height: 0.5rem; background-color: #999; position: absolute; left: calc((var(--tab-btn-gap) + 1px) * 0.5); top: 50%; transform: translateY(-50%) rotate(30deg);}
+.board_G11 .tab-btn-group .tab-btn-wrap ul li button {white-space: nowrap; overflow: hidden;}
+.board_G11 .tab-btn-group .btn-more {display: inline-flex; gap: 0.25em; font-size: var(--more-btn-font-size); color: #555; font-weight: 500;}
+.board_G11 .tab-con {height: calc(100% - var(--title-height) - var(--btw-title-content)); border-top: 1px solid #333; border-bottom: 1px solid #888; margin-top: var(--btw-title-content); overflow: hidden;}
+.board_G11 .tab-con ul {height: calc(100% + 1px);}
+.board_G11 .tab-con ul li {height: calc(100% / 3); border-bottom: 1px dashed #ababab;}
+.board_G11 .tab-con ul li a {display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; height: 100%; padding: 0 0.6rem;}
+.board_G11 .tab-con ul li a * {white-space: nowrap;}
+.board_G11 .tab-con ul li a .category {display: inline-block; border-radius: 3px; border: 1px solid var(--colorCategoryBorder); background-color: var(--colorCategoryBackground); padding: 0.184em 0.53em; font-size: 0.75rem; color: var(--colorCategoryText); font-weight: 500;}
+.board_G11 .tab-con ul li a .title {flex: 1; font-size: 0.85rem; color: #333; overflow: hidden; text-overflow: ellipsis; transition: 0.3s;}
+.board_G11 .tab-con ul li a .title span {transition: 0.3s;}
+.board_G11 .tab-con ul li a .title strong {padding-left: 0.57em; font-size: 0.82em; color: var(--colorCategoryBorder); font-weight: 700;}
+.board_G11 .tab-con ul li a .date {display: inline-flex; justify-content: center; align-items: center; gap: 0.25em; font-size: 0.75rem; color: #777; letter-spacing: 0;}
+
+
+
+/* Swiper */
+.board_G11.isSwiper .tab-btn-group h2 {display: none;}
+.board_G11.isSwiper .tab-btn-group .tab-btn-wrap {width: calc(100% - var(--title-gap) - (var(--more-btn-font-size) * 3.65));}
+.board_G11.isSwiper .tab-btn-group .tab-btn-wrap.scroll {transition: 0.3s;
+  mask-image: linear-gradient(to left, transparent, transparent 0.5rem, black 2rem, black calc(100% - 2rem), transparent calc(100% - 0.5rem), transparent);
+  -webkit-mask-position-x: 0;
+  -webkit-mask-position-y: 0;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.board_G11.isSwiper .tab-btn-group .tab-btn-wrap.scroll-end-left {
+  -webkit-mask-position-x: -2rem;
+  mask-size: calc(100% + 2rem) 100%;
+}
+.board_G11.isSwiper .tab-btn-group .tab-btn-wrap.scroll-end-right {
+  mask-size: calc(100% + 2rem) 100%;
+}
+.board_G11.isSwiper .tab-btn-group .tab-btn-wrap .swiper-slide {width: auto;}
+.board_G11.isSwiper .tab-btn-group .tab-btn-wrap .swiper-slide + .swiper-slide {padding-left: var(--tab-btn-gap); position: relative;}
+.board_G11.isSwiper .tab-btn-group .tab-btn-wrap .swiper-slide + .swiper-slide::before {content: ""; display: block; width: 1px; height: 0.5rem; background-color: #999; position: absolute; left: calc((var(--tab-btn-gap) + 1px) * 0.5); top: 50%; transform: translateY(-50%) rotate(30deg);}
+.board_G11.isSwiper .tab-con ul li a .category {display: none;}
+
+
+
+/* No Data */
+.board_G11 .no-data {display: flex; justify-content: center; align-items: center; height: 100%; font-size: var(--font-size-no-data); text-align: center;}
+.board_G11 > .no-data {background-color: var(--color-no-data);}
+
+
+
+/* Active */
+.board_G11 .tab-btn-group .tab-btn-wrap button:hover,
+.board_G11 .tab-btn-group .tab-btn-wrap button:focus-visible,
+.board_G11 .tab-btn-group .tab-btn-wrap .active button {font-weight: 600;}
+.board_G11 .tab-btn-group .tab-btn-wrap .active button span::before {width: 100%;}
+.board_G11 .tab-con ul li a .title span:hover,
+.board_G11 .tab-con ul li a .title span:focus-visible {font-weight: 600;}
+
+
+
+@media (max-width: 1479px) and (min-width: 1281px) {
+
+  /* Responsive */
+  .board_G11.w-25 .tab-con ul li a .date,
+  .board_G11.w-33 .tab-con ul li a .date {display: none;}
+}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .board_G11 {
+
+    /* size */
+    --title-gap: 2rem;
+    --title-height: 1.3rem;
+    --tab-btn-gap: 1.55rem;
+    --btw-title-content: 0.75rem;
+  }
+  .board_G11 .tab-btn-group h2 strong {font-size: 1.3rem;}
+  .board_G11 .tab-btn-group h2 span {font-size: 0.8rem;}
+  .board_G11 .tab-btn-group .tab-btn-wrap button {font-size: 1rem;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 1024px) and (min-width: 769px) {
+  
+  /* Responsive */
+  .board_G11.w-25 .tab-con ul li a .date,
+  .board_G11.w-33 .tab-con ul li a .date,
+  .board_G11.w-66 .tab-con ul li a .date,
+  .board_G11.w-75 .tab-con ul li a .date {display: none;}
+}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .board_G11 {
+
+    /* size */
+    --tab-btn-gap: 1.25rem;
+  }
+  .board_G11 .tab-btn-group {flex-wrap: wrap; gap: unset; height: auto; line-height: inherit;}
+  .board_G11 .tab-btn-group * {height: auto; line-height: inherit;}
+  .board_G11 .tab-btn-group h2 {width: 100%; margin-bottom: 0.5rem;}
+  .board_G11 .tab-btn-group h2 strong {font-size: 1rem; line-height: 1;}
+  .board_G11 .tab-btn-group h2 span {display: none;}
+  .board_G11 .tab-btn-group .tab-btn-wrap {width: calc(100% - 2.4rem) !important;}
+  .board_G11 .tab-btn-group .tab-btn-wrap button {font-size: 0.9rem; line-height: 1.4rem;}
+  .board_G11 .tab-btn-group .btn-more {justify-content: center; align-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 1px solid #d5d5d5;}
+  .board_G11 .tab-btn-group .btn-more span {position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden;}
+  .board_G11 .tab-con {height: auto; border-bottom: 0; overflow: visible;}
+  .board_G11 .tab-con ul li:last-child {border-bottom: 1px solid #888;}
+  .board_G11 .tab-con ul li a {flex-wrap: wrap; align-content: center; gap: 0.6rem; height: 3.6rem; padding: 0; line-height: 1;}
+  .board_G11 .tab-con ul li a .title {flex: unset; display: flex; align-items: center; width: 100%; font-size: 0.75rem; overflow: visible; text-overflow: unset;}
+  .board_G11 .tab-con ul li a .title span {display: block; overflow: hidden; text-overflow: ellipsis;}
+  .board_G11 .tab-con ul li a .title strong {padding-left: 0.67em; font-size: 0.8em;}
+  .board_G11 .tab-con ul li a .date {font-size: 0.7rem;}
+
+  /* Swiper */
+  .board_G11.isSwiper .tab-btn-group h2 {display: block;}
+
+  /* No Data */
+  .board_G11 .no-data {height: 10.95rem;}
+  .board_G11 > .no-data {height: 14.85rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

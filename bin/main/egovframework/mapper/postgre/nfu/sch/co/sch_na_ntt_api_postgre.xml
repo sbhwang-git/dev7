@@ -1,0 +1,1012 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_na_ntt_api">
+	
+	<resultMap id="manageClobMap" type="egovMap">
+        <result property="NTT_CN" column="NTT_CN" jdbcType="CLOB" javaType="java.lang.String"/>
+	    <result property="NTT_APPRVL_CLICK" column="NTT_APPRVL_CLICK" jdbcType="CLOB" javaType="java.lang.String"/>
+	    <result property="NTT_OPPS_CLICK" column="NTT_OPPS_CLICK" jdbcType="CLOB" javaType="java.lang.String"/>
+    </resultMap>
+    
+    <resultMap id="clobMap" type="egovMap">
+        <result property="NTT_CN" column="NTT_CN" jdbcType="CLOB" javaType="java.lang.String"/>
+        <result property="NTT_APPRVL_CLICK" column="NTT_APPRVL_CLICK" jdbcType="CLOB" javaType="java.lang.String"/>
+        <result property="NTT_OPPS_CLICK" column="NTT_OPPS_CLICK" jdbcType="CLOB" javaType="java.lang.String"/>
+    </resultMap>
+    
+   	<resultMap id="answerClobMap" type="egovMap">
+        <result property="ANSWER_CN" column="ANSWER_CN" jdbcType="CLOB" javaType="java.lang.String"/>
+    </resultMap>
+   
+   	<resultMap id="classClobMap" type="egovMap">
+        <result property="CLAS_INTRCN" column="CLAS_INTRCN" jdbcType="CLOB" javaType="java.lang.String"/>
+        <result property="CLAS_REPRSNT" column="CLAS_REPRSNT" jdbcType="CLOB" javaType="java.lang.String"/>
+	</resultMap>
+   
+        <!-- API연계 게시판전체카운트정보 -->
+    <select id="selectSearchApiCntcBbsAllInfo" parameterType="map" resultType="egovMap">
+      SELECT 
+         API_CNTC_TY AS API_CNTC_TY, 
+         COUNT(*) AS CNT 
+      FROM 
+         TAP_BM_BBS_MANAGE 
+      WHERE 
+            SYS_ID = #{sysId} 
+         AND BBS_USE_AT = 'Y'
+         AND API_CNTC_TY='1' 
+         <if test="@MybatisUtils@isNotEmpty(bbsId)">
+         AND BBS_ID != #{bbsId} 
+         </if>
+      GROUP BY API_CNTC_TY
+      UNION ALL
+      SELECT 
+         API_CNTC_TY AS API_CNTC_TY, 
+         COUNT(*) AS CNT 
+      FROM 
+         TAP_BM_BBS_MANAGE 
+      WHERE 
+            SYS_ID = #{sysId}
+         AND BBS_USE_AT = 'Y' 
+         AND API_CNTC_TY='2' 
+         <if test="@MybatisUtils@isNotEmpty(bbsId)">
+         AND BBS_ID != #{bbsId} 
+         </if>
+      GROUP BY API_CNTC_TY
+    </select>
+    
+    <!-- 기관코드정보 조회 -->
+    <select id="selectInsttCodeInfo" parameterType="map" resultType="egovMap">
+		SELECT 
+			A.SYS_ID,
+			A.INSTT_CODE,
+			A.SCHDUL_INSTT_CODE,
+			A.SYS_NM,
+			B.SYS_DOMN
+		FROM 
+			TAP_SM_SYS_MANAGE A , TAP_SM_SYS_DOMN B
+		WHERE 
+			A.INSTT_CODE = #{insttCode}
+		AND A.SYS_ID = B.SYS_ID
+		AND MAIN_DOMN_AT  ='Y'
+		AND USE_AT = 'Y'
+    </select>
+
+    <!-- API연계 게시판정보 -->
+    <select id="selectSearchApiCntcBbsInfo" parameterType="map" resultType="egovMap">
+		SELECT 
+			A.SYS_ID,
+			A.SCHDUL_INSTT_CODE,
+			B.BBS_ID,
+			B.BBS_SJ,
+			B.API_CNTC_TY 
+		FROM 
+			TAP_SM_SYS_MANAGE A, TAP_BM_BBS_MANAGE B
+		WHERE 
+				A.SYS_ID = B.SYS_ID 
+			AND A.SCHDUL_INSTT_CODE = #{schdulInsttCode}
+			AND B.API_CNTC_TY IN ('1','2')
+			<if test="@MybatisUtils@isNotEmpty(apiCntcTy)">
+			AND B.API_CNTC_TY = #{apiCntcTy}
+			</if>
+		ORDER BY 
+			B.API_CNTC_TY ASC,B.BBS_ID ASC
+    </select>
+    
+	<!-- 전체게시물카운트 -->
+    <select id="selectApiNttTotalCount" parameterType="map" resultType="java.lang.Integer">
+    	SELECT 
+			COUNT(*) AS CNT	    	    
+		FROM 
+			TCO_NA_NTT_MANAGE A, TAP_BM_BBS_MANAGE B , TAP_SM_SYS_MANAGE C
+		WHERE 
+				A.BBS_ID = B.BBS_ID
+            AND B.SYS_ID = C.SYS_ID
+            AND NOTICE_SE = #{apiCntcTy}
+            AND C.INSTT_CODE = #{insttCode}
+			AND NTT_USE_AT = 'Y'
+			AND SECRET_AT = 'N'
+			AND CLSDR_AT = 'N'
+    </select>
+    
+    <!-- 전체게시물카운트(경남MSA사업) -->
+    <select id="selectGneMsaApiNttTotalCount" parameterType="map" resultType="java.lang.Integer">
+    	SELECT 
+			COUNT(*) AS CNT	    	    
+		FROM 
+			TCO_NA_NTT_MANAGE
+		WHERE 
+				BBS_ID = CAST(NULLIF(CAST(#{bbsId} AS TEXT), '') AS INT)
+			AND NTT_USE_AT = 'Y'
+			AND SECRET_AT = 'N'
+			AND CLSDR_AT = 'N'
+    </select>	
+    
+    <!-- API학사일정단일정보 -->
+    <select id="selectApiPlanSinglInfo" parameterType="map" resultType="egovMap">
+		SELECT 
+			   TO_DATE(BGNDE,'YYYY-MM-DD') AS BGNDE,
+			   TO_DATE(ENDDE,'YYYY-MM-DD') AS ENDDE,
+			   BGNDE_TIME,
+			   ENDDE_TIME,
+			   SCHDUL_CN,
+			   SCHDUL_TITLE,
+			   SYS_ID,
+			   SCHDUL_SEQ,
+			   ALLDAY_AT,
+			   COLOR
+		FROM  TAP_SC_SCHDUL_MANAGE
+		WHERE  SYS_ID = #{sysId}
+			AND SCHDUL_SEQ = #{schdulSeq}
+	</select>
+	
+    <!-- API학사일정카운트 -->
+    <select id="selectApiPlanCount" parameterType="map" resultType="java.lang.Integer">
+		SELECT   
+			COUNT(*) AS CNT
+		FROM
+		TAP_SC_SCHDUL_MANAGE A, TAP_SM_SYS_MANAGE B
+		WHERE   
+				B.SCHDUL_INSTT_CODE = #{schdulInsttCode}
+			AND A.SYS_ID = B.SYS_ID
+	</select>
+	
+   	<!-- API학사일정정보 -->
+    <select id="selectApiPlanInfo" parameterType="map" resultType="egovMap">
+    	SELECT S.* FROM (
+    		SELECT 
+    			 ROW_NUMBER() OVER (ORDER BY A.BGNDE, A.BGNDE_TIME) AS RSN,
+    			A.* 
+   			FROM
+   			( 
+				SELECT   
+					TO_DATE(A.BGNDE,'YYYY-MM-DD') AS BGNDE,
+			   		TO_DATE(A.ENDDE,'YYYY-MM-DD') AS ENDDE,
+				    A.BGNDE_TIME,
+				    A.ENDDE_TIME,
+				    A.SCHDUL_CN,
+				    A.SCHDUL_TITLE,
+				    A.SYS_ID,
+				    A.SCHDUL_SEQ,
+				    A.ALLDAY_AT,
+				    A.COLOR,
+				    (SELECT MIN(MENU_ID) FROM TAP_MN_MENU_MANAGE WHERE SYS_ID=B.SYS_ID  AND MENU_TY= 'SCHDUL' AND USE_AT ='Y') AS MENU_ID
+				FROM
+				TAP_SC_SCHDUL_MANAGE A, TAP_SM_SYS_MANAGE B
+				WHERE   
+					B.INSTT_CODE = #{insttCode}
+				AND A.SYS_ID = B.SYS_ID
+				<if test="@MybatisUtils@isNotEmpty(monthFirst) and @MybatisUtils@isNotEmpty(monthEnmt)">
+				AND BGNDE >= TO_DATE(#{monthFirst}, 'YYYY/MM/DD') AND BGNDE <![CDATA[<=]]> TO_DATE(#{monthEnmt}, 'YYYY/MM/DD')
+				</if>
+				ORDER BY
+					A.BGNDE, A.BGNDE_TIME
+			) A
+		) S 
+		WHERE RSN >= #{minSn}
+		<if test="@MybatisUtils@isNotEmpty(maxSn)">
+		AND RSN <![CDATA[<=]]> #{maxSn}
+		</if>
+	</select>
+	
+    <!-- API식단단일정보 -->
+    <select id="selectApiDietSinglInfo" parameterType="map" resultType="egovMap">
+		SELECT   
+			A.DIET_SEQ
+			,A.SYS_ID
+			,TO_CHAR(A.DIET_DATE, 'YYYYMMDD') as DIET_DATE
+			,A.DIET_CN
+			,A.DIET_CAL
+			,A.ORGPLCE
+			,A.IMAGE_ID
+			,B.DIET_TY_SEQ
+			,B.DIET_TY
+			,B.DIET_ORDR
+			,C.FILE_PATH
+			,C.ORIGNL_FILE_NM
+			,C.FILE_EXTSN
+			,C.FILE_SIZE
+			,D.SCHDUL_INSTT_CODE
+		FROM
+		TAP_DI_DIET_MANAGE A, TAP_DI_DIET_TY B,
+		(     
+			SELECT 
+			B.FILE_ID AS FILE_GRP_KEY
+			,B.FILE_SN AS FILE_KEY
+			,B.FILE_STRE_COURS AS FILE_PATH   
+			,B.STRE_FILE_NM 
+			,B.ORIGNL_FILE_NM
+			,B.FILE_EXTSN
+			,B.FILE_MG AS FILE_SIZE
+			,B.FILE_DTLS 
+			,COUNT(1) OVER () T_CNT
+			FROM TSA_ATCH_FILE A
+			,TSA_ATCH_FILE_DETAIL B
+			WHERE A.USE_AT = 'Y'
+			AND B.USE_AT = 'Y'
+			AND A.FILE_ID = B.FILE_ID
+		) C, TAP_SM_SYS_MANAGE D
+		WHERE   
+				A.DIET_SEQ = #{dietSeq}
+			AND D.SYS_ID = #{sysId}
+			AND A.SYS_ID = D.SYS_ID
+			AND A.DIET_TY_SEQ = B.DIET_TY_SEQ
+			AND A.IMAGE_ID = C.FILE_GRP_KEY(+)
+	</select>
+	
+    <!-- API식단카운트 -->
+    <select id="selectApiDietCount" parameterType="map" resultType="java.lang.Integer">
+		SELECT   
+			COUNT(*) AS CNT
+		FROM
+		TAP_DI_DIET_MANAGE A, TAP_DI_DIET_TY B,
+		(     
+			SELECT 
+			B.FILE_ID AS FILE_GRP_KEY
+			,B.FILE_SN AS FILE_KEY
+			,B.FILE_STRE_COURS AS FILE_PATH   
+			,B.STRE_FILE_NM 
+			,B.ORIGNL_FILE_NM
+			,B.FILE_EXTSN
+			,B.FILE_MG AS FILE_SIZE
+			,B.FILE_DTLS 
+			,COUNT(1) OVER () T_CNT
+			FROM TSA_ATCH_FILE A
+			,TSA_ATCH_FILE_DETAIL B
+			WHERE A.USE_AT = 'Y'
+			AND B.USE_AT = 'Y'
+			AND A.FILE_ID = B.FILE_ID
+		) C, TAP_SM_SYS_MANAGE D
+		WHERE   
+				D.SCHDUL_INSTT_CODE = #{schdulInsttCode}
+			AND A.SYS_ID = D.SYS_ID
+			AND A.DIET_TY_SEQ = B.DIET_TY_SEQ
+			AND A.IMAGE_ID IS NOT NULL
+			AND A.IMAGE_ID = C.FILE_GRP_KEY
+	</select>
+	
+   	<!-- API식단정보 -->
+    <select id="selectApiDietInfo" parameterType="map" resultType="egovMap">
+    	SELECT S.*
+		FROM (
+		    SELECT
+		        ROW_NUMBER() OVER (
+		            ORDER BY A.DIET_DATE DESC, B.DIET_ORDR ASC
+		        ) AS RSN,
+		        A.DIET_SEQ,
+		        A.SYS_ID,
+		        TO_CHAR(A.DIET_DATE, 'YYYYMMDD') AS DIET_DATE,
+		        A.DIET_CN,
+		        A.DIET_CAL,
+		        A.ORGPLCE,
+		        A.IMAGE_ID,
+		        B.DIET_TY_SEQ,
+		        B.DIET_TY,
+		        B.DIET_ORDR,
+		        C.FILE_PATH,
+		        C.ORIGNL_FILE_NM,
+		        C.FILE_EXTSN,
+		        C.FILE_SIZE,
+		        D.SCHDUL_INSTT_CODE
+		    FROM TAP_DI_DIET_MANAGE A
+		    JOIN TAP_DI_DIET_TY B
+		        ON A.DIET_TY_SEQ = B.DIET_TY_SEQ
+		    JOIN TAP_SM_SYS_MANAGE D
+		        ON A.SYS_ID = D.SYS_ID
+		       AND D.INSTT_CODE = #{insttCode}
+		    LEFT JOIN (
+		        SELECT
+		            B.FILE_ID AS FILE_GRP_KEY,
+		            B.FILE_SN AS FILE_KEY,
+		            B.FILE_STRE_COURS AS FILE_PATH,
+		            B.ORIGNL_FILE_NM,
+		            B.FILE_EXTSN,
+		            B.FILE_MG AS FILE_SIZE,
+		            COUNT(1) OVER () AS T_CNT
+		        FROM TSA_ATCH_FILE A
+		        JOIN TSA_ATCH_FILE_DETAIL B
+		            ON A.FILE_ID = B.FILE_ID
+		        WHERE A.USE_AT = 'Y'
+		          AND B.USE_AT = 'Y'
+		    ) C
+		        ON A.IMAGE_ID = C.FILE_GRP_KEY
+		    <where>
+		        <if test="@MybatisUtils@isNotEmpty(monthFirst) and @MybatisUtils@isNotEmpty(monthEnmt)">
+		            AND A.DIET_DATE <![CDATA[>=]]> TO_DATE(#{monthFirst}, 'YYYY/MM/DD')
+		            AND A.DIET_DATE <![CDATA[<=]]> TO_DATE(#{monthEnmt}, 'YYYY/MM/DD')
+		        </if>
+		        <if test="@MybatisUtils@isNotEmpty(dietTy)">
+		            AND B.DIET_TY = #{dietTy}
+		        </if>
+		    </where>
+		) S
+		WHERE RSN <![CDATA[>=]]> #{minSn}
+		<if test="@MybatisUtils@isNotEmpty(maxSn)">
+		    AND RSN <![CDATA[<=]]> #{maxSn}
+		</if>
+	</select>
+    
+    <!-- 게시물기본정보 -->
+    <sql id ="selectApiNttInfoIn">
+    	SELECT
+			 A.BBS_ID
+			,A.NTT_SN
+			,A.UPPER_NTT_SN
+			,A.NTT_SJ
+			,A.NTT_CN
+			,A.REG_ID
+			,A.REG_NM
+			,A.REG_IP
+			,A.REG_DT
+			,A.NTT_RDCNT
+			,A.NTT_OPPS_CO
+			,A.NTT_APPRVL_CO
+			,A.NTT_STTUS
+			,A.NTT_USE_AT
+			,A.SECRET_AT
+			,A.SMS_AT
+			,A.EMAIL_AT
+			,A.NOTICE_AT
+			,A.NOTICE_BEGIN_DT
+			,A.NOTICE_END_DT
+			,A.ADIT_COL1
+			,A.ADIT_COL2
+			,A.ADIT_COL3
+			,A.ADIT_COL4
+			,A.ADIT_COL5
+			,A.ADIT_COL6
+			,A.ADIT_COL7
+			,A.ADIT_COL8
+			,A.ADIT_COL9
+			,A.ADIT_COL10
+			,A.CLSDR_AT
+			,A.BEFORE_ID
+			,A.NTT_UNIQUE_SN
+			,A.NTT_APPRVL_CLICK
+			,A.NTT_OPPS_CLICK
+			,A.CONFM_AT
+			,A.CONFM_BEGIN_DT
+			,A.CONFM_END_DT
+			,A.CONFM_MBER_ID
+			,A.CONFM_MBER_NM
+			,A.CONFM_DT
+			,A.IMGFL_AT
+			,A.ORIGNL_CREAT_DT
+			,A.TRNSFER_UPDT_DT
+			,A.UPDT_DT
+			,A.NOTICE_TRGET_SE
+			,A.NOTICE_APPLC_AREA
+			,A.NOTICE_UPPER_SN
+			,A.SUBJECT_BBS_ID
+			,A.IMGFL_LC
+			,A.NTCE_BGNDE
+			,A.NTCE_ENDDE
+			,A.NTT_DTRN
+			,A.NOTICE_SYS_FOND
+			,A.NTT_ANNYMTY_USE_AT
+			,B.ATCHMNFL_DWLD_USE_AT 
+			,(SELECT MIN(MENU_ID) FROM TAP_MN_MENU_MANAGE WHERE CNTNTS_ID=B.BBS_ID AND USE_AT='Y' AND SYS_ID=B.SYS_ID) AS MENU_ID
+		FROM 
+			TCO_NA_NTT_MANAGE A, TAP_BM_BBS_MANAGE B , TAP_SM_SYS_MANAGE C
+		WHERE 
+				A.BBS_ID = B.BBS_ID
+            AND B.SYS_ID = C.SYS_ID
+            AND B.NOTICE_SE = #{apiCntcTy} 
+            AND C.INSTT_CODE = #{insttCode}
+			AND A.NTT_USE_AT = 'Y'
+			AND A.SECRET_AT = 'N'
+			AND A.CLSDR_AT = 'N'
+			AND B.CVPL_AT = 'N'
+			AND B.BBS_PRPOS = 'HOMEPAGE'
+	</sql>
+	
+   	<!-- 게시물기본정보 및 정렬 -->
+    <sql id ="selectApiNttInfoInOrd">
+    	<include refid="selectApiNttInfoIn"/>
+		ORDER BY
+			NTT_UNIQUE_SN DESC, NTT_SN DESC
+	</sql>
+				
+	<!-- 게시물기본정보 및 정렬,조회순번 -->
+    <sql id ="selectApiNttInfoOut">
+        SELECT 
+    	     <!-- ROWNUM AS RSN -->
+    	     ROW_NUMBER() OVER (ORDER BY NTT_SN DESC) AS RSN
+    		,BBS_ID
+			,NTT_SN
+			,NTT_UNIQUE_SN
+			,UPPER_NTT_SN
+			,NTT_SJ
+			,NTT_CN
+			,REG_ID
+			,REG_NM
+			,REG_IP
+			,REG_DT
+			,NTT_RDCNT
+			,NTT_OPPS_CO
+			,NTT_APPRVL_CO
+			,NTT_STTUS
+			,NTT_USE_AT
+			,SECRET_AT
+			,SMS_AT
+			,EMAIL_AT
+			,NOTICE_AT
+			,NOTICE_BEGIN_DT
+			,NOTICE_END_DT
+			,ADIT_COL1
+			,ADIT_COL2
+			,ADIT_COL3
+			,ADIT_COL4
+			,ADIT_COL5
+			,ADIT_COL6
+			,ADIT_COL7
+			,ADIT_COL8
+			,ADIT_COL9
+			,ADIT_COL10
+			,CLSDR_AT
+			,BEFORE_ID
+			,NTT_APPRVL_CLICK
+			,NTT_OPPS_CLICK
+			,CONFM_AT
+			,CONFM_BEGIN_DT
+			,CONFM_END_DT
+			,CONFM_MBER_ID
+			,CONFM_MBER_NM
+			,CONFM_DT
+			,IMGFL_AT
+			,ORIGNL_CREAT_DT
+			,TRNSFER_UPDT_DT
+			,UPDT_DT
+			,NOTICE_TRGET_SE
+			,NOTICE_APPLC_AREA
+			,NOTICE_UPPER_SN
+			,SUBJECT_BBS_ID
+			,IMGFL_LC
+			,NTCE_BGNDE
+			,NTCE_ENDDE
+			,NTT_DTRN
+			,NOTICE_SYS_FOND
+			,NTT_ANNYMTY_USE_AT
+			,ATCHMNFL_DWLD_USE_AT
+			,MENU_ID
+		FROM 
+		(
+			<include refid="selectApiNttInfoInOrd"/>
+		)
+    </sql>
+    
+    <!-- 게시물추가컬럼정보 -->
+	<select id="selectApiNttAdit" parameterType="map" resultType="egovMap">
+		SELECT 
+			 ADIT_SN
+			,BBS_ID
+			,ADIT_NM
+			,ADIT_TY
+			,ADIT_VALUE
+			,ADIT_ORDR
+			,LIST_USE_AT
+			,LIST_ADIT_AR
+			,ESSNTL_AT
+			,VIEW_USE_AT
+			,CTGRY_USE_AT
+			,COL_NM
+			,PRIVACY_AT
+		FROM 
+			TAP_BM_BBS_ADIT
+		WHERE 
+			BBS_ID = #{bbsId}
+		ORDER BY
+			ADIT_ORDR ASC
+    </select>
+    
+    <!-- 게시물목록 -->
+    <select id="selectApiNttInfo" parameterType="map" resultType="egovMap">
+    	SELECT S.* FROM (
+	    	<include refid="selectApiNttInfoOut"/> AS subquery
+		) AS S WHERE RSN >= #{minSn}
+		<if test="@MybatisUtils@isNotEmpty(maxSn)">
+		AND RSN <![CDATA[<=]]> #{maxSn}
+		</if>
+    </select>
+    
+    <!-- 게시물첨부파일목록 -->
+    <select id="selectApiNttFile" parameterType="map" resultType="egovMap">
+		SELECT
+		     A.BBS_ID
+		    ,A.NTT_SN
+		    ,B.NTT_UNIQUE_SN
+		    ,A.FILE_SN
+		    ,A.FILE_NM
+		    ,A.FLPTH
+		    ,A.FILE_SIZE
+		    ,A.DWLD_CO
+		    ,A.DWLD_URL
+		    ,A.EXTSN
+		    ,A.THUMB_FILPTH
+		    ,A.FILE_TY
+		FROM
+		    (<include refid="selectApiNttInfoIn"/>) B
+		LEFT JOIN TCO_NA_NTT_FILE A
+		       ON A.BBS_ID = B.BBS_ID
+		      AND A.NTT_SN = B.NTT_SN
+		WHERE
+		    B.NTT_USE_AT = 'Y'
+		ORDER BY
+		    B.NTT_UNIQUE_SN DESC,
+		    A.NTT_SN DESC,
+		    A.FILE_SN ASC
+    </select>
+    
+    <!-- 게시물댓글목록 -->
+    <select id="selectApiNttAnswer" parameterType="map" resultMap="answerClobMap">
+		SELECT 
+		    A.BBS_ID
+		    ,A.NTT_SN
+		    ,B.NTT_UNIQUE_SN
+		    ,A.ANSWER_SN
+		    ,A.UPPER_ANSWER_SN
+		    ,A.ANSWER_SJ
+		    ,A.ANSWER_CN
+		    ,A.ANSWER_REG_ID
+		    ,A.ANSWER_REG_NM
+		    ,A.ANSWER_REG_IP
+		    ,A.ANSWER_REG_DT
+		    ,A.ANSWER_OPPS_CO
+		    ,A.ANSWER_APPRVL_CO
+		    ,A.ANSWER_STTUS
+		    ,A.ANSWER_USE_AT
+		    ,A.SECRET_AT
+		FROM 
+		    TCO_NA_NTT_ANSWER A, (<include refid="selectApiNttInfoIn"/>) B
+		WHERE 
+		        B.BBS_ID = #{bbsId}	
+		    AND B.NTT_USE_AT = 'Y'
+  			AND A.ANSWER_USE_AT = 'Y'
+		    AND A.SECRET_AT = 'N'
+		    AND A.BBS_ID(+) = B.BBS_ID
+		    AND A.NTT_SN(+) = B.NTT_SN
+		ORDER BY 
+			B.NTT_UNIQUE_SN DESC, A.NTT_SN DESC, A.ANSWER_SN ASC
+    </select>
+     
+<!--      학급홈페이지 다모아 체크 -->
+     <select id="selectClassHmpgCount" parameterType="map" resultType="java.lang.Integer">
+     SELECT COUNT(*) AS classHmpgCnt
+	 FROM TAP_BM_BBS_MANAGE BM , TAP_CL_CLAS_BBS CB, TAP_CL_CLAS_HMPG CH
+	 WHERE BM.BBS_ID = CB.CLAS_BBS_ID
+	 AND CH.CLAS_HMPG_ID = CB.CLAS_HMPG_ID
+	 AND BM.API_CNTC_TY = '5'
+	 AND CH.CLAS_HMPG_ID = #{clasHmpgId}
+	 AND CH.SYS_ID = #{sysId}
+     
+     </select>
+     
+     
+     <select id="selectSysClassInfoList" parameterType="map" resultType="egovMap">
+     	SELECT 
+			 CM.SYS_ID
+			,CM.CLAS_NO
+			,CM.CLAS_TY
+			,CM.CLAS_GRADE_CODE
+			,CM.CLAS_CODE
+			,CM.CLAS_NM
+			,CM.CLAS_TCHER
+			,CM.CLAS_CREAT_USID
+			,CM.CLAS_CREAT_USNM
+			,CM.CLAS_CREAT_USIP
+			,CM.CLAS_CREAT_DT
+			,CM.CLAS_GROUP_CLASS
+			,CH.CLAS_YEAR
+			,CH.CLAS_HMPG_ID
+			,CH.CLAS_OPER_AT
+			,CH.CLAS_HMPG_TY
+			,CH.CLAS_HMPG_NM
+			,CH.CLAS_IMG_ID
+			,CH.CLAS_ACCES_AT
+			,CH.CLAS_HMPG_LINK
+		FROM TAP_CL_CLAS_MANAGE CM, TAP_CL_CLAS_HMPG CH
+		WHERE CM.SYS_ID IN (
+		SELECT SYS_ID FROM TAP_SM_SYS_MANAGE WHERE SCHDUL_INSTT_CODE = #{schdulInsttCode}) 
+		AND CM.CLAS_CODE = CH.CLAS_CODE
+		AND CH.CLAS_OPER_AT = 'O'
+		AND CH.CLAS_YEAR =  #{year}
+		ORDER BY CH.CLAS_YEAR,CM.CLAS_GRADE_CODE,CM.CLAS_NM
+     </select>
+     
+<!--      <select id="selectSysClassHmpgInfoList" parameterType="map" resultMap="classClobMap">
+		SELECT 
+			 SYS_ID
+			,CLAS_HMPG_ID
+			,CLAS_CODE
+			,CLAS_OPER_AT
+			,CLAS_HMPG_TY
+			,CLAS_TMPLAT_ID
+			,CLAS_HMPG_NM
+			,CLAS_IMG_ID
+			,CLAS_YEAR
+			,CLAS_ACCES_AT
+			<if test="@MybatisUtils@isEmpty(damoaExcp)">
+			,CLAS_REPRSNT
+			,CLAS_INTRCN
+			</if>
+			,CLAS_HMPG_LINK
+			,CLAS_CREAT_USID
+			,CLAS_CREAT_USNM
+			,CLAS_CREAT_USIP
+			,CLAS_CREAT_DT
+			,CLAS_CONFM_USID
+			,CLAS_CONFM_USNM
+			,CLAS_CONFM_USIP
+			,CLAS_CONFM_DT
+			,BASE_CLAS_HMPG_ID
+		FROM TAP_CL_CLAS_HMPG
+		WHERE SYS_ID IN (
+		SELECT SYS_ID FROM TAP_SM_SYS_MANAGE WHERE SCHDUL_INSTT_CODE = #{schdulInsttCode})
+		AND CLAS_OPER_AT = 'O' 
+     </select> -->
+
+    <!-- API학사일정월별 리스트-->
+    <select id="selectApiPlanMonthList" parameterType="map" resultType="egovMap">
+		SELECT 
+			   TO_DATE(BGNDE,'YYYY-MM-DD') AS BGNDE,
+			   TO_DATE(ENDDE,'YYYY-MM-DD') AS ENDDE,
+			   BGNDE_TIME,
+			   ENDDE_TIME,
+			   SCHDUL_CN,
+			   SCHDUL_TITLE,
+			   SYS_ID,
+			   SCHDUL_SEQ,
+			   ALLDAY_AT,
+			   COLOR
+		FROM  TAP_SC_SCHDUL_MANAGE
+		WHERE  SYS_ID = #{sysId}
+		AND BGNDE LIKE #{year} || '/' || #{month} || '%'
+	</select>
+     
+     <!-- API식단월별 정보리스트-->
+    <select id="selectApiDietMonthList" parameterType="map" resultType="egovMap">
+		SELECT   
+			A.DIET_SEQ
+			,A.SYS_ID
+			,TO_CHAR(A.DIET_DATE, 'YYYYMMDD') as DIET_DATE
+			,A.DIET_CN
+			,A.DIET_CAL
+			,A.ORGPLCE
+			,A.IMAGE_ID
+			,B.DIET_TY_SEQ
+			,B.DIET_TY
+			,B.DIET_ORDR
+			,C.FILE_PATH
+			,C.ORIGNL_FILE_NM
+			,C.FILE_EXTSN
+			,C.FILE_SIZE
+			,D.SCHDUL_INSTT_CODE
+		FROM
+		TAP_DI_DIET_MANAGE A, TAP_DI_DIET_TY B,
+		(     
+			SELECT 
+			B.FILE_ID AS FILE_GRP_KEY
+			,B.FILE_SN AS FILE_KEY
+			,B.FILE_STRE_COURS AS FILE_PATH   
+			,B.STRE_FILE_NM 
+			,B.ORIGNL_FILE_NM
+			,B.FILE_EXTSN
+			,B.FILE_MG AS FILE_SIZE
+			,B.FILE_DTLS 
+			,COUNT(1) OVER () T_CNT
+			FROM TSA_ATCH_FILE A
+			,TSA_ATCH_FILE_DETAIL B
+			WHERE A.USE_AT = 'Y'
+			AND B.USE_AT = 'Y'
+			AND A.FILE_ID = B.FILE_ID
+		) C, TAP_SM_SYS_MANAGE D
+		WHERE   
+			D.SYS_ID = #{sysId}
+			AND TO_CHAR(A.DIET_DATE, 'YYYY/MM') = #{year} || '/' || #{month} 
+			AND A.SYS_ID = D.SYS_ID
+			AND A.DIET_TY_SEQ = B.DIET_TY_SEQ
+			AND A.IMAGE_ID = C.FILE_GRP_KEY(+)
+	</select>
+	
+	
+	 <!-- API게시물월별 정보리스트-->
+    <select id="selectApiNttTypMonthList" parameterType="map" resultMap="clobMap">
+	      
+	   SELECT
+	    *
+	   FROM
+	    	TCO_NA_NTT_MANAGE
+	   WHERE 
+	   (NTT_USE_AT = 'Y' OR NTT_USE_AT = 'H')
+	   AND BBS_ID IN 
+	   ( SELECT BBS_ID  FROM TAP_BM_BBS_MANAGE 
+	   	 WHERE SYS_ID = #{sysId}
+		 AND API_CNTC_TY = #{apiCntcTy}
+	   ) AND TO_CHAR(REG_DT,'YYYY/MM') = #{year} || '/' || #{month}
+	      
+    </select>
+	
+	
+	<select id="selectApiClasBbsHmpgIdInfo" parameterType="map" resultType="java.lang.String">
+	SELECT CLAS_HMPG_ID FROM TAP_CL_CLAS_BBS WHERE CLAS_BBS_ID = #{bbsId}
+	
+	</select>
+	
+	
+	<!-- 접근권한이 전체인 게시판이 연결된 메뉴 정보 조회 -->
+	<select id="selectMnAcsCnt" parameterType="map" resultType="int">
+		SELECT COUNT(*) 
+		FROM TAP_MN_MENU_MANAGE 
+		WHERE SYS_ID = #{sysId}
+		AND MENU_TY = 'BBS' 
+		AND CONECT_AUTHOR = 'common=0' 
+		AND USE_AT = 'Y'
+		AND CNTNTS_ID = CAST(NULLIF(CAST(#{bbsId} AS TEXT), '') AS INT)
+	</select>
+	
+	<!-- 읽기가 전체인 게시판 정보 조회 -->
+	<select id="selectBbsReadngAcsCnt" parameterType="map" resultType="int">
+		SELECT COUNT(*) 
+		FROM TAP_BM_BBS_MANAGE A, TAP_BM_BBS_AUTHOR B 
+		WHERE A.BBS_ID = B.BBS_ID 
+		AND B.READNG_AUTHOR = 'common=0'
+		AND A.BBS_USE_AT = 'Y'
+		
+		<!-- AND A.WRTER_CLSDR_USE_AT ='N' 대신 아래 조건 추가 -->
+		AND A.CLSDR_USE_AT ='N'
+		
+		AND A.SECRET_USE_AT = 'N'
+		AND A.CVPL_AT = 'N'
+		AND A.BBS_ID = CAST(NULLIF(CAST(#{bbsId} AS TEXT), '') AS INT)
+	</select>
+	
+	<!-- 게시물목록(경남MSA사업) -->
+    <select id="selectGneMsaApiNttInfo" parameterType="map" resultType="egovMap">
+    	SELECT S.* FROM (
+	    	<include refid="selectGneMsaApiNttInfoOut"/>
+		) S WHERE RSN >= #{minSn}
+		<if test="@MybatisUtils@isNotEmpty(maxSn)">
+		AND RSN <![CDATA[<=]]> #{maxSn}
+		</if>
+    </select>
+    
+    <!-- 게시물기본정보 -->
+    <sql id ="selectGneMsaApiNttInfoIn">
+    	SELECT
+			BBS_ID
+			,NTT_SN
+			,NTT_SN AS NTT_UNIQUE_SN
+			,UPPER_NTT_SN
+			,NTT_SJ
+			,NTT_CN
+			,REG_ID
+			,REG_NM
+			,REG_IP
+			,REG_DT
+			,NTT_RDCNT
+			,NTT_OPPS_CO
+			,NTT_APPRVL_CO
+			,NTT_STTUS
+			,NTT_USE_AT
+			,SECRET_AT
+			,SMS_AT
+			,EMAIL_AT
+			,NOTICE_AT
+			,NOTICE_BEGIN_DT
+			,NOTICE_END_DT
+			,ADIT_COL1
+			,ADIT_COL2
+			,ADIT_COL3
+			,ADIT_COL4
+			,ADIT_COL5
+			,ADIT_COL6
+			,ADIT_COL7
+			,ADIT_COL8
+			,ADIT_COL9
+			,ADIT_COL10
+			,CLSDR_AT
+			,BEFORE_ID
+		FROM 
+			TCO_NA_NTT_MANAGE
+		WHERE 
+				BBS_ID = CAST(NULLIF(CAST(#{bbsId} AS TEXT), '') AS INT)
+			AND NTT_USE_AT = 'Y'
+			AND SECRET_AT = 'N'
+			AND CLSDR_AT = 'N'
+	</sql>
+				
+	<!-- 게시물기본정보 및 정렬,조회순번 -->
+    <sql id ="selectGneMsaApiNttInfoOut">
+        SELECT 
+    		BBS_ID
+			,NTT_SN
+			,NTT_SN AS NTT_UNIQUE_SN
+			,UPPER_NTT_SN
+			,NTT_SJ
+			,NTT_CN
+			,REG_ID
+			,REG_NM
+			,REG_IP
+			,REG_DT
+			,NTT_RDCNT
+			,NTT_OPPS_CO
+			,NTT_APPRVL_CO
+			,NTT_STTUS
+			,NTT_USE_AT
+			,SECRET_AT
+			,SMS_AT
+			,EMAIL_AT
+			,NOTICE_AT
+			,NOTICE_BEGIN_DT
+			,NOTICE_END_DT
+			,ADIT_COL1
+			,ADIT_COL2
+			,ADIT_COL3
+			,ADIT_COL4
+			,ADIT_COL5
+			,ADIT_COL6
+			,ADIT_COL7
+			,ADIT_COL8
+			,ADIT_COL9
+			,ADIT_COL10
+			,CLSDR_AT
+			,BEFORE_ID
+			,ROW_NUMBER() OVER (ORDER BY NTT_SN DESC) AS RSN
+		FROM 
+		(
+			<include refid="selectGneMsaApiNttInfoIn"/>
+		) A
+    </sql>
+	
+	<!-- 게시물첨부파일목록 -->
+    <select id="selectGneMsaApiNttFile" parameterType="map" resultType="egovMap">
+		SELECT  
+		    A.BBS_ID,
+		    A.NTT_SN,
+		    B.NTT_UNIQUE_SN,
+		    A.FILE_SN,
+		    A.FILE_NM,
+		    A.FLPTH,
+		    A.FILE_SIZE,
+		    A.DWLD_CO,
+		    A.DWLD_URL,
+		    A.EXTSN,
+		    A.THUMB_FILPTH,
+		    A.FILE_TY
+		FROM (
+		    <include refid="selectGneMsaApiNttInfoIn"/>
+		) B
+		LEFT JOIN TCO_NA_NTT_FILE A ON A.BBS_ID = B.BBS_ID AND A.NTT_SN = B.NTT_SN
+		WHERE B.BBS_ID = CAST(NULLIF(CAST(#{bbsId} AS TEXT), '') AS INT) AND B.NTT_USE_AT = 'Y'
+		ORDER BY B.NTT_UNIQUE_SN DESC, A.NTT_SN DESC, A.FILE_SN ASC
+    </select>
+    
+    <!-- 게시물댓글목록 -->
+    <select id="selectGneMsaApiNttAnswer" parameterType="map" resultType="egovMap">
+		SELECT  
+		    A.BBS_ID,
+		    A.NTT_SN,
+		    B.NTT_UNIQUE_SN,
+		    A.ANSWER_SN,
+		    A.UPPER_ANSWER_SN,
+		    A.ANSWER_SJ,
+		    A.ANSWER_CN,
+		    A.ANSWER_REG_ID,
+		    A.ANSWER_REG_NM,
+		    A.ANSWER_REG_IP,
+		    A.ANSWER_REG_DT,
+		    A.ANSWER_OPPS_CO,
+		    A.ANSWER_APPRVL_CO,
+		    A.ANSWER_STTUS,
+		    A.ANSWER_USE_AT,
+		    A.SECRET_AT
+		FROM (
+		    <include refid="selectGneMsaApiNttInfoIn"/>
+		) B
+		LEFT JOIN TCO_NA_NTT_ANSWER A ON A.BBS_ID = B.BBS_ID AND A.NTT_SN = B.NTT_SN AND A.ANSWER_USE_AT = 'Y' AND A.SECRET_AT = 'N'
+		WHERE B.BBS_ID = CAST(NULLIF(CAST(#{bbsId} AS TEXT), '') AS INT) AND B.NTT_USE_AT = 'Y'
+		ORDER BY B.NTT_UNIQUE_SN DESC, A.NTT_SN DESC, A.ANSWER_SN ASC
+    </select>
+    
+    
+    
+    
+    <!-- /////////////////////// MSA 전환사업_행정기관_공지게시판 /////////////////////// -->
+    
+    <select id="selectSysOrgInfo" parameterType="map" resultType="egovMap">
+		SELECT 
+			CD.CMMN_DETAIL_CODE AS SYS_ID
+			, CD.CMMN_DETAIL_CODE_NM AS SYS_NM
+		FROM cneorg.TAP_CD_CMMNCODE_DETAIL CD 
+		WHERE CD.CMMN_CODE = 'orgNeisCd' 
+		AND CD.CMMN_DETAIL_CODE_DC = #{insttCode}
+    </select>
+    
+    <select id="selectBbsOrgInfo" parameterType="map" resultType="egovMap">
+		SELECT BM.BBS_ID, BM.DEPT_NM_USE_AT
+		FROM cneorg.TAP_BM_BBS_MANAGE BM, cneorg.TAP_CD_CMMNCODE_DETAIL CD 
+		WHERE CD.CMMN_CODE = 'orgNeisCd' 
+		AND BM.SYS_ID = CD.CMMN_DETAIL_CODE 
+		AND CD.CMMN_DETAIL_CODE_DC = #{insttCode}
+		AND BM.BBS_USE_AT = 'Y'
+		AND BM.BBS_TY = 'NOTICE'
+    </select>
+    
+    <select id="selectBbsOrgAditInfo" parameterType="map" resultType="egovMap">
+    	SELECT 
+    		COL_NM 
+    	FROM cneorg.TAP_BM_BBS_ADIT 
+    	WHERE BBS_ID = #{bbsId} 
+    	AND ADIT_TY = 'TEXT' 
+    	AND (ADIT_NM LIKE '%부서명%' OR ADIT_NM LIKE '%담당%')
+    </select>
+    
+    
+    <!-- 게시물목록 -->
+    <select id="selectApiNttOrgList" parameterType="map" resultType="egovMap">
+    	SELECT 
+			SD.SYS_DOMN
+			, CD.CMMN_DETAIL_CODE AS SYS_ID
+			, CD.CMMN_DETAIL_CODE_NM AS SYS_NM
+			, MN.MENU_ID
+			, BM.BBS_SJ
+			, BM.BBS_ID
+			, NA.NTT_SN
+			, NA.NTT_SJ
+			, NA.NTT_CN
+			, NA.ADIT_COL1
+			, NA.ADIT_COL2
+			, NA.ADIT_COL3
+			, NA.REG_DT
+			, NA.REG_ID
+			, CASE WHEN BM.DEPT_NM_USE_AT = 'Y' THEN NA.REG_DEPT_NM
+			WHEN BM.DEPT_NM_USE_AT = 'Z' AND NA.REG_DEPT_NM IS NULL THEN NA.REG_NM
+			WHEN BM.DEPT_NM_USE_AT = 'N' AND BM.ANNYMTY_USE_AT = 'Y' THEN CONCAT(SUBSTR(NA.REG_NM,1,1),'OO')
+			ELSE NA.REG_NM
+			END REG_NM
+			, <![CDATA[CONCAT('https://',SD.SYS_DOMN,'/',SD.SYS_ID,'/na/ntt/selectNttInfo.do?mi=',MN.MENU_ID,'&bbsId=',BM.BBS_ID,'&nttSn=',NA.NTT_SN)]]> AS NTT_INFO_LINK
+			, ROW_NUMBER() OVER (ORDER BY NA.REG_DT DESC) AS RSN
+		FROM cneorg.TCO_NA_NTT_MANAGE NA
+		LEFT JOIN cneorg.TAP_BM_BBS_MANAGE BM ON NA.BBS_ID = BM.BBS_ID AND BM.BBS_TY = 'NOTICE'
+		LEFT JOIN cneorg.TAP_CD_CMMNCODE_DETAIL CD ON CD.CMMN_CODE = 'orgNeisCd' AND BM.SYS_ID = CD.CMMN_DETAIL_CODE 
+		LEFT JOIN cneorg.TAP_SM_SYS_DOMN SD ON BM.SYS_ID = SD.SYS_ID 
+		LEFT JOIN cneorg.TAP_MN_MENU_MANAGE MN ON BM.BBS_ID = MN.CNTNTS_ID AND MN.MENU_TY = 'BBS'
+		WHERE NA.NTT_USE_AT = 'Y'
+		AND BM.BBS_USE_AT = 'Y'
+		AND CD.CMMN_DETAIL_CODE_DC = #{insttCode}
+		LIMIT #{limitRowCo} OFFSET #{limitOffset}
+    </select>
+    
+    <!-- 전체게시물카운트 -->
+    <select id="selectApiNttOrgTotalCount" parameterType="map" resultType="java.lang.Integer">
+		SELECT 
+			COUNT(*)
+		FROM cneorg.TCO_NA_NTT_MANAGE NA
+		LEFT JOIN cneorg.TAP_BM_BBS_MANAGE BM ON NA.BBS_ID = BM.BBS_ID AND BM.BBS_TY = 'NOTICE'
+		LEFT JOIN cneorg.TAP_CD_CMMNCODE_DETAIL CD ON CD.CMMN_CODE = 'orgNeisCd' AND BM.SYS_ID = CD.CMMN_DETAIL_CODE 
+		LEFT JOIN cneorg.TAP_SM_SYS_DOMN SD ON BM.SYS_ID = SD.SYS_ID 
+		LEFT JOIN cneorg.TAP_MN_MENU_MANAGE MN ON BM.BBS_ID = MN.CNTNTS_ID AND MN.MENU_TY = 'BBS'
+		WHERE NA.NTT_USE_AT = 'Y'
+		AND BM.BBS_USE_AT = 'Y'
+		AND CD.CMMN_DETAIL_CODE_DC = #{insttCode}
+    </select>
+    
+    <select id="selectApiNttOrgFileList" parameterType="map" resultType="egovMap">
+		SELECT
+			B.*
+			, A.NTT_SJ
+		FROM cneorg.TCO_NA_NTT_MANAGE A, cneorg.TCO_NA_NTT_FILE B            
+		WHERE A.NTT_SN = B.NTT_SN	
+		AND A.NTT_USE_AT = 'Y'
+		<choose>
+			<when test='@MybatisUtils@isNotEmpty(noticeNttSn)'>
+				AND B.NTT_SN = CAST(NULLIF(CAST(#{noticeNttSn} AS TEXT), '') AS INT)
+			</when>
+			<otherwise>
+				AND B.NTT_SN = CAST(NULLIF(CAST(#{nttSn} AS TEXT), '') AS INT)	
+			</otherwise>
+		</choose>
+		ORDER BY B.FILE_SN
+    </select>
+        
+</mapper>

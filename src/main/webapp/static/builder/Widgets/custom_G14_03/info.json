@@ -1,0 +1,92 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "기타",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "기관 안내"
+    },
+    {
+      "type": "color",
+      "name": "colorTitleBackground",
+      "label": "제목 배경 색상",
+      "default": "rgba(215, 242, 182, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorTitle",
+      "label": "제목 색상",
+      "default": "rgba(0, 0, 0, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorContentBackground",
+      "label": "내용 배경 색상",
+      "default": "rgba(245, 250, 239, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorContentPointText",
+      "label": "내용 포인트 색상",
+      "default": "rgba(99, 142, 43, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorContentText",
+      "label": "내용 색상",
+      "default": "rgba(17, 17, 17, 1)"
+    },
+    {
+      "type": "text",
+      "name": "titleColor01",
+      "label": "첫 번째 컬러 타이틀",
+      "default": "거제영재교육원"
+    },
+    {
+      "type": "text",
+      "name": "titleBlack01",
+      "label": "첫 번째 검정 타이틀",
+      "default": "전화번호 안내"
+    },
+    {
+      "type": "text",
+      "name": "titleDescription01",
+      "label": "첫 번째 설명",
+      "default": "055) 630 - 9221"
+    },
+    {
+      "type": "form-image",
+      "name": "image01",
+      "label": "첫 번째 이미지 관리",
+      "default": "/static/builder/Widgets/custom_G14_03/image/img_01.png"
+    },
+    {
+      "type": "text",
+      "name": "titleColor02",
+      "label": "두 번째 컬러 타이틀",
+      "default": "거제영재교육원"
+    },
+    {
+      "type": "text",
+      "name": "titleBlack02",
+      "label": "두 번째 검정 타이틀",
+      "default": "오시는 길 안내"
+    },
+    {
+      "type": "text",
+      "name": "titleDescription02",
+      "label": "두 번째 설명",
+      "default": "주소 : 경남 거제시 장평1로 116 우)53263"
+    },
+    {
+      "type": "form-image",
+      "name": "image02",
+      "label": "두 번째 이미지 관리",
+      "default": "/static/builder/Widgets/custom_G14_03/image/img_02.png"
+    }
+  ]
+}

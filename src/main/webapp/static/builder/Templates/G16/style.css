@@ -1,0 +1,39 @@
+/* VAR */
+:root {
+
+  /* color : 아래 5개만 사용합니다. 그 이상 넘어갈 경우 디자이너에게 수정 요청해주세요. */
+  --colorUtilBackground: #252977;
+  --colorUtilText: #fff;
+  --colorMenuBackground: #3e3d51;
+  --colorMenuText: #fff;
+  --colorMenuTextActive: #252977;
+}
+
+
+
+/* header */
+header.forGoverment .header-top-search {display: flex; width: 25rem; height: 3rem; border-radius: 1.5rem; border-width: 2px; border-style: solid; border-top-color: var(--colorUtilBackground); border-right-color: var(--colorUtilBackground); border-bottom-color: var(--colorUtilBackground); border-left-color: var(--colorUtilBackground); padding: 0.3rem; padding-left: 1.5rem;}
+header.forGoverment .header-top-search input {flex: 1;}
+header.forGoverment .header-top-search button {flex-shrink: 0; width: 2.3rem; height: 100%; border-radius: 50%; font-size: 1.2rem; color: var(--colorUtilBackground);}
+header.forGoverment .header-bottom-menu .depth-01 > li > a {color: #111; transition: 0.3s;}
+header.forGoverment .btn-fullMenu-open {background-color: var(--colorMenuBackground); color: var(--colorMenuText);}
+
+/* header : active */
+header.forGoverment .header-bottom-menu .depth-01 > li.on > a,
+header.forGoverment .header-bottom-menu .depth-01 > li.active > a {color: var(--colorMenuTextActive); font-weight: 700;}
+
+
+
+/* section */
+#section01::before {content: ""; display: block; width: 15rem; height: 15rem; border-radius: 50%; background: linear-gradient(30deg, rgba(228, 234, 255, 0.3), rgba(200, 202, 249, 1)); opacity: 0.2; position: absolute; right: -9.5rem; top: 3.5rem; z-index: -1;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* header */
+  header.forGoverment .header-util .btn-menu {background-color: var(--colorMenuBackground); color: var(--colorMenuText);}
+
+  /* section */
+  #section01::before {display: none;}
+}

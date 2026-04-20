@@ -1,0 +1,40 @@
+/* VAR */
+:root {
+
+  /* color : 아래 5개만 사용합니다. 그 이상 넘어갈 경우 디자이너에게 수정 요청해주세요. */
+  --colorUtilBackground: #F8689C;
+  --colorUtilText: #fff;
+  --colorMenuBackground: #fff;
+  --colorMenuText: #111;
+  --colorMenuTextActive: #F8689C;
+}
+
+/* header */
+header.forTemplate .header-top-search {display: flex; gap: 0.5rem; height: 2.5rem;}
+header.forTemplate .header-top-search .insert-group {width: 14.15rem; height: 100%; border-radius: 1.25rem; position: relative; z-index: 0;}
+header.forTemplate .header-top-search .insert-group::before {content: ""; display: block; width: 100%; height: 100%; border-radius: 1.25rem; background-color: #ededed; position: absolute; left: 0; top: 0; z-index: -1;}
+header.forTemplate .header-top-search .insert-group select {width: 4rem; border-radius: 1.25rem 0 0 1.25rem;}
+header.forTemplate .header-top-search .insert-group input {width: calc(100% - 4rem); border-radius: 0 1.25rem 1.25rem 0;}
+header.forTemplate .header-top-search button {width: 2.5rem; height: 100%; border-radius: 50%; background-color: var(--colorUtilBackground); font-size: 1rem; color: var(--colorUtilText);}
+header.forTemplate .header-top-util button {background-color: #000; color: var(--colorUtilText);}
+header.forTemplate .header-bottom-menu .depth-01 > li > a {transition: 0.3s;}
+header.forTemplate .header-bottom-menu .depth-01 > li > a span {position: relative; z-index: 0;}
+header.forTemplate .header-bottom-menu .depth-01 > li > a span::before {content: ""; display: block; width: 0; height: 0.45rem; border-radius: 0.225rem; background-color: var(--colorMenuTextActive); position: absolute; right: -0.1rem; bottom: 0; z-index: -1; opacity: 0; transition: 0.3s;}
+/* header : active */
+header.forTemplate .header-bottom-menu .depth-01 > li.on > a,
+header.forTemplate .header-bottom-menu .depth-01 > li.active > a {color: var(--colorMenuTextActive);}
+header.forTemplate .header-bottom-menu .depth-01 > li.on > a,
+header.forTemplate .header-bottom-menu .depth-01 > li.active > a span::before {width: calc(100% + 0.2rem); right: unset; left: -0.1rem; opacity: 0.2;}
+
+/* main */
+main {position: relative;}
+main::before {content: ""; min-width: 1920px; width: 100vw; height: 663px; background: url('/static/builder/Templates/T13_A1/image/background_main.png') center bottom / 100% 100% no-repeat; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);}
+
+@media (max-width: 1280px) {
+
+  /* header */
+  header.forTemplate .header-util .btn-menu {background-color: var(--colorUtilBackground); color: var(--colorUtilText);}
+
+  /* main */
+  main::before {min-width: 1024px; height: 460px; background: url('/static/builder/Templates/T13_A1/image/background_main_tablet.png') center bottom / 100% 100% no-repeat;}
+}

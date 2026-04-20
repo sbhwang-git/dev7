@@ -1,0 +1,45 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 2
+    },
+    {
+      "type": "text",
+      "name": "subTitle1",
+      "label": "첫 번째 부제목",
+      "default": "자연 속 놀이 교육 영상"
+    },
+    {
+      "type": "text",
+      "name": "subTitle2",
+      "label": "두 번째 부제목",
+      "default": "자연을 배우는 독서 시간"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상",
+      "default": "rgba(240, 244, 253, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorIconBackground",
+      "label": "아이콘 배경 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상",
+      "default": "rgba(0, 0, 0, 1)"
+    }
+  ]
+}

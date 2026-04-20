@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_ac_acshist">
+	     
+        <!--관리자 시스템 접근 통계 입력 -->
+	<insert id="insertMberAccesInfo" parameterType="map" >
+		 INSERT INTO GNEMNG.TAP_AC_ACS_HIST (
+			ACCES_HIST_NO,
+			ACCES_NO,
+			ACCES_MBER_ID,
+			ACCES_MBER_NM,
+			ACCES_MBER_IP,
+			ACCES_MBER_DT,
+			ACCES_TY,
+			SYS_ID
+		 ) VALUES (
+	        SEQ_ACCES_HIST_SN.NEXTVAL,
+			#{accesNo},
+			#{accesMberId},
+			#{accesMberNm},
+			#{accesMberIp},
+			CURRENT_TIMESTAMP,
+			#{accesTy},
+			#{sysId}
+		)
+	</insert>
+	
+</mapper>

@@ -1,0 +1,32 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "팝업존",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "교육원 알림존"
+    },
+    {
+      "type": "text",
+      "name": "description",
+      "label": "내용",
+      "default": "POPUP ZONE"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "제목 배경 색상",
+      "default": "rgba(242, 248, 231, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "제목 텍스트 색상",
+      "default": "rgba(0, 0, 0, 1)"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "식단",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(85, 153, 255, 1)",
+          "colors": {
+            "colorBackground": "rgba(198, 219, 250, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorKcalBackground": "rgba(85, 153, 255, 1)",
+            "colorKcalText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "민트 그린",
+          "labelColor": "rgba(75, 183, 148, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorKcalBackground": "rgba(75, 183, 148, 1)",
+            "colorKcalText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "아쿠아 블루",
+          "labelColor": "rgba(2, 153, 212, 1)",
+          "colors": {
+            "colorBackground": "rgba(184, 235, 255, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorKcalBackground": "rgba(2, 153, 212, 1)",
+            "colorKcalText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "딥 블루",
+          "labelColor": "rgba(31, 81, 192, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorKcalBackground": "rgba(31, 81, 192, 1)",
+            "colorKcalText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "라임 그린",
+          "labelColor": "rgba(93, 170, 0, 1)",
+          "colors": {
+            "colorBackground": "rgba(171, 216, 116, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorKcalBackground": "rgba(93, 170, 0, 1)",
+            "colorKcalText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "샤프란 오렌지",
+          "labelColor": "rgba(248, 159, 64, 1)",
+          "colors": {
+            "colorBackground": "rgba(248, 159, 64, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorKcalBackground": "rgba(255, 255, 255, 1)",
+            "colorKcalText": "rgba(248, 159, 6, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "코랄 오렌지",
+          "labelColor": "rgba(255, 131, 78, 1)",
+          "colors": {
+            "colorBackground": "rgba(253, 234, 184, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorKcalBackground": "rgba(255, 131, 78, 1)",
+            "colorKcalText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "코랄 핑크",
+          "labelColor": "rgba(255, 112, 127, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorKcalBackground": "rgba(255, 112, 127, 1)",
+            "colorKcalText": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "오늘의 식단"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "일반 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorKcalBackground",
+      "label": "칼로리 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorKcalText",
+      "label": "칼로리 텍스트 색상"
+    }
+  ]
+}

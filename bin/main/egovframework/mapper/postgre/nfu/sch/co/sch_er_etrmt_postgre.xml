@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_er_etrmt">
+
+
+	<select id="selectSeqNmpr" resultType="string">
+        SELECT nextval('seq_nmpr_sn')
+    </select>
+
+	 <select id="selectReportInfo" parameterType="map" resultType="egovMap">
+	 	SELECT 
+	 		REPORT_SN,
+	 		SYS_ID,
+	 		FILE_ID
+	 	FROM TAP_ER_ETRMT_REPORT
+	 	WHERE SYS_ID = #{sysId}
+	 </select>
+	 
+	 <insert id="insertReport" parameterType="map">
+	 	INSERT INTO TAP_ER_ETRMT_REPORT (
+	 		REPORT_SN,
+	 		SYS_ID,
+	 		FILE_ID
+	 	)VALUES(
+	 		nextval('seq_report_sn'),
+	 		#{sysId},
+	 		#{fileId}
+	 	)
+	 </insert>
+	 
+	 <update id="updateReport" parameterType="map">
+	 	UPDATE  TAP_ER_ETRMT_REPORT SET
+	 		 FILE_ID = #{fileId}
+	 	WHERE REPORT_SN = CAST(#{reportSn} AS numeric)
+	 </update>
+	 
+	 
+	 <insert id="insertEtrmtInfo" parameterType="map">
+	 	INSERT INTO TAP_ER_ETRMT_NMPR (
+		 	NMPR_SN	
+			,SYS_ID	        
+			,STDNT_NM
+			,ETRMT_BGNDE
+			,ETRMT_ENDDE	    
+			,CLSF	        
+			,DEPT	        
+			,BRTHDY	        
+			,PRTCTOR_NM	    
+			,RELATE	        
+			,PHONE	        
+			,ETRMT_CN	    
+			,ETRMT_PLACE	    
+			,REG_ID	        
+			,REG_NM	        
+			,REG_IP	        
+			,REG_DATE	    
+			,CONFM_AT	 
+		) VALUES (
+			CAST(#{nmprSn} AS numeric),
+			#{sysId},
+			#{stdntNm},
+			#{etrmtBgnde},
+			#{etrmtEndde},
+			#{clsf},
+			#{dept},
+			#{brthdy},
+			#{prtctorNm},
+			#{relate},
+			#{phone},
+			#{etrmtCn},
+			#{etrmtPlace},
+			#{regId},
+			#{regNm},
+			#{regIp},
+			CURRENT_TIMESTAMP,
+			'N'
+		)
+	 </insert>
+	 
+	 <select id="insertNmprHist" parameterType="map">
+	 	INSERT INTO TAP_ER_ETRMT_NMPR_HIST (
+		 	NMPR_SN	   
+			,SYS_ID	        
+			,STDNT_NM	   
+			,ETRMT_BGNDE
+			,ETRMT_ENDDE	    
+			,CLSF	        
+			,DEPT	        
+			,BRTHDY	        
+			,PRTCTOR_NM	       
+			,RELATE	        
+			,PHONE	        
+			,ETRMT_CN	       
+			,ETRMT_PLACE	       
+			,REPORT_FILE_ID	   
+			,REG_ID	        
+			,REG_NM	        
+			,REG_IP	        
+			,REG_DATE	       
+			,CONFM_AT	       
+			,HIST_SN	
+			,HIST_TY	        
+			,HIST_ID	        
+			,HIST_NM	
+			,HIST_IP        
+			,HIST_DATE	       
+	 	) 	SELECT 
+		 		NMPR_SN	   
+				,SYS_ID	        
+				,STDNT_NM
+				,ETRMT_BGNDE
+				,ETRMT_ENDDE	    	       
+				,CLSF	        
+				,DEPT	        
+				,BRTHDY	        
+				,PRTCTOR_NM	       
+				,RELATE	        
+				,PHONE	        
+				,ETRMT_CN	       
+				,ETRMT_PLACE	       
+				,REPORT_FILE_ID	   
+				,REG_ID	        
+				,REG_NM	        
+				,REG_IP	        
+				,REG_DATE	
+				,CONFM_AT	  
+	 			,nextval('seq_etrmt_hist')
+	 			,#{histTy}
+	 			,#{histId}
+	 			,#{histNm}
+	 			,#{histIp}
+	 			,CURRENT_TIMESTAMP
+	 		FROM TAP_ER_ETRMT_NMPR
+	 		WHERE NMPR_SN = CAST(#{nmprSn} AS numeric)
+	 </select>
+	
+	 <select id="selectEtrmtList" parameterType="map" resultType="egovMap">
+		 <include refid="selectEtrmtList" /> 
+	 </select>
+	 
+	 <sql id="selectEtrmtList">
+	 		SELECT 
+	 			NMPR_SN	   
+				,SYS_ID	        
+				,STDNT_NM
+				,ETRMT_BGNDE
+				,ETRMT_ENDDE	           
+				,CLSF	        
+				,DEPT	        
+				,BRTHDY	        
+				,PRTCTOR_NM   
+				,RELATE	        
+				,pdb.dec('normal',PHONE) AS PHONE     
+				,ETRMT_CN	       
+				,ETRMT_PLACE	       
+				,REPORT_FILE_ID	   
+				,REG_ID	        
+				,REG_NM 
+				,REG_IP	        
+				,REG_DATE	
+				,CONFM_AT	  
+	 		FROM TAP_ER_ETRMT_NMPR
+	 		WHERE SYS_ID = #{sysId}
+	 		<if test="@MybatisUtils@isNotEmpty(regId)">
+	 			AND REG_ID = #{regId}
+	 		</if>
+	 		<if test="clsf != null and dept !=null">
+	 			AND CLSF = #{clsf} AND DEPT = #{dept}
+	 		</if>
+	 		<if test="@MybatisUtils@isNotEmpty(srchconfmAt)">
+	 		 	AND CONFM_AT = #{srchconfmAt}
+	 		</if>
+	 		<if test="@MybatisUtils@isNotEmpty(srchTxt)">
+	 		  	AND STDNT_NM LIKE '%'||#{srchTxt}||'%'
+	 		</if>
+	 		ORDER BY CONFM_AT,NMPR_SN
+	 </sql>
+	 
+	 
+	 <!-- 체험학습 시스템 페이징 -->
+	<select id="selectEtrmtListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS RSN
+        		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectEtrmtList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	 
+	 <select id="selectEtrmtInfo" parameterType="map" resultType="egovMap">
+	 	SELECT 
+	 			 A.NMPR_SN	   
+				,A.SYS_ID	        
+				,A.STDNT_NM
+				,A.ETRMT_BGNDE
+				,A.ETRMT_ENDDE	           
+				,A.CLSF	        
+				,A.DEPT	        
+				,A.BRTHDY	        
+				,A.PRTCTOR_NM       
+				,A.RELATE	        
+				,pdb.dec('normal',A.PHONE) AS PHONE	        
+				,A.ETRMT_CN	       
+				,A.ETRMT_PLACE	       
+				,A.REPORT_FILE_ID	   
+				,A.REG_ID	        
+				,A.REG_NM	        
+				,A.REG_IP	        
+				,A.REG_DATE	
+				,A.CONFM_AT	  
+				,B.ORIGNL_FILE_NM AS FILE_NM
+	 		FROM TAP_ER_ETRMT_NMPR A
+			LEFT JOIN TSA_ATCH_FILE_DETAIL B
+			       ON A.REPORT_FILE_ID = B.FILE_ID
+	 		WHERE NMPR_SN = CAST(#{nmprSn} AS numeric)
+	 </select>
+	 
+	 <update id="updateEtrmtInfo" parameterType="map">
+	 	UPDATE TAP_ER_ETRMT_NMPR SET 
+			    STDNT_NM = #{stdntNm}
+			    ,ETRMT_BGNDE = #{etrmtBgnde}
+			    ,ETRMT_ENDDE = #{etrmtEndde}
+				,CLSF = #{clsf}        
+				,DEPT = #{dept}	        
+				,BRTHDY = #{brthdy}	        
+				,PRTCTOR_NM = #{prtctorNm}	       
+				,RELATE = #{relate}	        
+				,PHONE = #{phone}
+				,ETRMT_CN = #{etrmtCn}	       
+				,ETRMT_PLACE = #{etrmtPlace}	       
+		WHERE NMPR_SN = CAST(#{nmprSn} AS numeric)
+	 </update>
+	 
+	 
+	 <delete id="deleteEtrmtInfo" parameterType="map">
+	 	DELETE FROM TAP_ER_ETRMT_NMPR WHERE  NMPR_SN = CAST(#{nmprSn} AS numeric)
+	 </delete>
+	 	
+	 <update id="updateConfmAt" parameterType="map">
+	 	UPDATE TAP_ER_ETRMT_NMPR SET CONFM_AT = #{confmAt} WHERE NMPR_SN = CAST(#{nmprSn} AS numeric)
+	 </update>
+	 
+	 
+	 <update id="updateEtrmtReport" parameterType="map">
+	 	UPDATE TAP_ER_ETRMT_NMPR SET REPORT_FILE_ID = #{fileId} WHERE NMPR_SN = CAST(#{nmprSn} AS numeric)
+	 </update>
+	 	
+	 	<sql id="selectEtrmtSmList">
+		SELECT IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+			  ,SM.SYS_NM 
+			  FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	               	)
+	         </if>
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		           )
+		     </if>
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     <if test="@MybatisUtils@isNotEmpty(srch)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srch}||'%'
+              	  OR SM.SYS_TY like '%'||#{srch}||'%' 
+		       )
+		    </if>
+			 ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	 	
+	 	<select id="selectEtrmtSmListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS RSN
+        		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectEtrmtSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+</mapper>

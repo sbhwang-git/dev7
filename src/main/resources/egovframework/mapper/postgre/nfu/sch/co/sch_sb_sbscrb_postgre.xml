@@ -1,0 +1,605 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sch_sb_sbscrb">
+
+	<!--회원 정보 조회 -->
+    <select id="selectMberInfo" parameterType="map" resultType="egovMap">
+       SELECT MM.MBER_SEQ
+		      ,MT.INSTT_NM
+		      ,MT.INSTT_CODE
+		      ,MM.MBER_ID
+		      ,MM.MBER_NM
+		      ,MM.MBER_PASSWORD
+		      ,MM.MBTLNUM
+		      ,MM.TELNO
+		      ,MM.EMAIL
+		      ,MM.CI_KEY
+		      ,MM.CERTI_KEY
+		      ,MT.MBER_TY_SEQ
+		      ,MT.MBER_TY      
+		      ,MT.CLSF         
+		      ,MT.DEPT         
+		      ,MT.PRTCTOR_NM   
+		      ,MT.STDNT_NO     
+		      ,MT.CONFM_YN     
+		      ,MT.CONFM_MBER_NM
+		      ,MT.CONFM_MBER_ID
+		      ,MT.CONFM_DATE   
+		      ,MT.INSTT_TY
+		      ,MT.SKLSTF_TY
+		FROM  TAP_MM_MBER_MANAGE MM, TAP_MM_MBER_TY MT	
+	   WHERE  
+		      MM.MBER_ID = MT.MBER_ID
+		 <if test="@MybatisUtils@isNotEmpty(mberTySeq)">
+		 AND MT.MBER_TY_SEQ = CAST(#{mberTySeq} AS numeric)
+		 </if>
+		 <if test="@MybatisUtils@isEmpty(mberTySeq)">
+		 AND MM.MBER_SEQ = #{mberSeq}
+		 </if>
+    </select>
+    
+    <!--회원 소속 홈페이지 리스트 조회 -->
+    <select id="selectMberSysList" parameterType="map" resultType="egovMap">
+		SELECT MM.MBER_SEQ
+		      ,MT.INSTT_NM
+		      ,MT.INSTT_CODE
+		      ,MM.MBER_ID
+		      ,MM.MBER_NM
+		      <!-- ,MM.MBER_PASSWORD -->
+		      ,MM.MBTLNUM
+		      ,MM.TELNO
+		      ,MM.EMAIL
+		      ,MM.CI_KEY
+		      ,MM.CERTI_KEY
+		      ,TO_CHAR(MM.CREAT_DT, 'YYYY/MM/DD') AS CREAT_DT
+		      ,MM.CREAT_USIP
+		      ,MT.MBER_TY_SEQ
+		      ,MT.MBER_TY      
+		      ,MT.CLSF         
+		      ,MT.DEPT         
+		      ,MT.PRTCTOR_NM   
+		      ,MT.STDNT_NO     
+		      ,MT.CONFM_YN     
+		      ,MT.CONFM_MBER_NM
+		      ,MT.CONFM_MBER_ID
+		      ,MT.CONFM_DATE   
+		      ,MT.SKLSTF_TY
+		      ,MT.BOOKMRK_YN
+		      ,SM.SYS_ID
+		      ,SM.SYS_NM
+		      <!-- <if test="@MybatisUtils@isNotEmpty(markYn)">
+		      ,D.SYS_DOMN
+			  </if> -->
+		FROM TAP_MM_MBER_MANAGE MM, TAP_MM_MBER_TY MT, TAP_SM_SYS_MANAGE SM
+		<!-- <if test="@MybatisUtils@isNotEmpty(markYn)">
+		, TAP_SM_SYS_DOMN D
+		</if> -->
+		WHERE MT.INSTT_CODE = SM.INSTT_CODE
+			AND MM.MBER_ID = MT.MBER_ID
+		    AND MM.MBER_ID = #{mberId}
+		    <if test="@MybatisUtils@isNotEmpty(markYn)">
+			    <!-- AND D.USE_AT = 'Y' AND D.MAIN_DOMN_AT = 'Y' AND D.SYS_ID = SM.SYS_ID -->
+			    <if test='markYn.equals("Y")'>
+				AND MT.BOOKMRK_YN = 'Y'
+				</if>
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(conFmChk)">
+			    <if test='conFmChk.equals("Y")'>
+				AND MT.CONFM_YN = 'Y'
+				</if>
+			</if>
+		ORDER BY MM.MBER_SEQ
+		<if test="@MybatisUtils@isNotEmpty(markYn)">
+		<if test='markYn.equals("N")'>
+		LIMIT 1
+		</if>
+		</if>
+    </select>
+    
+     <!--회원정보 수정 -->
+    <update id="updateMberInfo" parameterType ="map">
+	  UPDATE TAP_MM_MBER_MANAGE	
+	     SET  MBTLNUM      = #{mbtlnum}
+			 ,TELNO        = #{telno}
+			 ,EMAIL		   = #{email}
+	   WHERE MBER_SEQ = #{mberSeq}
+	</update>
+	
+     <!--사용자구분 (소속기관) 수정 -->
+     <update id="updateMberTyInfo" parameterType ="map">
+	   UPDATE  TAP_MM_MBER_TY
+		  SET  INSTT_NM       = #{insttNm}
+			  ,INSTT_CODE     = #{insttCode}
+			  ,MBER_TY        = #{mberTy}
+			  ,CLSF           = #{clsf}
+			  ,DEPT           = #{dept}
+			  ,PRTCTOR_NM	  = #{prtctorNm}
+			  ,STDNT_NO       = #{stdntNo}
+	    WHERE  MBER_TY_SEQ = CAST(#{mberTySeq} AS numeric)
+	</update>
+	
+     <!-- 자녀 정보 수정 -->
+     <update id="updateChldrnInfo" parameterType ="map">
+	   UPDATE  TAP_MM_STDNPRNT_CHLDRN
+		  SET  CHLDRN_GRADE = #{chldrnGrade},
+		       CHLDRN_CLAS  = #{chldrnClas},
+		       CHLDRN_NM    = #{chldrnNm}
+	    WHERE  STDNPRNT_SN = #{stdnprntSn}
+	</update>
+		
+    <!-- 회원가입 사용자 정보 입력 -->
+	<insert id="insertMberInfo" parameterType="map" >
+		<selectKey keyProperty="mberSeq" resultType="java.lang.Integer" order="BEFORE">
+			SELECT NEXTVAL('SEQ_MBER_SN')
+		</selectKey>
+		INSERT INTO TAP_MM_MBER_MANAGE (
+		    MBER_SEQ  
+		   ,MBER_ID
+		   ,MBER_NM
+		   ,MBER_PASSWORD
+		   ,MBTLNUM
+		   ,TELNO
+		   ,EMAIL
+		   ,CI_KEY
+		   ,CERTI_KEY
+		   ,CREAT_DT
+		   ,CREAT_USIP
+		   
+		) VALUES (
+		   #{mberSeq}
+		   ,#{mberId} 
+		   ,#{mberNm} 
+		   ,#{mberPassword} 
+		   ,#{mbtlnum} 
+		   ,#{telno} 
+		   ,#{email} 
+		   ,#{ciKey} 
+		   ,#{ciKey} 
+		   ,CURRENT_TIMESTAMP 
+		   ,#{creatUsip} 
+		   
+		)
+	</insert>
+	
+    <!-- 학부모 자녀관리 등록 -->
+	<insert id="insertChldrnInfo" parameterType="map" >
+		<selectKey keyProperty="stdnprntSn" resultType="java.lang.Integer" order="BEFORE">
+			SELECT NEXTVAL('SEQ_MM_STDNPRNT_SN')
+		</selectKey>
+		INSERT INTO TAP_MM_STDNPRNT_CHLDRN (
+		    SYS_ID
+		   ,STDNPRNT_SN
+		   ,MBER_ID
+		   ,CHLDRN_GRADE
+		   ,CHLDRN_CLAS
+		   ,CHLDRN_NM
+		   ,CREAT_USID
+		   ,CREAT_USNM
+		   ,CREAT_USIP
+		   ,CREAT_DT
+		   ,STDNPRNT_CHLDRN_ID
+		
+		) VALUES (
+			#{sysId} 
+		   ,#{stdnprntSn}
+		   ,#{mberId} 
+		   ,#{chldrnGrade} 
+		   ,#{chldrnClas} 
+		   ,#{chldrnNm} 
+		   ,#{creatUsid} 
+		   ,#{creatUsnm} 
+		   ,#{creatUsip} 
+		   ,CURRENT_TIMESTAMP
+		   ,#{stdnprntChldrnId}
+		)
+	</insert>
+		 
+	 <!-- 회원가입 사용자 구분 입력 -->
+     <insert id="insertMberTyInfo" parameterType="map" >
+     	<selectKey keyProperty="mberTySeq" resultType="java.lang.Integer" order="BEFORE">
+			SELECT NEXTVAL('SEQ_MBER_TY_SN')
+		</selectKey>
+		  INSERT INTO TAP_MM_MBER_TY (
+		      MBER_TY_SEQ  
+		     ,MBER_ID
+		     ,MBER_TY
+		     ,CONFM_YN
+		     ,INSTT_TY
+		     ,INSTT_NM
+		     ,INSTT_CODE
+		     ,CLSF
+		     ,DEPT
+		     ,SKLSTF_TY
+		     ,PRTCTOR_NM
+		     ,STDNT_NO
+		     <if test='confmYn == "Y"'>
+		     ,CONFM_DATE
+		     ,CONFM_MBER_ID
+          	 ,CONFM_MBER_NM
+		     </if>
+		) VALUES (
+		     #{mberTySeq}
+		     ,#{mberId}
+		     ,#{mberTy}
+		     ,#{confmYn}
+		     ,#{insttTy}
+		     ,#{insttNm}
+		     ,#{insttCode}
+		     ,#{clsf} 
+		     ,#{dept}
+		     ,#{sklstfTy}
+		     ,#{prtctorNm}
+		     ,#{stdntNo}
+		    <if test='confmYn == "Y"'>
+		     ,CURRENT_TIMESTAMP
+		     ,#{confmMberId}
+		     ,#{confmMberNm}
+		     </if>
+		)
+	 </insert>
+	 
+	 <!-- 관리자 등록시  구분 입력 -->
+     <insert id="insertMngrTyInfo" parameterType="map" >
+     	<selectKey keyProperty="mberTySeq" resultType="java.lang.Integer" order="BEFORE">
+			SELECT NEXTVAL('SEQ_MBER_TY_SN')
+		</selectKey>
+		  INSERT INTO TAP_MM_MBER_TY (
+		      MBER_TY_SEQ  
+		     ,MBER_ID
+		     ,MBER_TY
+		     ,CONFM_YN
+		     ,INSTT_TY
+		     ,INSTT_NM
+		     ,INSTT_CODE
+		     ,CLSF
+		     ,DEPT
+		     ,SKLSTF_TY
+		     ,PRTCTOR_NM
+		     ,STDNT_NO
+		     ,CONFM_MBER_ID
+		  	 ,CONFM_MBER_NM
+		) VALUES (
+		     #{mberTySeq}
+		     ,#{mberId}
+		     ,#{mberTy}
+		     ,#{confmYn}
+		     ,#{insttTy}
+		     ,#{insttNm}
+		     ,#{insttCode}
+		     ,#{clsf} 
+		     ,#{dept}
+		     ,#{sklstfTy}
+		     ,#{prtctorNm}
+		     ,#{stdntNo}
+		     ,#{comfmMberId}
+		  	 ,#{comfmMberNm}
+		)
+	 </insert>
+	 
+	 <!-- 개인정보 제공 동의 이력 등록 -->
+     <insert id="insertAgreHistInfo" parameterType="map" >
+		<selectKey keyProperty="histSn,histGroupSn" resultType="map" order="BEFORE">
+	      SELECT 
+	        NEXTVAL('SEQ_MM_AGRE_HIST_SN') AS histSn,
+	        NEXTVAL('SEQ_HIST_GROUP_SEQ') AS histGroupSn
+	    </selectKey>
+		  INSERT INTO TAP_MM_AGRE_HIST (
+		      MBER_ID
+			 ,MBER_TY
+			 ,INSTT_NM
+			 ,INSTT_CODE
+			 ,MBTLNUM
+			 ,EMAIL
+			 ,AGRE_AT
+			 ,HIST_SN
+			 ,HIST_GROUP_SN
+			 ,HIST_USID
+			 ,HIST_USNM
+			 ,HIST_USIP
+			 ,HIST_DT
+			 ,HIST_TY
+		) VALUES (
+		      #{mberId}
+			 ,#{mberTy}
+			 ,#{insttNm}
+			 ,#{insttCode}
+			 ,#{mbtlnum}
+			 ,#{email}
+			 ,#{agreAt}
+			 ,#{histSn}
+			 ,#{histGroupSn}
+			 ,#{histUsid}
+			 ,#{histUsnm}
+			 ,#{histUsip}
+			 ,CURRENT_TIMESTAMP
+			 ,#{histTy}
+		)
+	 </insert>
+	 
+	 <!--  학급홈페이지 회원 탈퇴-->
+     <delete id="deleteClasMberInfo" parameterType="map" >
+		DELETE FROM TAP_CL_CLAS_MBER
+		 WHERE CLAS_MBER_ID IN (
+
+				SELECT CM.CLAS_MBER_ID
+				  FROM TAP_CL_CLAS_HMPG CH, TAP_CL_CLAS_MBER CM
+				 WHERE CH.CLAS_HMPG_ID = CM.CLAS_HMPG_ID
+				 <if test="@MybatisUtils@isNotEmpty(sysId)">
+				   AND CH.SYS_ID = #{sysId}
+				 </if>
+				   AND CM.CLAS_MBER_ID = #{mberId}
+
+		)
+     </delete>
+     
+	 <!--  학급홈페이지 회원 탈퇴2-->
+     <delete id="deleteClasMberDel" parameterType="map" >
+		DELETE FROM TAP_CL_CLAS_MBER
+		 WHERE CLAS_MBER_SN = #{clasMberSn}
+     </delete>
+     
+     <!--  동아리 회원 탈퇴-->
+     <delete id="deleteClubMberInfo" parameterType="map" >
+		DELETE FROM TAP_CB_CLUB_MBER
+		 WHERE CLUB_MBER_ID IN (
+
+				SELECT CM.CLUB_MBER_ID
+				  FROM TAP_CB_CLUB_HMPG CH, TAP_CB_CLUB_MBER CM
+				 WHERE CH.CLUB_HMPG_ID = CM.CLUB_HMPG_ID
+				 <if test="@MybatisUtils@isNotEmpty(sysId)">
+				   AND CH.SYS_ID = #{sysId}
+				 </if>
+				   AND CM.CLUB_MBER_ID = #{mberId}
+
+		)
+     </delete>
+     
+	 <!--  동아리 회원 탈퇴2-->
+     <delete id="deleteClubMberDel" parameterType="map" >
+		DELETE FROM TAP_CB_CLUB_MBER
+		 WHERE CLUB_MBER_SN = #{clubMberSn}
+     </delete>
+    
+     <!-- 자녀정보 삭제 -->
+     <delete id="deleteChldrnInfo" parameterType="map" >
+         DELETE 
+           FROM TAP_MM_STDNPRNT_CHLDRN 
+          WHERE  STDNPRNT_SN = #{stdnprntSn}
+     </delete>
+     
+     <!-- 자녀정보 전체삭제(학부모기준) -->
+     <delete id="deleteAllChldrnInfo" parameterType="map" >
+         DELETE 
+           FROM TAP_MM_STDNPRNT_CHLDRN 
+          WHERE  MBER_ID = #{mberId}
+	      <if test="@MybatisUtils@isNotEmpty(sysId)">
+		  AND SYS_ID = #{sysId}
+		  </if>
+     </delete>
+     
+     
+     <!--  그룹 회원 탈퇴-->
+     <delete id="deleteMberGrpInfo" parameterType="map" >
+         DELETE 
+           FROM TAP_GR_GROUP_MBER 
+          WHERE MBER_ID = #{mberId}
+         <if test="@MybatisUtils@isNotEmpty(sysId)">
+    	   AND SYS_ID = #{sysId}
+    	</if>
+     </delete>
+     
+     <!-- 사용자 권한 회수 -->
+     <delete id="deleteAuthorMbrInfo" parameterType="map" >
+    	DELETE 
+    	  FROM TAP_AU_AUTHOR_MBER
+    	 WHERE MBER_ID = #{mberId}
+    	 <if test="@MybatisUtils@isNotEmpty(sysId)">
+    	   AND SYS_ID = #{sysId}
+    	</if>
+    </delete>
+    
+    <!--아이디 중복 검사 -->
+    <select id="selectMberIdInfo" parameterType="map" resultType="egovMap">
+       	  SELECT  COUNT(*) AS MBER_CNT
+		    FROM  TAP_MM_MBER_MANAGE	
+		   WHERE  MBER_ID = #{mberId}
+    </select>
+    
+    <!--학년/반 통한 번호 중복 검사 -->
+    <select id="selectDplctCheckInfo" parameterType="map" resultType="int">
+		 SELECT COUNT(*) FROM TAP_MM_MBER_MANAGE A, TAP_MM_MBER_TY B WHERE 
+		 A.MBER_ID = B.MBER_ID AND INSTT_CODE = (
+		 SELECT MAX(INSTT_CODE) FROM TAP_IM_INSTT_MANAGE WHERE INSTT_CODE IN(
+		 SELECT INSTT_CODE FROM TAP_SM_SYS_MANAGE WHERE SYS_ID  = #{sysId})) AND CLSF = #{clsf} AND DEPT = #{dept} AND STDNT_NO = #{stdntNo}
+    </select>
+    
+    <select id="selectSysList" parameterType="map" resultType="egovMap">
+      SELECT  
+	          IT.UPPER_INSTT_NM
+	          ,SM.SYS_ID
+              ,SM.SYS_NM
+              ,IT.INSTT_TY
+			  ,IT.INSTT_NM
+			  ,IT.INSTT_CODE
+	   FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	   WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+	   AND SM.SYS_TY != 'ETC'
+	   AND SM.SYS_ID !='apple'
+	   AND SM.SYS_STTUS='O'
+       AND IT.MARK_AT='Y'
+	   <if test="@MybatisUtils@isNotEmpty(upperInsttCode)">
+       		AND UPPER_INSTT_CODE =#{upperInsttCode}
+       </if>
+	   <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+       		AND INSTT_GRAD =#{insttGrad}
+       </if>
+		ORDER BY   IT.INSTT_NM,IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+    </select>
+    
+    <select id="selectSysMberCk" parameterType="map" resultType="int">
+	  	SELECT COUNT(*)
+		FROM TAP_MM_MBER_TY MM ,TAP_SM_SYS_MANAGE SM
+	    WHERE MM.INSTT_CODE = SM.INSTT_CODE
+		AND SYS_ID= #{sysId} 
+		AND MBER_ID = #{mberId}
+	</select>
+	
+	<!-- 학부모 자녀 인적사항 등록 -->
+	<insert id="insertChildInfo" parameterType="egovMap">
+		<selectKey keyProperty="childInfoSn" resultType="java.lang.Integer" order="BEFORE">
+			SELECT NEXTVAL('SEQ_CHILD_INFO_SN')
+		</selectKey>
+		INSERT INTO TAP_MM_CHILD_INFO(
+			CHILD_INFO_SN,
+			MBER_TY_SEQ,
+			SYS_ID,
+			MBER_ID,
+			CHILD_INFO,
+			CREAT_USID,
+			CREAT_USNM,
+			CREAT_USIP,
+			CREAT_DT			
+		)VALUES(
+			#{childInfoSn}
+			,CAST(#{mberTySeq} AS NUMERIC)
+			,#{sysId} 
+			,#{mberId} 
+			,#{childInfo} 
+			,#{creatUsid} 
+			,#{creatUsnm} 
+			,#{creatUsip} 
+			,CURRENT_TIMESTAMP
+		)
+	</insert>
+	<delete id="deleteChildInfo" parameterType="map" >
+		DELETE 
+			FROM TAP_MM_CHILD_INFO 
+			WHERE MBER_ID = #{mberId}
+			AND	 MBER_TY_SEQ = #{mberTySeq}::NUMERIC
+	</delete>
+	
+	<select id="selectChildInfo" parameterType="map" resultType="egovMap">
+		SELECT  MBER_ID, SYS_ID, CHILD_INFO
+		FROM TAP_MM_CHILD_INFO
+		WHERE MBER_ID = #{mberId}
+		AND SYS_ID = #{sysId}
+	</select>
+	<update id="updateChildInfoByMberId" parameterType="map" >
+		UPDATE TAP_MM_CHILD_INFO 
+		SET CHILD_INFO = #{childInfo}
+		WHERE MBER_ID = #{mberId}
+		AND SYS_ID = #{sysId}
+	</update>
+	<delete id="deleteChildInfoByMberId" parameterType="map" >
+		DELETE 
+			FROM TAP_MM_CHILD_INFO 
+			WHERE MBER_ID = #{mberId}
+	</delete>
+	
+<!-- 마이페이지 작성한 게시물 리스트 조회 관련 쿼리 시작 -->
+	<sql id="selectNttListByMberSql">
+		SELECT	BM.SYS_ID,
+				BM.BBS_ID,
+				BM.BBS_PRPOS,
+				BM.BBS_SJ,
+				BM.MENU_COURS,
+				BM.MENU_ID,
+				NA.NTT_SN,
+				NA.NTT_SJ,
+				NA.NTT_CN,
+				NA.REG_ID,
+				NA.REG_NM,
+				NA.REG_DT,
+				NA.NTT_RDCNT,
+				(SELECT COUNT(*) FROM TCO_NA_NTT_FILE NF WHERE NF.NTT_SN = NA.NTT_SN ) AS FILE_CHK,
+				(SELECT COUNT(*) FROM TCO_NA_NTT_FILE NF WHERE NF.NTT_SN = NA.NOTICE_UPPER_SN) AS FILE_CHK2,
+				(SELECT SYS_DOMN FROM TAP_SM_SYS_DOMN WHERE USE_AT = 'Y' AND MAIN_DOMN_AT = 'Y' AND SYS_ID = #{sysId}) AS LINK_URL
+		FROM	TCO_NA_NTT_MANAGE NA, TAP_BM_BBS_MANAGE BM
+		WHERE	BM.BBS_ID = NA.BBS_ID
+		AND		BM.SYS_ID = #{sysId}
+		AND		NA.REG_ID = #{mberId}
+		AND		NA.NTT_USE_AT = 'Y'
+		AND		BM.BBS_USE_AT = 'Y'
+		AND		BM.MENU_COURS IS NOT NULL
+		AND		BM.MENU_ID IS NOT NULL
+		AND		BM.BBS_PRPOS = 'HOMEPAGE'
+		<if test="@MybatisUtils@isNotEmpty(searchValue)">
+			<choose>
+				<when test="searchType.equals('all')">
+			AND ( NA.NTT_SJ LIKE '%'||#{searchValue}||'%' OR INSTR(NA.NTT_CN,#{searchValue}) > 0 )
+				</when>
+				<when test="searchType.equals('sj')">
+			AND NA.NTT_SJ LIKE '%'||#{searchValue}||'%'
+				</when>
+				<when test="searchType.equals('cn')">
+			AND INSTR(NA.NTT_CN,#{searchValue}) > 0
+				</when>
+				<otherwise>
+				</otherwise>
+			</choose>
+		</if>
+		ORDER BY NA.REG_DT DESC
+	</sql>
+
+	<select id="selectNttListByMber" parameterType="map" resultType="egovMap">
+		<include refid="selectNttListByMberSql" />
+	</select>
+
+	<select id="selectNttListByMberPaging" parameterType="map" resultType="egovMap">
+		SELECT
+			PL.*
+		FROM (
+			SELECT
+				PO.*
+				,ROW_NUMBER() OVER() as rsn
+				,CASE WHEN ROW_NUMBER() OVER() = 0+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+				<include refid="selectNttListByMberSql" />
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn}
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	<select id="selectNttListByMberPagingCount" parameterType="map" resultType="int">
+		SELECT
+			COUNT(*)
+		FROM
+		(
+			SELECT
+				PO.*
+			FROM
+			(
+				<include refid="selectNttListByMberSql" />
+			) PO
+		) PL
+	</select>
+<!-- 마이페이지 작성한 게시물 리스트 조회 관련 쿼리 종료 -->
+
+<!-- 즐겨찾기 홈페이지 추가 관련 쿼리 시작 -->
+	<select id="selectMberBookmrkYn" parameterType="map" resultType="egovMap">
+		SELECT		BOOKMRK_YN
+		FROM		TAP_MM_MBER_TY
+		WHERE		MBER_ID = #{mberId}
+		AND			INSTT_CODE = #{insttCd}
+	</select>
+	
+	<!--사용자 즐겨찾기 여부 변경 -->
+	<update id="updateMberBookmrkYn" parameterType ="map">
+		UPDATE		TAP_MM_MBER_TY
+		SET			BOOKMRK_YN = #{bookMrkYn}
+		WHERE		MBER_ID = #{mberId}
+		AND			INSTT_CODE = #{insttCd}
+	</update>
+	
+	<!--사용자 즐겨찾기 여부 리셋 -->
+	<update id="updateMberBookmrkReset" parameterType ="map">
+		UPDATE		TAP_MM_MBER_TY
+		SET			BOOKMRK_YN = 'N'
+		WHERE		MBER_ID = #{mberId}
+	</update>
+<!-- 즐겨찾기 홈페이지 추가 관련 쿼리 종료 -->
+ </mapper>

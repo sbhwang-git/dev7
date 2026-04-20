@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xml>
+<Configuration scan="true">
+
+	<!-- CONSOLE에 로그 출력 세팅,CustomPatternFilter를 이용한 필터 설정 -->
+	<appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <filter class="egovframework.nfu.com.filter.CustomDispatcherServletFilter"/>
+	
+		<layout class="ch.qos.logback.classic.PatternLayout">
+			<Pattern>
+				[%-5level] [tId:%X{traceId},sId:%X{spanId}] %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %logger{36} - %msg%n
+			</Pattern>
+		</layout>
+	</appender>
+	
+	<logger name="jdbc.sqltiming" level="ERROR" /> <!-- 개발PC에서만 쿼리 로그 출력. 필요시 DEBUG로 변경해서 사용하세요. -->
+	<logger name="org.egovframe" level="ERROR" />
+	<logger name="egovframework" level="ERROR" />
+	<logger name="org.springframework" level="ERROR" />
+
+    <!-- DispatcherServlet 로그 레벨 TRACE로 설정 -->
+    <logger name="org.springframework.web.servlet.DispatcherServlet" level="TRACE"/>
+    
+	<!-- 로그 전역 세팅 -->
+	<root level="ERROR">
+		<appender-ref ref="CONSOLE" /> <!-- 콘솔 설정 추가 -->
+	</root>
+	
+</Configuration>

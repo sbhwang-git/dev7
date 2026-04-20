@@ -1,0 +1,184 @@
+/* Basic */
+.calendar_G14 {
+
+  /* size */
+  --calendar-width: 43.2%;
+  --calender-radius: 0.5rem;
+  --title-height: 2rem;
+  --between-title-content: 0.5rem;
+  --calendar-font-size: 0.75rem; /* 요일, 날짜 */
+
+
+  /* color */
+  --colorCalendar: #fefaee;
+  --colorCalendarText: 0, 0, 0; 
+  --colorWeekend: #FFF2CA;
+  --colorWeekendText: #000;
+
+  --colorActive: #FFD23D;
+  --colorActiveText: #000;
+  --colorHoliday: #FF2828;
+  --colorHolidayText: #fff;
+}
+.calendar_G14 .calendar-wrapper {display: flex; height: 100%; background-color: var(--colorCalendar); border-bottom-left-radius: var(--calender-radius); border-bottom-right-radius: var(--calender-radius); overflow: hidden;}
+
+/* 왼쪽 달력 */
+.calendar_G14 .calendar-left {flex-shrink: 0; width: var(--calendar-width); line-height: 1; padding: 0 0.5rem 0.5rem;}
+.calendar_G14 .calendar-left * {line-height: inherit;}
+
+/* navigation - < 연도 > */
+.calendar_G14 .react-calendar {border: none; width: 100%; height: calc(100% - 1.5rem - 1.2rem);}
+.calendar_G14 .react-calendar__navigation {display: flex; align-items: center; justify-content: center; gap: 1rem; height: 2.25rem; line-height: 2.25rem;}
+.calendar_G14 .react-calendar__navigation button {background: none; border: none; font-size: 1rem; letter-spacing: 0; color: rgba(var(--colorCalendarText), 1);}
+.calendar_G14 .react-calendar__navigation .react-calendar__navigation__label {flex-grow: unset !important; font-size: 1rem; font-weight: 700; pointer-events: none;}
+
+/* viewContainer - 요일 */
+.calendar_G14 .react-calendar__viewContainer {height: calc(100% - var(--title-height));}
+.calendar_G14 .react-calendar__viewContainer .react-calendar__month-view,
+.calendar_G14 .react-calendar__viewContainer .react-calendar__month-view > div, 
+.calendar_G14 .react-calendar__viewContainer .react-calendar__month-view > div > div {height: 100%;}
+
+.calendar_G14 .react-calendar__month-view__weekdays {height: 1.5rem; line-height: 1.5rem; padding: 0 1rem; border-radius: 0.25rem; background-color: var(--colorWeekend); text-align: center; text-transform: none; font-size: var(--calendar-font-size); font-weight: 600; color: var(--colorWeekendText);}
+.calendar_G14 .react-calendar__month-view__weekdays__weekday:nth-child(1) {color: #FF2828;}
+.calendar_G14 .react-calendar__month-view__weekdays__weekday:nth-child(7) {color: #0550DA;}
+.calendar_G14 .react-calendar__month-view__weekdays abbr {text-decoration: none; border: none; cursor: default;}
+
+/* viewContainer - 날짜 */
+.calendar_G14 .react-calendar__month-view__days {height: calc(100% - 1.5rem); padding: 0.1rem 1rem; padding-bottom: 0;}
+.calendar_G14 .react-calendar__month-view__days .react-calendar__tile {position: relative; color: rgba(var(--colorCalendarText), 1); font-size: var(--calendar-font-size); cursor: default;}
+.calendar_G14 .react-calendar__month-view__days .event-tile {font-weight: 600; z-index: 0; color: var(--colorActiveText);}
+.calendar_G14 .react-calendar__month-view__days .event-tile.org {cursor: pointer;}
+.calendar_G14 .react-calendar__month-view__days .today-tile {font-weight: 700; z-index: 0; color: var(--colorHolidayText);color: var(--colorHolidayText);}
+.calendar_G14 .react-calendar__month-view__days .event-tile::after,
+.calendar_G14 .react-calendar__month-view__days .today-tile::after {content: ''; height: 1.667em; width: 1.667em; border-radius: 50%; position: absolute; top: calc(50% - 0.5px); left: calc(50% + 0.5px); transform: translate(-50%, -50%); z-index: -1;}
+.calendar_G14 .react-calendar__month-view__days .event-tile::after {background-color: var(--colorActive);}
+.calendar_G14 .react-calendar__month-view__days .today-tile::after {background-color: var(--colorHoliday);}
+
+/* calendar-desc */
+.calendar_G14 .calendar-desc {display: flex; align-items: center; gap: 1rem; width: 100%; height: 1.5rem; padding: 0 1rem; background-color: #fff; border-radius: 0.25rem; margin-top: 1.2rem;}
+.calendar_G14 .calendar-desc li {padding-left: 0.9rem; position: relative; font-size: 0.75rem; font-weight: 600;}
+.calendar_G14 .calendar-desc li::before {content: ''; display: block; width: 0.5rem; height: 0.5rem; border-radius: 50%; position: absolute; top: 50%; left: 0; transform: translateY(-50%);}
+.calendar_G14 .calendar-desc .today::before {background-color: var(--colorHoliday);}
+.calendar_G14 .calendar-desc .eventday::before {background-color: var(--colorActive);}
+
+/* 오른쪽 일정 */
+.calendar_G14 .calendar-right {width: calc(100% - var(--calendar-width)); height: 100%; padding: 0.75rem 1rem; padding-bottom: 1.75rem; border-left: 1px solid #FFF2CA;}
+.calendar_G14 .title-group {display: flex; width: 100%; height: var(--title-height); font-size: 1.2rem; line-height: var(--title-height); margin-bottom: var(--between-title-content);}
+.calendar_G14 .title-group * {line-height: inherit;}
+.calendar_G14 .title-group h2 {flex: 1; font-weight: 700; white-space: nowrap; overflow: hidden; color: rgba(var(--colorCalendarText), 1);}
+.calendar_G14 .title-group .btn-more {flex-shrink: 0; display: inline-flex;align-items: center; justify-content: center; width: var(--title-height); height: var(--title-height); border-radius: 50%; border: 1px solid #ccc; background-color: #fff; color: #000; margin-left: 1rem; transition: 0.3s;}
+.calendar_G14 .list-wrap {height: calc(100% - var(--title-height) - var(--between-title-content)); overflow-y: auto; overflow-x: hidden;}
+.calendar_G14 .list-wrap .event-list {display: flex; flex-direction: column; gap: 0.5rem;}
+.calendar_G14 .list-wrap .event-list .event-item {height: 1.5rem; font-size: 0.8rem;}
+.calendar_G14 .list-wrap .event-list .event-item .event-item-wrapper {display: flex; align-items: center; gap: 0.5rem; height: 100%;}
+.calendar_G14 .list-wrap .event-list .event-item .event-item-wrapper .event-date {flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; height: calc(100% - 2px); background-color: #fff; color: #000; border: 1px solid #ccc; border-radius: 1.5rem; width: 3rem;  font-weight: 500; letter-spacing: 0; text-align: center;}
+.calendar_G14 .list-wrap .event-list .event-item .event-item-wrapper .event-name {width: calc(100% - 3rem - 0.5rem); height: 100%; line-height: 1.5rem; color: rgba(var(--colorCalendarText), 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+
+/* Scroll */
+.calendar_G14 .list-wrap.scroll {padding-right: 0.5rem;}
+.calendar_G14 .list-wrap::-webkit-scrollbar {background: #EBEBEB; border-radius: 0.5rem;}
+.calendar_G14 .list-wrap::-webkit-scrollbar-thumb {background: var(--colorActive); border-radius: 0.5rem;}
+
+
+/* No Data */
+.calendar_G14 .list-wrap .no-data {display: flex; justify-content: center; align-items: center; height: 100%; font-size: var(--font-size-no-data); font-weight: 500; text-align: center; background-color: #fff; border-radius: 1rem;}
+
+/* Type2 - isOnlyCalendar */
+.calendar_G14.isOnlyCalendar .calendar-left {width: 100%;}
+.calendar_G14.isOnlyCalendar .calendar-right {display: none;}
+
+
+.calendar_G14 .title-group .btn-more:hover,
+.calendar_G14 .title-group .btn-more:focus-visible {border-color: var(--colorActive); background-color: var(--colorActive); color: #fff;}
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .calendar_G14 {
+
+    /* size */
+    --calendar-font-size: 0.7rem; /* 요일, 날짜 */
+  }
+
+  /* navigation - < 연도 > */
+  .calendar_G14 .react-calendar {height: calc(100% - 1.5rem - 1.1rem);}
+  .calendar_G14 .react-calendar__navigation {height: 2.2rem;}
+  .calendar_G14 .react-calendar__navigation button {font-size: 0.9rem;}
+  .calendar_G14 .react-calendar__navigation .react-calendar__navigation__label {font-size: 0.9rem;}
+  
+  /* viewContainer - 요일 */
+  .calendar_G14 .react-calendar__month-view__weekdays {height: 1.25rem; line-height: 1.25rem;}
+
+  /* viewContainer - 날짜 */
+  .calendar_G14 .react-calendar__month-view__days {height: calc(100% - 1.25rem); padding: 0 1rem;}
+  .calendar_G14 .react-calendar__month-view__days .event-tile::after,
+  .calendar_G14 .react-calendar__month-view__days .today-tile::after {content: ''; height: 1.33em; width: 1.333em;}
+
+  /* calendar-desc */
+  .calendar_G14 .calendar-desc {margin-top: 1.1rem;}
+
+  /* 오른쪽 일정 */
+  .calendar_G14 .calendar-right {padding: 0.75rem 1rem;}
+  .calendar_G14 .title-group {font-size: 1rem;}
+  .calendar_G14 .list-wrap .event-list {gap: 0.25rem;}
+  .calendar_G14 .list-wrap .event-list .event-item {font-size: 0.7rem;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .calendar_G14.isOnlyCalendar {
+
+    /* size */
+    --calendar-font-size: 0.75rem; /* 요일, 날짜 */
+  }
+  .calendar_G14.isOnlyCalendar .calendar-wrapper {height: 14.5rem;}
+  .calendar_G14 .calendar-left {padding: 0 1.25rem 0.5rem;}
+
+  /* navigation - < 연도 > */
+  .calendar_G14.isOnlyCalendar .react-calendar {height: calc(100% - 1.5rem - 1.2rem);}
+  .calendar_G14.isOnlyCalendar .react-calendar__navigation {height: 2.25rem;}
+  .calendar_G14.isOnlyCalendar .react-calendar__navigation button {font-size: 1rem;}
+  .calendar_G14.isOnlyCalendar .react-calendar__navigation .react-calendar__navigation__label {font-size: 1rem;}
+  
+  /* viewContainer - 요일 */
+  .calendar_G14.isOnlyCalendar .react-calendar__month-view__weekdays {height: 1.5rem; line-height: 1.5rem;}
+
+  /* viewContainer - 날짜 */
+  .calendar_G14.isOnlyCalendar.isOnlyCalendar .react-calendar__month-view__days {height: calc(100% - 1.5rem); padding: 0.1rem 1rem;}
+  .calendar_G14.isOnlyCalendar.isOnlyCalendar .react-calendar__month-view__days .event-tile::after,
+  .calendar_G14.isOnlyCalendar.isOnlyCalendar .react-calendar__month-view__days .today-tile::after {content: ''; height: 1.667em; width: 1.667em;}
+
+  /* calendar-desc */
+  .calendar_G14.isOnlyCalendar .calendar-desc {margin-top: 1.2rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {
+
+  .calendar_G14.isOnlyCalendar .calendar-left {padding: 0 0.5rem 0.5rem;}
+  .calendar_G14.isOnlyCalendar .react-calendar {height: calc(100% - 1.5rem - 0.7rem);}
+  .calendar_G14.isOnlyCalendar .react-calendar__month-view__weekdays {padding: 0 0.5rem;}
+  .calendar_G14.isOnlyCalendar .react-calendar__month-view__days {padding: 0.1rem 0.5rem;}
+  .calendar_G14.isOnlyCalendar .calendar-desc {margin-top: 0.7rem;}
+}

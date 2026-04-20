@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_hm_hist">
+	<select id="selectHistSort" parameterType="map" resultType="egovMap">
+		SELECT 
+		HIST_DETAIL_SN
+		, SYS_ID
+		, HIST_CODE_SORT
+		, HIST_DT_SORT
+		FROM TAP_HM_HIST_DETAIL_MANAGE
+		WHERE SYS_ID = #{sysId}
+	</select>
+	<insert id="insertHistSort" parameterType="map">
+		INSERT INTO TAP_HM_HIST_DETAIL_MANAGE(
+		 HIST_DETAIL_SN
+		 , SYS_ID
+		 , HIST_CODE_SORT
+		 , HIST_DT_SORT
+		)
+		VALUES(
+		 NEXTVAL('SEQ_HIST_DETAIL_MANAGE_SN')
+		 , #{sysId}
+		 , #{histCodeSort}
+		 , #{histDtSort}
+		)
+	</insert>
+	<select id="deleteHistSort" parameterType="map" resultType="egovMap">
+		DELETE
+		FROM TAP_HM_HIST_DETAIL_MANAGE
+		WHERE SYS_ID = #{sysId}
+	</select>
+	<select id="updateHistSort" parameterType="map" resultType="egovMap">
+		UPDATE TAP_HM_HIST_DETAIL_MANAGE
+		SET HIST_CODE_SORT = #{histCodeSort}
+		  , HIST_DT_SORT = #{histDtSort}
+		WHERE SYS_ID = #{sysId}
+	</select>
+	<select id="selectSortCode" parameterType="map" resultType="egovMap">
+		SELECT SYS_ID
+		, HIST_CODE_SORT
+		, HIST_DT_SORT
+		FROM TAP_HM_HIST_DETAIL_MANAGE 
+		WHERE SYS_ID = #{sysId}
+	</select>
+	<!-- 20190329추가 : 연혁 엑셀 다운로드 -->
+	<select id="selectHistExcel" parameterType="map" resultType="egovMap">
+		SELECT HIST_DT
+		, HIST_CN
+		, HIST_CODE
+		FROM TAP_HM_HIST_MANAGE , TAP_CD_CMMNCODE_DETAIL CD
+		WHERE SYS_ID = #{sysId}
+		AND CD.CMMN_CODE = 'histCode'
+		AND CD.USE_AT ='Y'
+		AND COALESCE(HIST_CODE,'NORMAL') = CD.CMMN_DETAIL_CODE
+		ORDER BY HIST_CODE,HIST_SN DESC
+
+	</select>
+		<select id="selectHistListNotSort" resultType="egovMap" parameterType="map">
+		SELECT HIST_SN
+		, HIST_DT
+		, HIST_CN
+		, WRTER_ID
+		, TO_CHAR(WRTER_DT, 'YYYY.MM.DD') AS WRTER_DT
+		,COALESCE(HIST_CODE, 'NORMAL') AS HIST_CODE
+		FROM
+		TAP_HM_HIST_MANAGE , TAP_CD_CMMNCODE_DETAIL CD
+		WHERE SYS_ID = #{sysId}
+		AND CD.CMMN_CODE = 'histCode'
+		AND CD.USE_AT ='Y'
+		AND COALESCE(HIST_CODE, 'NORMAL')  = CD.CMMN_DETAIL_CODE
+		ORDER BY
+		HIST_CODE,HIST_SN DESC NULLS LAST
+
+</select>
+	<select id="selectHistList" resultType="egovMap" parameterType="map">
+		<!-- SELECT HIST_SN
+		, HIST_DT
+		, HIST_CN
+		, WRTER_ID
+		, TO_CHAR(WRTER_DT,
+		'YYYY.MM.DD') AS WRTER_DT
+		, NVL(HIST_CODE,'NORMAL') AS HIST_CODE
+		FROM
+		TAP_HM_HIST_MANAGE , TAP_CD_CMMNCODE_DETAIL CD
+		WHERE SYS_ID = #{sysId}
+		AND CD.CMMN_CODE = 'histCode'
+		AND CD.USE_AT ='Y'
+		AND NVL(HIST_CODE,'NORMAL') = CD.CMMN_DETAIL_CODE
+		ORDER BY
+		HIST_CODE,HIST_SN DESC
+-->
+		SELECT HIST_SN
+		, HIST_DT
+		, HIST_CN
+		, WRTER_ID
+		, TO_CHAR(WRTER_DT,
+		'YYYY.MM.DD') AS WRTER_DT
+		, COALESCE(HIST_CODE,'NORMAL') AS HIST_CODE
+		FROM                                            
+		TAP_HM_HIST_MANAGE HM, TAP_CD_CMMNCODE_DETAIL CD, TAP_HM_HIST_DETAIL_MANAGE HD
+		WHERE HM.SYS_ID = HD.SYS_ID
+        AND HM.SYS_ID = #{sysId}
+		AND CD.CMMN_CODE = 'histCode'
+		AND CD.USE_AT ='Y'
+		AND COALESCE(HIST_CODE,'NORMAL') = CD.CMMN_DETAIL_CODE
+        ORDER BY
+        <!-- CASE WHEN HD.HIST_CODE_SORT IN ('NORMAL,CPR','') OR HD.HIST_CODE_SORT IS NULL THEN HIST_CODE END DESC NULLS LAST, -->
+        CASE WHEN HD.HIST_CODE_SORT = 'CPR,NORMAL' THEN HIST_CODE END ASC NULLS LAST,
+        CASE WHEN HD.HIST_DT_SORT IN ('ASC' ,'') OR HD.HIST_DT_SORT IS NULL THEN HIST_DT END ASC NULLS LAST,
+        CASE WHEN HD.HIST_DT_SORT = 'DESC' THEN HIST_DT END DESC NULLS LAST
+	</select>
+
+	<!-- 공통코드 조회 -->
+	<select id="selectHistCodeList" parameterType="map" resultType="egovMap">
+		SELECT *
+		FROM TAP_CD_CMMNCODE_DETAIL CD, TAP_CD_CMMNCODE_MANAGE CM 
+		WHERE
+		CD.CMMN_CODE = CM.CMMN_CODE
+		AND CM.CMMN_CODE ='histCode'
+		AND CD.USE_AT =
+		'Y'
+		AND CM.USE_AT = 'Y'
+	</select>
+
+	<insert id="insertHistInfo" parameterType="map">
+		<selectKey keyProperty="hist_sn" resultType="int" order="BEFORE">
+			SELECT nextval('tap_hm_hist_manage_seq') AS hist_sn
+		</selectKey>
+		INSERT INTO TAP_HM_HIST_MANAGE (
+		HIST_SN
+		, HIST_DT
+		, HIST_CN
+		, WRTER_ID
+		, WRTER_DT
+		, WRTER_IP
+		, SYS_ID
+		, HIST_CODE
+		) VALUES (
+		  CAST(#{hist_sn} AS numeric)
+		, #{hist_dt}
+		, #{hist_cn}
+		, #{wrter_id}
+		, CURRENT_TIMESTAMP
+		, #{wrter_ip}
+		, #{sysId}
+		, #{hist_code}
+		)
+	</insert>
+
+	<update id="updateHistInfo" parameterType="map">
+    <![CDATA[
+		UPDATE TAP_HM_HIST_MANAGE
+		   SET HIST_DT = #{hist_dt}
+			 , HIST_CN = #{hist_cn}
+		 	 , UPDUSR_ID = #{updusr_id}
+			 , UPDUSR_DT = CURRENT_TIMESTAMP
+			 , UPDUSR_IP = #{updusr_ip}
+			 , HIST_CODE = #{hist_code}
+		 WHERE 1=1
+		   AND HIST_SN = #{hist_sn}::numeric
+    ]]>
+	</update>
+
+	<delete id="deleteHistInfo" parameterType="map">
+		DELETE FROM
+		TAP_HM_HIST_MANAGE
+		WHERE HIST_SN = #{hist_sn}::numeric
+	</delete>
+
+	<delete id="deleteHistInfoList" parameterType="map">
+     <![CDATA[
+		DELETE FROM TAP_HM_HIST_MANAGE
+    ]]>
+		WHERE HIST_SN IN
+		<foreach collection="hist_sn" item="item" index="index" open="("
+			close=")" separator=",">
+			#{item}::numeric
+		</foreach>
+	</delete>
+	
+	<delete id="deleteHistInfoAll" parameterType="map">
+		DELETE FROM
+		TAP_HM_HIST_MANAGE
+		WHERE SYS_ID = #{sysId}
+	</delete>
+	<!-- 연혁 시스템 리스트 쿼리문 시작 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+
+	<!-- 연혁 시스템 리스트 통계 sql -->
+	<sql id="selectHistState">
+		SELECT COUNT(*) FROM TAP_HM_HIST_MANAGE WHERE SYS_ID = SM.SYS_ID
+	</sql>
+
+	<!-- 연혁 시스템 리스트 sql -->
+	<sql id="selectHistSmList">
+		SELECT IT.INSTT_CODE
+		,IT.INSTT_NM
+		,IT.UPPER_INSTT_NM
+		,IT.INSTT_TY
+		,IT.INSTT_GRAD
+		,SM.SYS_ID
+		,SM.SYS_NM
+		,SM.SYS_TY
+		,rank() OVER (ORDER BY IT.INSTT_CODE DESC, IT.INSTT_LEVEL) as rank
+		,(
+		<include refid="selectHistState" />
+		) AS CNT
+		,CMMN_DETAIL_CODE_NM AS TYNAME
+		FROM TAP_IM_INSTT_MANAGE IT, TAP_CD_CMMNCODE_DETAIL CD, TAP_SM_SYS_MANAGE SM
+		WHERE IT.INSTT_CODE = SM.INSTT_CODE
+		AND CMMN_CODE='sysTy' and CMMN_DETAIL_CODE = SM.SYS_TY
+		AND SM.SYS_STTUS = 'O'
+		AND CD.USE_AT = 'Y'
+		<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+			AND SM.SYS_ID NOT IN ('apple')
+		</if>
+
+		<if test="@MybatisUtils@isNotEmpty(insttCode)">
+			AND ( IT.INSTT_CODE = #{insttCode}
+
+			OR IT.UPPER_INSTT_CODE = #{upperInsttCode}
+			OR IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+
+			)
+		</if>
+
+		<if test="@MybatisUtils@isNotEmpty(insttGrad)">
+			AND ( IT.INSTT_GRAD IS NULL
+
+			<if test="@MybatisUtils@isNotEmpty(dtnt)">
+				OR IT.INSTT_GRAD = #{dtnt}
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(elesch)">
+				OR IT.INSTT_GRAD = #{elesch}
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(mskul)">
+				OR IT.INSTT_GRAD = #{mskul}
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(hgschl)">
+				OR IT.INSTT_GRAD = #{hgschl}
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(kndrgr)">
+				OR IT.INSTT_GRAD = #{kndrgr}
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(spcl)">
+				OR IT.INSTT_GRAD = #{spcl}
+			</if>
+
+			)
+		</if>
+
+		<if test="@MybatisUtils@isNotEmpty(mberId)">
+			AND SM.SYS_ID IN (
+			SELECT SYS_ID
+			FROM TAP_AU_AUTHOR_MBER
+			WHERE MBER_ID = #{mberId}
+			AND SYS_ID != 'apple'
+			AND AUTHOR_CODE IN (1,2)
+			)
+		</if>
+
+		<if test="@MybatisUtils@isNotEmpty(sysTy)">
+			AND SM.SYS_TY = #{sysTy}
+		</if>
+
+		<if test="@MybatisUtils@isNotEmpty(srchTxt)">
+			AND (
+			SM.SYS_NM like '%'||#{srchTxt}||'%'
+			OR SM.SYS_TY like '%'||#{srchTxt}||'%'
+
+			)
+		</if>
+
+		ORDER BY IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+
+	<!-- 연혁 시스템 리스트 -->
+	<select id="selectHistSmList" parameterType="map" resultType="egovMap">
+		<include refid="selectHistSmList" />
+	</select>
+
+	<!-- 연혁 시스템 페이징 -->
+	<select id="selectHistSmListPaging" parameterType="map"
+		resultType="egovMap">
+		SELECT
+		PL.*
+		FROM (
+		SELECT
+		PO.*
+		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS rsn
+		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+		FROM (
+		<include refid="selectHistSmList" />
+		) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+
+	<!-- 연혁 시스템 페이징 카운트 -->
+	<select id="selectHistSmListPagingCount" parameterType="map"
+		resultType="int">
+		SELECT
+		COUNT(*)
+		FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+		WHERE IT.INSTT_CODE = SM.INSTT_CODE
+		AND SM.SYS_STTUS = 'O'
+
+		<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+			AND SM.SYS_ID NOT IN ('apple')
+		</if>
+
+		<if test="@MybatisUtils@isNotEmpty(insttCode)">
+			AND ( IT.INSTT_CODE = #{insttCode}
+
+			OR IT.UPPER_INSTT_CODE = #{upperInsttCode}
+			OR IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+
+			)
+		</if>
+
+		<if test="@MybatisUtils@isNotEmpty(insttGrad)">
+			AND ( IT.INSTT_GRAD IS NULL
+
+			<if test="@MybatisUtils@isNotEmpty(dtnt)">
+				OR IT.INSTT_GRAD = #{dtnt}
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(elesch)">
+				OR IT.INSTT_GRAD = #{elesch}
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(mskul)">
+				OR IT.INSTT_GRAD = #{mskul}
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(hgschl)">
+				OR IT.INSTT_GRAD = #{hgschl}
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(kndrgr)">
+				OR IT.INSTT_GRAD = #{kndrgr}
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(spcl)">
+				OR IT.INSTT_GRAD = #{spcl}
+			</if>
+
+			)
+		</if>
+
+		<if test="@MybatisUtils@isNotEmpty(mberId)">
+			AND SM.SYS_ID IN (
+			SELECT SYS_ID
+			FROM TAP_AU_AUTHOR_MBER
+			WHERE MBER_ID = #{mberId}
+			AND SYS_ID != 'apple'
+			AND AUTHOR_CODE IN (1,2)
+			)
+		</if>
+
+		<if test="@MybatisUtils@isNotEmpty(sysTy)">
+			AND SM.SYS_TY = #{sysTy}
+		</if>
+
+		<if test="@MybatisUtils@isNotEmpty(srchTxt)">
+			AND (
+			SM.SYS_NM like '%'||#{srchTxt}||'%'
+			OR SM.SYS_TY like '%'||#{srchTxt}||'%'
+
+			)
+		</if>
+	</select>
+
+
+	<select id="sysTyList" parameterType="map" resultType="egovMap">
+		SELECT *
+		FROM TAP_CD_CMMNCODE_DETAIL
+		WHERE CMMN_CODE = 'sysTy'
+		AND USE_AT = 'Y'
+	</select>
+	<!-- 연혁 시스템 리스트 쿼리문 종료 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+
+</mapper>

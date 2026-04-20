@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 심볼링크 걸어서 사용하는데 allowLinking 잘 안되네.... 그래서 allowLinking 제외함 -->
+<!-- <Context path="" docBase="ROOT" allowLinking="true" reloadable="true"> -->
+<Context path="" docBase="ROOT" reloadable="true">
+    <!-- JSP 캐시를 강제로 끄고 싶다면 (개발 환경) -->
+    <!--
+    <Loader delegate="true"/>
+    <Resources cachingAllowed="false" />
+    -->
+
+    <!-- 외부 JSP 경로 연결 -->
+    <Resources>
+    	<!-- 외부 JSP 경로 연결 -->
+        <PreResources className="org.apache.catalina.webresources.DirResourceSet"
+                      base="/nas/sch/webapp/la"
+                      webAppMount="/WEB-INF/jsp/nfu/sch/la" />
+        <!-- 외부 컨텐츠 파일 연결 -->
+        <PreResources className="org.apache.catalina.webresources.DirResourceSet" 
+        			  base="/nas/sch/webapp/sub/sch/web" 
+        			  webAppMount="/sub/sch/web"/>
+        <!-- 외부 JSP 경로 연결(템플릿관리 콘텐츠 적용 관련 파일) -->
+        <PreResources className="org.apache.catalina.webresources.DirResourceSet"
+                      base="/nas/sch/webapp/ap/tm/widg"
+                      webAppMount="/WEB-INF/jsp/nfu/sch/ap/tm/widg" />
+		<!-- 외부 css 경로 연결 -->
+        <PreResources className="org.apache.catalina.webresources.DirResourceSet"
+                      base="/nas/sch/webapp/css/sch"
+                      webAppMount="/css/sch" />
+		<!-- 외부 js 경로 연결 -->
+        <PreResources className="org.apache.catalina.webresources.DirResourceSet"
+                      base="/nas/sch/webapp/js/sch"
+                      webAppMount="/js/sch" />
+		<!-- 외부 images 경로 연결 -->
+        <PreResources className="org.apache.catalina.webresources.DirResourceSet"
+                      base="/nas/sch/webapp/images/sch"
+                      webAppMount="/images/sch" />
+        <!-- 외부 font 경로 연결 -->
+        <PreResources className="org.apache.catalina.webresources.DirResourceSet"
+                      base="/nas/sch/webapp/font/sch"
+                      webAppMount="/font/sch" />
+        <!-- 외부 EBOOK 경로 연결 -->
+        <PreResources className="org.apache.catalina.webresources.DirResourceSet"
+                      base="/nas/sch/webapp/ebook"
+                      webAppMount="/ebook" />
+    </Resources>
+
+</Context>

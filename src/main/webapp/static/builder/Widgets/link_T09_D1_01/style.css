@@ -1,0 +1,142 @@
+/* Basic */
+.link_T09_D1_01 {
+
+  /* size */
+  --gap-item: 1rem;
+  --icon-size: 4.25rem;
+  --item-border-radius: 1rem;
+  --unit-txt: 0.85rem;
+
+  /* color */
+  --colorText: #000;
+  --colorBackground01: #D8E9FF;
+  --colorBackground02: #DBF4DC;
+  --colorCircle01: 65, 205, 254;
+  --colorCircle02: 62, 227, 164;
+}
+.link_T09_D1_01 ul {display: flex; flex-direction: column; row-gap: var(--gap-item); height: 100%;}
+.link_T09_D1_01 ul li {width: 100%; height: calc((100% - var(--gap-item)) / 2);}
+.link_T09_D1_01 ul li .link-wrap {display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 0 1.7rem; border-top-left-radius: var(--item-border-radius); border-top-right-radius: var(--item-border-radius); border-bottom-left-radius: var(--item-border-radius); border-bottom-right-radius: var(--item-border-radius); }
+
+.link_T09_D1_01 ul li .link-wrap.item-01 {background-color: var(--colorBackground01);}
+.link_T09_D1_01 ul li .link-wrap.item-02 {background-color: var(--colorBackground02);}
+
+.link_T09_D1_01 ul li .link-wrap .txt {margin-right: 1rem; padding-bottom: 2.1em; position: relative; font-size: 1rem; font-weight: 600; color: var(--colorText);}
+.link_T09_D1_01 ul li .link-wrap .txt::before {content: ''; display: block; width: var(--unit-txt); height: var(--unit-txt); border-radius: 50%; position: absolute; bottom: 0; left: calc(3rem - var(--unit-txt) + 0.5rem); opacity: 0; transition: 0.3s;}
+.link_T09_D1_01 ul li .link-wrap.item-01 .txt::before {background-color: rgba(var(--colorCircle01), 1);}
+.link_T09_D1_01 ul li .link-wrap.item-02 .txt::before {background-color: rgba(var(--colorCircle02), 1);}
+.link_T09_D1_01 ul li .link-wrap .txt::after {content: ''; display: block; width: 2.7rem; height: var(--unit-txt); background: url('/static/builder/Widgets/link_T09_D1_01/image/link_arrow.png') no-repeat; background-size: contain; position: absolute; bottom: 0; left: 0; transform: translateX(0); transition: 0.3s;}
+.link_T09_D1_01 ul li .link-wrap .txt span {display: block; max-height: 2.8em; line-height: 1.4; word-break:break-all; overflow: hidden;}
+.link_T09_D1_01 ul li .link-wrap .img {flex-shrink: 0; width: var(--icon-size); height: var(--icon-size);}
+.link_T09_D1_01 ul li .link-wrap .img img {max-width: 100%; max-height: 100%; object-fit: contain;}
+
+/* isColumn */
+.link_T09_D1_01.isColumn ul {flex-direction: row; column-gap: var(--gap-item);}
+.link_T09_D1_01.isColumn ul li {width: calc((100% - var(--gap-item)) / 2); height: 100%;}
+
+/* No Data */
+.link_T09_D1_01 .no-data {display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-top-left-radius: var(--item-border-radius); border-top-right-radius: var(--item-border-radius); border-bottom-left-radius: var(--item-border-radius); border-bottom-right-radius: var(--item-border-radius); background-color: var(--color-no-data); font-size: var(--font-size-no-data); text-align: center;}
+
+/* Active */
+.link_T09_D1_01 ul li .link-wrap:focus-visible .txt::before,
+.link_T09_D1_01 ul li .link-wrap:hover .txt::before {opacity: 1;}
+.link_T09_D1_01 ul li .link-wrap:focus-visible .txt::after,
+.link_T09_D1_01 ul li .link-wrap:hover .txt::after {transform: translateX(0.5rem);}
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .link_T09_D1_01 {
+
+    /* size */
+    --gap-item: 0.5rem;
+    --icon-size: 4rem;
+  }
+  .link_T09_D1_01 ul li .link-wrap .txt {margin-right: 1rem; padding-bottom: 2em;}
+}
+
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .link_T09_D1_01 {
+
+        /* size */
+    --icon-size: 2.4rem;
+    --unit-txt: 0.75rem;
+  }
+  .link_T09_D1_01 ul li .link-wrap {padding: 0.7rem;}
+  .link_T09_D1_01 ul li .link-wrap .txt {font-size: var(--mobile-font-size-subTitle); padding-bottom: 1.5em;}
+  .link_T09_D1_01 ul li .link-wrap .txt::before {left: calc(2.3rem - var(--unit-txt) + 0.5rem);}
+  .link_T09_D1_01 ul li .link-wrap .txt::after {width: 2rem;}
+
+  /* No Data */
+  .link_T09_D1_01 .no-data {height: 3.8rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {
+
+  /* Basic */
+  .link_T09_D1_01 {
+
+  /* size */
+  --item-border-radius: 0.5rem;
+  --icon-size: 1.8rem;
+  }
+  .link_T09_D1_01 ul li .link-wrap {padding: 0.5rem;}
+  .link_T09_D1_01 ul li .link-wrap .txt {margin-right: 0.5rem;}
+  
+  /* No Data */
+  .link_T09_D1_01 .no-data {height: 3.3195rem;}
+}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}
+
+
+/* theme-01 */
+[theme="theme-01"] .link_T09_D1_01 ul li .link-wrap.item-01 .txt::before {background-color: rgba(var(--colorCircle01), 0.1);}
+[theme="theme-01"] .link_T09_D1_01 ul li .link-wrap.item-02 .txt::before {background-color: rgba(var(--colorCircle02), 0.1);}
+
+/* theme-02 */
+[theme="theme-02"] .link_T09_D1_01 ul li .link-wrap.item-01 .txt::before {background-color: rgba(var(--colorCircle01), 0.1);}
+[theme="theme-02"] .link_T09_D1_01 ul li .link-wrap.item-02 .txt::before {background-color: rgba(var(--colorCircle02), 0.1);}
+
+/* theme-03 */
+[theme="theme-03"] .link_T09_D1_01 ul li .link-wrap.item-01 .txt::before {background-color: rgba(var(--colorCircle01), 0.1);}
+[theme="theme-03"] .link_T09_D1_01 ul li .link-wrap.item-02 .txt::before {background-color: rgba(var(--colorCircle02), 0.1);}
+
+/* theme-04 */
+[theme="theme-04"] .link_T09_D1_01 ul li .link-wrap.item-01 .txt::before {background-color: rgba(var(--colorCircle01), 0.1);}
+[theme="theme-04"] .link_T09_D1_01 ul li .link-wrap.item-02 .txt::before {background-color: rgba(var(--colorCircle02), 0.1);}
+
+/* theme-05 */
+[theme="theme-05"] .link_T09_D1_01 ul li .link-wrap.item-01 .txt::before {background-color: rgba(var(--colorCircle01), 0.1);}
+[theme="theme-05"] .link_T09_D1_01 ul li .link-wrap.item-02 .txt::before {background-color: rgba(var(--colorCircle02), 0.1);}
+
+/* theme-06 */
+[theme="theme-06"] .link_T09_D1_01 ul li .link-wrap.item-01 .txt::before {background-color: rgba(var(--colorCircle01), 0.1);}
+[theme="theme-06"] .link_T09_D1_01 ul li .link-wrap.item-02 .txt::before {background-color: rgba(var(--colorCircle02), 0.1);}
+
+/* theme-08 */
+[theme="theme-08"] .link_T09_D1_01 ul li .link-wrap.item-01 .txt::before {background-color: rgba(var(--colorCircle01), 0.3);}
+[theme="theme-08"] .link_T09_D1_01 ul li .link-wrap.item-02 .txt::before {background-color: rgba(var(--colorCircle02), 0.3);}
+[theme="theme-08"] .link_T09_D1_01 ul li .link-wrap .txt::after {background: url('/static/builder/Widgets/link_T09_D1_01/image/link_arrow_theme08.png') no-repeat; background-size: contain;}

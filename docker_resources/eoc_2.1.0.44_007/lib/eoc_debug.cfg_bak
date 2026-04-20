@@ -1,0 +1,7 @@
+[debug]
+path=/home/pdb/privacydb/eoc_2.1.0.44_006/DebugLog/P0002  # linux
+level=3 # 0 : ERROR / 1 : WARN / 2 : INFO / 3: Debug
+type=7 # 1 : Application / 2: Packet / 4: QUERY / 7: ALL Type
+line_and_function=1 # 0 : no output / 1 : output
+screen=1 # 0 : no output / 1 : output
+

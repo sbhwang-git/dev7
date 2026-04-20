@@ -1,0 +1,51 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "기타",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "form-link",
+      "name": "target",
+      "label": "링크",
+      "options": []
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "미리 보는 체험"
+    },
+    {
+      "type": "textarea",
+      "name": "description",
+      "label": "내용",
+      "default": "직접 떠나기 전, 자연을\n먼저 만나보는 시간",
+      "reference": "최대 2줄 출력 가능합니다. 다만, 일부 너비의 칸과 일부 기기 화면에서는 출력되지 않을 수 있습니다."
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상",
+      "default": "rgba(45, 169, 60, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorBtnBackground",
+      "label": "버튼 배경 색상",
+      "default": "rgba(1, 20, 63, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorBtnText",
+      "label": "버튼 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    }
+  ]
+}

@@ -1,0 +1,1839 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_na_ntt_add_sch">
+
+	<resultMap id="clobMap" type="egovMap">
+        <result property="NTT_CN" column="NTT_CN" jdbcType="CLOB" javaType="java.lang.String"/>
+        <result property="NTT_APPRVL_CLICK" column="NTT_APPRVL_CLICK" jdbcType="CLOB" javaType="java.lang.String"/>
+        <result property="NTT_OPPS_CLICK" column="NTT_OPPS_CLICK" jdbcType="CLOB" javaType="java.lang.String"/>
+    </resultMap>
+    
+    <resultMap id="answerClobMap" type="egovMap">
+        <result property="ANSWER_CN" column="ANSWER_CN" jdbcType="CLOB" javaType="java.lang.String"/>
+    </resultMap>
+
+	<!-- 게시물 시퀀스 획득 -->
+	<select id="selectSeqNttSn" resultType="string">
+        SELECT NEXTVAL('SEQ_NTT_SN_ADD_SCH')
+    </select>
+    
+    <!-- 첨부파일 시퀀스 획득 -->
+	<select id="selectSeqFileSn" resultType="string">
+        SELECT NEXTVAL('SEQ_FILE_SN_ADD_SCH')
+    </select>
+    <!-- 댓글 시퀀스 획득 -->
+	<select id="selectSeqAnswerSn" resultType="string">
+        SELECT NEXTVAL('SEQ_ANSWER_SN_ADD_SCH')
+    </select>
+	
+	<!-- 공지게시물 일반게시물검색조건 sql -->
+	<sql id="selectNoticeNttNormalNttSearch" >
+		<if test='noticeAt == "Y" '>
+    	AND 
+    	(NOTICE_AT = 'N' OR 	    
+	    	<![CDATA[
+	    	(NOTICE_AT = 'Y' 
+	    		AND 
+    			(	   CURRENT_TIMESTAMP <= NOTICE_BEGIN_DT
+	    			OR CURRENT_TIMESTAMP > NOTICE_END_DT+1
+    			)
+	    	)
+	    	]]>
+    	)
+    	</if>
+	</sql>
+	
+	<!-- 공지게시물 일반게시물검색조건 sql - NT -->
+	<sql id="selectNoticeNttNormalNttSearchNT" >
+		<if test='noticeAt == "Y" '>
+    	AND 
+    	(NT.NOTICE_AT = 'N' OR 	    
+	    	<![CDATA[
+	    	(NT.NOTICE_AT = 'Y' 
+	    		AND 
+    			(	   CURRENT_TIMESTAMP <= NT.NOTICE_BEGIN_DT
+	    			OR CURRENT_TIMESTAMP > NT.NOTICE_END_DT+1
+    			)
+	    	)
+	    	]]>
+    	)
+    	</if>
+	</sql>
+	
+	<!-- 공지게시물 일반게시물검색조건 sql - NA -->
+	<sql id="selectNoticeNttNormalNttSearchNA" >
+		<if test='noticeAt == "Y" '>
+    	AND 
+    	(NA.NOTICE_AT = 'N' OR 	    
+	    	<![CDATA[
+	    	(NA.NOTICE_AT = 'Y' 
+	    		AND 
+    			(	   CURRENT_TIMESTAMP <= NA.NOTICE_BEGIN_DT
+	    			OR CURRENT_TIMESTAMP > NA.NOTICE_END_DT+1
+    			)
+	    	)
+	    	]]>
+    	)
+    	</if>
+	</sql>
+	
+	<!-- 게시물 리스트 검색조건 sql -->
+	<sql id="selectNttListSearchType" >
+		    		<if test="searchType.equals('ADIT_COL1')">
+		    AND ADIT_COL1 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL2')">
+		    AND ADIT_COL2 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL3')">
+		    AND ADIT_COL3 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL4')">
+		    AND ADIT_COL4 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL5')">
+		    AND ADIT_COL5 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL6')">
+		    AND ADIT_COL6 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL7')">
+		    AND ADIT_COL7 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL8')">
+		    AND ADIT_COL8 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL9')">
+		    AND ADIT_COL9 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL10')">
+		    AND ADIT_COL10 LIKE '%'||#{searchValue}||'%'
+		    		</if>	
+	</sql>
+	
+	<!-- 일반 게시물 리스트 sql -->
+	<sql id="selectNttList" >
+	SELECT A.* FROM (
+    	SELECT
+	    	 NT.BBS_ID
+			,NT.NTT_SN
+			,NT.UPPER_NTT_SN
+			,NT.NTT_SJ
+			,NT.REG_ID				
+			<!-- <choose>
+				<when test='annymtyUseAt == "Y"'>
+			,'***' AS REG_NM 	
+				</when>
+				<otherwise> -->
+			,NT.REG_NM
+			<!-- 	</otherwise>
+			</choose> -->
+			,NT.REG_IP
+			,NT.REG_DT
+            ,TO_CHAR(NT.REG_DT, 'YYYYMMDDHH24MISS')        AS  REG_DATE
+			,NT.NTT_RDCNT
+			,NT.NTT_OPPS_CO
+			,NT.NTT_APPRVL_CO
+			,NT.NTT_STTUS
+			,NT.NTT_USE_AT
+			,NT.SECRET_AT
+			,NT.SMS_AT
+			,NT.EMAIL_AT
+			,NT.NOTICE_AT
+			,NT.NOTICE_BEGIN_DT
+			,NT.NOTICE_END_DT
+			,NT.ADIT_COL1
+			,NT.ADIT_COL2
+			,NT.ADIT_COL3
+			,NT.ADIT_COL4
+			,NT.ADIT_COL5
+			,NT.ADIT_COL6
+			,NT.ADIT_COL7
+			,NT.ADIT_COL8
+			,NT.ADIT_COL9
+			,NT.ADIT_COL10
+			,NT.CLSDR_AT
+			,NT.NTT_UNIQUE_SN
+			,NT.CONFM_AT
+			,TO_CHAR(NT.CONFM_BEGIN_DT, 'YYYY/MM/DD') AS CONFM_BEGIN_DT
+			,TO_CHAR(NT.CONFM_END_DT, 'YYYY/MM/DD') AS CONFM_END_DT
+			,NT.CONFM_MBER_ID
+			,NT.CONFM_MBER_NM
+			,TO_CHAR(NT.CONFM_DT, 'YYYY/MM/DD') AS CONFM_DT 
+	    	,( SELECT COUNT(*) FROM TCO_NA_NTT_ANSWER_ADD_SCH AN WHERE AN.NTT_SN = NT.NTT_SN AND AN.ANSWER_USE_AT = 'Y' ) AS ANSWER_CNT
+	    	,( SELECT COUNT(*) FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE NF.NTT_SN = NT.NTT_SN )  AS FILE_CHK
+	    	,( SELECT COUNT(*) FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE NF.NTT_SN = NT.NOTICE_UPPER_SN)  AS FILE_CHK2
+            ,NT.SUBJECT_BBS_ID
+	    	,'' AS HIST_TY
+	    	,'' AS HIST_DATE
+	    	,NT.ORIGNL_CREAT_DT
+            ,NT.TRNSFER_UPDT_DT
+            ,NT.UPDT_DT
+            ,NTT_DTRN
+            ,NT.NTT_ANNYMTY_USE_AT
+            
+	    FROM
+	    	TCO_NA_NTT_MANAGE_ADD_SCH NT
+	    WHERE
+	    	NT.BBS_ID = #{bbsId}
+	    	AND NT.NTT_USE_AT = 'Y'
+	    	AND NT.UPPER_NTT_SN = 0
+	    	<if test="@MybatisUtils@isNotEmpty(nttSttus)">
+	    	AND NT.NTT_STTUS = #{nttSttus}
+	    	</if>
+	    	<if test="@MybatisUtils@isNotEmpty(subjectId)">
+	    	AND NT.SUBJECT_BBS_ID = #{subjectId}
+	    	</if>
+	    	
+	    	<if test="@MybatisUtils@isNotEmpty(confmUseAt)">
+	    	  <if test='confmUseAt == "Y" '>	
+		    	<if test="@MybatisUtils@isNotEmpty(manageAt)">
+		    		<if test='manageAt == "N" '>
+		    		AND NT.CONFM_AT = 'Y'
+		    		</if>
+		    		<if test='manageAt == "Y" '>
+		    		AND ( NT.CONFM_AT IN ( 'Y' , 'N') OR NT.CONFM_AT IS NULL )
+		    		</if>
+		    	</if>
+		    	<![CDATA[
+        		 	AND ( ( NT.CONFM_BEGIN_DT >= TO_DATE(#{confmBeginDt}, 'YYYY/MM/DD') AND NT.CONFM_BEGIN_DT <= TO_DATE(#{confmEndDt}, 'YYYY/MM/DD') ) 
+                      		OR ( NT.CONFM_END_DT >= TO_DATE(#{confmBeginDt}, 'YYYY/MM/DD') AND NT.CONFM_END_DT <= TO_DATE(#{confmEndDt}, 'YYYY/MM/DD') ) ) 
+                  ]]>
+              </if>
+	    	</if>
+            <!-- 주제별게시판 리스트 가져오기 -->        
+            <if test="@MybatisUtils@isNotEmpty(subjectBbsId)">
+                AND NT.SUBJECT_BBS_ID = #{subjectBbsId}
+            </if>
+	    	
+	    	<include refid="selectNttAddQry" /> 
+	    	<if test="@MybatisUtils@isNotEmpty(searchValue)">
+	    		<choose>
+		    	<when test="searchType.equals('all')">
+		    AND ( NT.NTT_SJ LIKE '%'||#{searchValue}||'%' OR INSTR(NT.NTT_CN,#{searchValue}) > 0 )
+		    	</when>
+		    	<when test="searchType.equals('sj')">
+		    AND NT.NTT_SJ LIKE '%'||#{searchValue}||'%'
+		    	</when>
+		    	<when test="searchType.equals('cn')">
+		    AND INSTR(NT.NTT_CN,#{searchValue}) > 0
+		    	</when>
+		    	<when test="searchType.equals('nm')">
+		    AND NT.REG_NM LIKE '%'||#{searchValue}||'%'
+		    	</when>
+		    	<otherwise>
+		    		<include refid="selectNttListSearchType" /> 
+		    	</otherwise>
+		    	</choose>
+	    	</if>
+			<include refid="selectNoticeNttNormalNttSearchNT" />
+			<if test="@MybatisUtils@isNotEmpty(excpClsdrMberId)">	    	
+		    AND (NT.CLSDR_AT = 'N' OR NT.REG_ID = #{excpClsdrMberId})
+		    </if>
+		    <include refid="andNtcePd" ></include>
+		 <if test="@MybatisUtils@isNotEmpty(nttChghst)">
+			 UNION ALL
+			   SELECT
+		    	 NT.BBS_ID
+				,NT.NTT_SN
+				,NT.UPPER_NTT_SN
+				,NT.NTT_SJ
+				,NT.REG_ID				
+				<!-- <choose>
+					<when test='annymtyUseAt == "Y"'>
+				,'***' AS REG_NM 	
+					</when>
+					<otherwise> -->
+				,NT.REG_NM
+				<!-- 	</otherwise>
+				</choose> -->
+				,NT.REG_IP
+				,NT.REG_DT
+                ,TO_CHAR(NT.REG_DT, 'YYYYMMDDHH24MISS')        AS  REG_DATE
+				,NT.NTT_RDCNT
+				,NT.NTT_OPPS_CO
+				,NT.NTT_APPRVL_CO
+				,NT.NTT_STTUS
+				,NT.NTT_USE_AT
+				,NT.SECRET_AT
+				,NT.SMS_AT
+				,NT.EMAIL_AT
+				,NT.NOTICE_AT
+				,NT.NOTICE_BEGIN_DT
+				,NT.NOTICE_END_DT
+				,NT.ADIT_COL1
+				,NT.ADIT_COL2
+				,NT.ADIT_COL3
+				,NT.ADIT_COL4
+				,NT.ADIT_COL5
+				,NT.ADIT_COL6
+				,NT.ADIT_COL7
+				,NT.ADIT_COL8
+				,NT.ADIT_COL9
+				,NT.ADIT_COL10
+				,NT.CLSDR_AT
+				,NT.NTT_UNIQUE_SN
+				,NT.CONFM_AT
+				,TO_CHAR(NT.CONFM_BEGIN_DT, 'YYYY/MM/DD') AS CONFM_BEGIN_DT
+				,TO_CHAR(NT.CONFM_END_DT, 'YYYY/MM/DD') AS CONFM_END_DT
+				,NT.CONFM_MBER_ID
+				,NT.CONFM_MBER_NM
+				,TO_CHAR(NT.CONFM_DT, 'YYYY/MM/DD') AS CONFM_DT 
+		        ,0 AS ANSWER_CNT
+	            ,0 AS FILE_CHK 
+	            ,0 AS FILE_CHK2 
+	            ,NT.SUBJECT_BBS_ID
+	            ,NT.HIST_TY
+	            ,TO_CHAR(NT.HIST_DATE,'YY.MM.DD') HIST_DATE
+		    	,NT.ORIGNL_CREAT_DT
+	            ,NT.TRNSFER_UPDT_DT
+	            ,NT.UPDT_DT
+	            ,NTT_DTRN
+	            ,NT.NTT_ANNYMTY_USE_AT
+	            
+		    FROM
+		    	TCO_NA_NTT_HIST NT
+	        WHERE NT.HIST_TY IN ('D','M')
+	        AND NT.BBS_ID = #{bbsId}
+	        AND (BBS_ID, NTT_SN, HIST_SEQ) IN (
+				    SELECT BBS_ID, NTT_SN, MAX(HIST_SEQ)
+				    FROM TCO_NA_NTT_HIST
+				    WHERE BBS_ID = #{bbsId}
+				    GROUP BY NTT_SN, BBS_ID
+				)
+	      
+          <if test="@MybatisUtils@isNotEmpty(searchValue)">
+                <choose>
+                <when test="searchType.equals('all')">
+            AND ( NT.NTT_SJ LIKE '%'||#{searchValue}||'%' OR INSTR(NT.NTT_CN,#{searchValue}) > 0 )
+                </when>
+                <when test="searchType.equals('sj')">
+            AND NT.NTT_SJ LIKE '%'||#{searchValue}||'%'
+                </when>
+                <when test="searchType.equals('cn')">
+            AND INSTR(NT.NTT_CN,#{searchValue}) > 0
+                </when>
+                <when test="searchType.equals('nm')">
+            AND NT.REG_NM LIKE '%'||#{searchValue}||'%'
+                </when>
+                <otherwise>
+                    <include refid="selectNttListSearchType" /> 
+                </otherwise>
+                </choose>
+            </if>
+	        <if test="@MybatisUtils@isNotEmpty(confmUseAt)">
+	    	  <if test='confmUseAt == "Y" '>	
+		    	<if test="@MybatisUtils@isNotEmpty(manageAt)">
+		    		<if test='manageAt == "N" '>
+		    		AND NT.CONFM_AT = 'Y'
+		    		</if>
+		    		<if test='manageAt == "Y" '>
+		    		AND ( NT.CONFM_AT IN ( 'Y' , 'N') OR NT.CONFM_AT IS NULL )
+		    		</if>
+		    	</if>
+		    	<![CDATA[
+        		 	AND ( ( NT.CONFM_BEGIN_DT >= #{confmBeginDt} AND NT.CONFM_BEGIN_DT <= #{confmEndDt} ) 
+                      		OR ( NT.CONFM_END_DT >= #{confmBeginDt} AND NT.CONFM_END_DT <= #{confmEndDt} ) ) 
+                  ]]>
+              </if>
+	    	</if>
+	    	
+		   </if>
+		   
+		   ) A
+		  <choose>
+		  	<when test='@MybatisUtils@isNotEmpty(viewCheck) and viewCheck =="A"'>
+			  	 ORDER BY
+	 	    	 A.NTT_RDCNT ASC
+		  	</when>
+		  	<when test='@MybatisUtils@isNotEmpty(viewCheck) and viewCheck =="D"'>
+			  	 ORDER BY
+	 	    	 A.NTT_RDCNT DESC
+		  	</when>
+		  	<when test='@MybatisUtils@isNotEmpty(nttUniqueAt) and nttUniqueAt =="Y"'>
+			  	 ORDER BY
+	 	    	 A.NTT_UNIQUE_SN DESC
+		  	</when>
+		  	<otherwise>
+  			    ORDER BY
+    			A.REG_DT DESC
+		  	</otherwise>
+		  </choose>
+	   
+	</sql>
+	
+	<!-- 게시물 리스트 조회 -->
+    <select id="selectNttList" parameterType="map" resultMap="clobMap">
+	    <include refid="selectNttList" />
+    </select>
+	
+	<!-- 게시물 리스트 조회(페이징) -->
+    <select id="selectNttListPaging" parameterType="map" resultMap="clobMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,rownum as rsn
+        		,CASE WHEN ROWNUM = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectNttList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 게시물 리스트 조회(페이징 전체 카운트) -->
+    <select id="selectNttListPagingCount" parameterType="map" resultType="int">
+    	SELECT
+	    	COUNT(*)
+	    FROM
+	    	TCO_NA_NTT_MANAGE_ADD_SCH
+	    WHERE
+	    	BBS_ID = #{bbsId}
+	    	AND NTT_USE_AT = 'Y'
+	    	AND UPPER_NTT_SN = 0
+            
+         
+	    	<!-- 주제별게시판 리스트 가져오기 -->        
+            <if test="@MybatisUtils@isNotEmpty(subjectBbsId)">
+                AND NT.SUBJECT_BBS_ID = #{subjectBbsId}
+            </if>
+            
+	    	<if test="@MybatisUtils@isNotEmpty(confmUseAt)">
+	    	  <if test='confmUseAt == "Y" '>	
+		    	<if test="@MybatisUtils@isNotEmpty(manageAt)">
+		    		<if test='manageAt == "N" '>
+		    		AND CONFM_AT = 'Y'
+		    		</if>
+		    		<if test='manageAt == "Y" '>
+		    		AND ( CONFM_AT IN ( 'Y' , 'N') OR CONFM_AT IS NULL )
+		    		</if>
+		    	</if>
+		    	<![CDATA[
+        		 	AND ( ( CONFM_BEGIN_DT >= #{confmBeginDt} AND CONFM_BEGIN_DT <= #{confmEndDt} ) 
+                      		OR ( CONFM_END_DT >= #{confmBeginDt} AND CONFM_END_DT <= #{confmEndDt} ) ) 
+                  ]]>
+              </if>
+	    	</if>
+	    	
+	    	<if test="@MybatisUtils@isNotEmpty(nttSttus)">
+	    	AND NTT_STTUS = #{nttSttus}
+	    	</if>
+	    	<include refid="selectNttAddQry" /> 
+	    	<if test="@MybatisUtils@isNotEmpty(searchValue)">
+	    		<choose>
+		    	<when test="searchType.equals('all')">
+		    AND ( NTT_SJ LIKE '%'||#{searchValue}||'%' OR INSTR(NTT_CN,#{searchValue}) > 0 )
+		    	</when>
+		    	<when test="searchType.equals('sj')">
+		    AND NTT_SJ LIKE '%'||#{searchValue}||'%'
+		    	</when>
+		    	<when test="searchType.equals('cn')">
+		    AND INSTR(NTT_CN,#{searchValue}) > 0
+		    	</when>
+		    	<when test="searchType.equals('nm')">
+		    AND REG_NM LIKE '%'||#{searchValue}||'%'
+		    	</when>
+		    	<otherwise>
+		    		<include refid="selectNttListSearchType" /> 
+		    	</otherwise>
+		    	</choose>
+	    	</if>
+	    	<include refid="selectNoticeNttNormalNttSearch" />
+			<if test="@MybatisUtils@isNotEmpty(excpClsdrMberId)">	    	
+		    AND (CLSDR_AT = 'N' OR REG_ID = #{excpClsdrMberId})
+		    </if>	    	
+    </select>
+    
+    <!-- 답글 게시물 리스트 sql -->
+	<sql id="selectReplyNttList" >
+    	SELECT 
+			    LEVEL,
+			  	NA.NTT_SN,
+			  	NA.BBS_ID,			  		 
+	<![CDATA[
+				REPLACE(LPAD('[RE]', 4 * (LEVEL - 1)), ' ', '&nbsp;') || NA.NTT_SJ AS NTT_SJ,
+    ]]>
+				NA.NTT_CN,
+				NA.REG_ID,
+				<!-- <choose>
+					<when test='annymtyUseAt == "Y"'>
+				'***' AS REG_NM, 	
+					</when>
+					<otherwise> -->
+				NA.REG_NM,
+				<!-- 	</otherwise>
+				</choose> -->
+				NA.REG_IP,
+				NA.REG_DT,
+                TO_CHAR(NA.REG_DT, 'YYYYMMDDHH24MISS')        AS  REG_DATE,
+				NA.NTT_RDCNT,
+				NA.NTT_OPPS_CO,
+				NA.NTT_APPRVL_CO,
+				NA.NTT_STTUS,
+				NA.NTT_USE_AT,
+				NA.SECRET_AT,
+				NA.SMS_AT,
+				NA.EMAIL_AT,
+				NA.NOTICE_AT,
+				NA.NOTICE_BEGIN_DT,
+				NA.NOTICE_END_DT,
+				NA.CLSDR_AT,
+				NA.CONFM_AT,
+				TO_CHAR(NA.CONFM_BEGIN_DT, 'YYYY/MM/DD') AS CONFM_BEGIN_DT,
+				TO_CHAR(NA.CONFM_END_DT, 'YYYY/MM/DD') AS CONFM_END_DT,
+				NA.CONFM_MBER_ID,
+				NA.CONFM_MBER_NM,
+				NA.ORIGNL_CREAT_DT,
+				NA.TRNSFER_UPDT_DT,
+				NA.UPDT_DT,
+				TO_CHAR(NA.CONFM_DT, 'YYYY/MM/DD') AS CONFM_DT,
+				( SELECT COUNT(*) FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE NF.NTT_SN = NA.NTT_SN )  AS FILE_CHK,
+	    	    ( SELECT COUNT(*) FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE NF.NTT_SN = NA.NOTICE_UPPER_SN)  AS FILE_CHK2 
+		 FROM   TCO_NA_NTT_MANAGE_ADD_SCH NA, (SELECT MIN(UPPER_NTT_SN) AS UPPER_NTT_SN FROM TCO_NA_NTT_MANAGE_ADD_SCH WHERE BBS_ID = #{bbsId} AND NTT_USE_AT = 'Y') MUSN
+	    WHERE   1=1
+		  AND   NA.BBS_ID = #{bbsId}
+		  AND   NA.NTT_USE_AT = 'Y'
+    
+    	<if test="@MybatisUtils@isNotEmpty(nttSttus)">
+	      AND  NA.NTT_STTUS = #{nttSttus}
+	    </if>
+	    <if test="@MybatisUtils@isNotEmpty(subjectId)">
+	      AND NA.SUBJECT_BBS_ID = #{subjectId}
+	    </if>
+	     <if test="@MybatisUtils@isNotEmpty(searchValue)">
+	     <choose>
+		 <when test="searchType.equals('all')">
+		  AND ( NA.NTT_SJ LIKE '%'||#{searchValue}||'%' OR INSTR(NA.NTT_CN,#{searchValue}) > 0 )
+		 </when>
+		 <when test="searchType.equals('sj')">
+		  AND  NA.NTT_SJ LIKE '%'||#{searchValue}||'%'
+		 </when>
+		 <when test="searchType.equals('cn')">
+		  AND  INSTR(NA.NTT_CN,#{searchValue}) > 0
+		 </when>
+		 <when test="searchType.equals('nm')">
+		  AND  NA.REG_NM LIKE '%'||#{searchValue}||'%'
+		  </when>
+		  <otherwise>
+		   <include refid="selectNttListSearchType" /> 
+		   </otherwise>
+		  </choose>
+	    </if>
+	    
+	     <if test="@MybatisUtils@isNotEmpty(confmUseAt)">
+	    	  <if test='confmUseAt == "Y" '>	
+		    	<if test="@MybatisUtils@isNotEmpty(manageAt)">
+		    		<if test='manageAt == "N" '>
+		    		AND NA.CONFM_AT = 'Y'
+		    		</if>
+		    		<if test='manageAt == "Y" '>
+		    		AND ( NA.CONFM_AT IN ( 'Y' , 'N') OR NA.CONFM_AT IS NULL )
+		    		</if>
+		    	</if>
+		    	<![CDATA[
+        		 	AND ( ( NA.CONFM_BEGIN_DT >= #{confmBeginDt} AND NA.CONFM_BEGIN_DT <= #{confmEndDt} ) 
+                      		OR ( NA.CONFM_END_DT >= #{confmBeginDt} AND NA.CONFM_END_DT <= #{confmEndDt} ) ) 
+                  ]]>
+              </if>
+	    </if>
+	    
+	    <include refid="selectNoticeNttNormalNttSearchNA" /> 
+		<if test="@MybatisUtils@isNotEmpty(excpClsdrNtt)">	    	
+          AND NA.CLSDR_AT = 'N'
+          AND NA.NTT_SN NOT IN ( 
+                                            SELECT NTT_SN 
+                                              FROM TCO_NA_NTT_MANAGE_ADD_SCH 
+                                             WHERE 1 = 1
+                                               AND BBS_ID = #{bbsId}
+                                               AND NTT_USE_AT = 'Y' 
+                                        START WITH BBS_ID = #{bbsId} AND NTT_USE_AT = 'Y' AND UPPER_NTT_SN = MUSN.UPPER_NTT_SN 
+                                               AND CLSDR_AT = 'Y'
+                                  CONNECT BY PRIOR NTT_SN = UPPER_NTT_SN AND BBS_ID = #{bbsId} AND NTT_USE_AT = 'Y'
+                               )  
+	    </if>
+		<if test="@MybatisUtils@isNotEmpty(excpClsdrMberId)">	    	
+          AND NA.NTT_SN NOT IN ( 
+		                                    SELECT NTT_SN 
+		                                      FROM TCO_NA_NTT_MANAGE_ADD_SCH 
+		                                     WHERE 1 = 1
+		                                       AND BBS_ID = #{bbsId}
+		                                       AND NTT_USE_AT = 'Y' 
+		                                START WITH BBS_ID = #{bbsId} AND NTT_USE_AT = 'Y' AND UPPER_NTT_SN = MUSN.UPPER_NTT_SN  
+		                                       AND REG_ID != #{excpClsdrMberId}
+		                                       AND CLSDR_AT = 'Y'                                                         
+		                          CONNECT BY PRIOR NTT_SN = UPPER_NTT_SN AND BBS_ID = #{bbsId} AND NTT_USE_AT = 'Y'
+                               )
+          AND NA.NTT_SN NOT IN ( 
+		                                    SELECT NTT_SN 
+		                                      FROM TCO_NA_NTT_MANAGE_ADD_SCH 
+		                                     WHERE 1 = 1
+		                                       AND BBS_ID = #{bbsId}
+		                                	   AND UPPER_NTT_SN != 0
+		                                       AND REG_ID != #{excpClsdrMberId}
+		                                       AND CLSDR_AT = 'Y'                                                         
+                               ) 
+	    </if>	    
+    	<include refid="andNtcePd"></include>
+	START WITH NA.BBS_ID = #{bbsId} AND NA.NTT_USE_AT = 'Y' AND NA.UPPER_NTT_SN = MUSN.UPPER_NTT_SN
+	CONNECT BY PRIOR NA.NTT_SN = NA.UPPER_NTT_SN AND NA.BBS_ID = #{bbsId} AND NA.NTT_USE_AT ='Y' 
+	ORDER SIBLINGS BY NA.REG_DT DESC
+	</sql>
+	
+	<!-- 답글 게시물 리스트 조회(페이징) -->
+    <select id="selectReplyNttListPaging" parameterType="map" resultMap="clobMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,rownum as rsn
+        		,CASE WHEN ROWNUM = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectReplyNttList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 답글 게시물 리스트 조회(페이징 전체 카운트) -->
+    <select id="selectReplyNttListPagingCount" parameterType="map" resultType="int">
+    	SELECT
+	    	COUNT(*)
+	    FROM
+	    	TCO_NA_NTT_MANAGE_ADD_SCH NT
+	    WHERE
+	    	BBS_ID = #{bbsId}
+	    	AND NTT_USE_AT = 'Y'
+	    	<if test="@MybatisUtils@isNotEmpty(nttSttus)">
+	    	AND NTT_STTUS = #{nttSttus}
+	    	</if>
+	    	<if test="@MybatisUtils@isNotEmpty(searchValue)">
+	    		<choose>
+		    	<when test="searchType.equals('all')">
+		    AND ( NTT_SJ LIKE '%'||#{searchValue}||'%' OR INSTR(NTT_CN,#{searchValue}) > 0 )
+		    	</when>
+		    	<when test="searchType.equals('sj')">
+		    AND NTT_SJ LIKE '%'||#{searchValue}||'%'
+		    	</when>
+		    	<when test="searchType.equals('cn')">
+		    AND INSTR(NTT_CN,#{searchValue}) > 0
+		    	</when>
+		    	<when test="searchType.equals('nm')">
+		    AND REG_NM LIKE '%'||#{searchValue}||'%'
+		    	</when>
+		    	<otherwise>
+		    		<include refid="selectNttListSearchType" /> 
+		    	</otherwise>
+		    	</choose>
+	    	</if>
+
+	    	 <include refid="selectNoticeNttNormalNttSearch" /> 
+	    	  
+	    	  <if test="@MybatisUtils@isNotEmpty(confmUseAt)">
+	    	  <if test='confmUseAt == "Y" '>	
+		    	<if test="@MybatisUtils@isNotEmpty(manageAt)">
+		    		<if test='manageAt == "N" '>
+		    		AND NT.CONFM_AT = 'Y'
+		    		</if>
+		    		<if test='manageAt == "Y" '>
+		    		AND ( NT.CONFM_AT IN ( 'Y' , 'N') OR NT.CONFM_AT IS NULL )
+		    		</if>
+		    	</if>
+		    	<![CDATA[
+        		 	AND ( ( NT.CONFM_BEGIN_DT >= #{confmBeginDt} AND NT.CONFM_BEGIN_DT <= #{confmEndDt} ) 
+                      		OR ( NT.CONFM_END_DT >= #{confmBeginDt} AND NT.CONFM_END_DT <= #{confmEndDt} ) ) 
+                  ]]>
+              </if>
+	    	</if>
+	    	
+		    <if test="@MybatisUtils@isNotEmpty(excpClsdrNtt)">	    	
+              AND CLSDR_AT = 'N'
+              AND NTT_SN NOT IN ( 
+                                                SELECT NTT_SN 
+                                                  FROM TCO_NA_NTT_MANAGE_ADD_SCH 
+                                                 WHERE 1 = 1
+                                                   AND BBS_ID = #{bbsId}
+                                            START WITH UPPER_NTT_SN = 0 
+                                                   AND CLSDR_AT = 'Y'
+                                      CONNECT BY PRIOR NTT_SN = UPPER_NTT_SN
+                                 )  
+	        </if>
+		    <if test="@MybatisUtils@isNotEmpty(excpClsdrMberId)">	    	
+	          AND NTT_SN NOT IN ( 
+                                                SELECT NTT_SN 
+                                                  FROM TCO_NA_NTT_MANAGE_ADD_SCH 
+                                                 WHERE 1 = 1
+                                                   AND BBS_ID = #{bbsId}
+                                            START WITH UPPER_NTT_SN = 0 
+                                                   AND REG_ID != #{excpClsdrMberId}
+                                                   AND CLSDR_AT = 'Y'                                                         
+                                      CONNECT BY PRIOR NTT_SN = UPPER_NTT_SN
+	                            )
+	          AND NTT_SN NOT IN ( 
+                                                SELECT NTT_SN 
+                                                  FROM TCO_NA_NTT_MANAGE_ADD_SCH 
+                                                 WHERE 1 = 1
+                                                   AND BBS_ID = #{bbsId}
+                                            	   AND UPPER_NTT_SN != 0 
+                                                   AND REG_ID != #{excpClsdrMberId}
+                                                   AND CLSDR_AT = 'Y'                                                         
+	                            ) 
+	        </if>
+	    	
+	START WITH UPPER_NTT_SN = 0
+	CONNECT BY PRIOR NTT_SN = UPPER_NTT_SN
+	AND NTT_USE_AT ='Y'
+	ORDER SIBLINGS BY REG_DT DESC
+    </select>
+    
+    <!-- 답글 리스트 조회 -->
+    <select id="selectReplyNttList" parameterType="map" resultMap="clobMap">
+	    <include refid="selectReplyNttList" />
+    </select>
+    
+    <!-- 게시물 내용 조회 ( FAQ )-->
+    <select id="selectNttCnInfo" parameterType="map" resultMap="clobMap">
+	    SELECT NT.NTT_CN
+	          ,BM.EDITR_USE_AT    	
+ 	      FROM TCO_NA_NTT_MANAGE_ADD_SCH NT, TAP_BM_BBS_MANAGE BM
+	     WHERE NT.BBS_ID = BM.BBS_ID
+	       AND NTT_SN = #{nttSn}
+    </select>
+    
+    	<!-- 승인여부 조회 리스트 sql -->
+	<sql id="selectConfmAtSql" >
+    	SELECT
+	    	 NT.BBS_ID
+			,NT.NTT_SN
+			,NT.NTT_SJ
+			,NT.REG_ID				
+			<!-- <choose>
+				<when test='annymtyUseAt == "Y"'>
+			,'***' AS REG_NM 	
+				</when>
+				<otherwise> -->
+			,NT.REG_NM
+			<!-- 	</otherwise>
+			</choose> -->
+			,NT.REG_IP
+			,NT.REG_DT
+			,NT.CONFM_AT
+			,TO_CHAR(NT.CONFM_BEGIN_DT, 'YYYY/MM/DD') AS CONFM_BEGIN_DT
+			,TO_CHAR(NT.CONFM_END_DT, 'YYYY/MM/DD') AS CONFM_END_DT
+			,NT.CONFM_MBER_ID
+			,NT.CONFM_MBER_NM
+			,TO_CHAR(NT.CONFM_DT, 'YYYY/MM/DD') AS CONFM_DT
+	    	,NT.ORIGNL_CREAT_DT
+            ,NT.TRNSFER_UPDT_DT
+            ,NT.UPDT_DT			 
+	    FROM
+	    	TCO_NA_NTT_MANAGE_ADD_SCH NT, TAP_BM_BBS_MANAGE BM
+	    WHERE
+	    	NT.BBS_ID = BM.BBS_ID
+	    AND
+	    	NT.REG_ID = #{mberId}
+	    AND
+	    	BM.BBS_ID = #{bbsId}
+		AND
+			BM.CONFM_USE_AT = 'Y'
+       	AND
+       		<![CDATA[
+       		 ( ( NT.CONFM_BEGIN_DT >= #{confmBeginDt} AND NT.CONFM_BEGIN_DT <= #{confmEndDt} ) 
+                  OR ( NT.CONFM_END_DT >= #{confmBeginDt} AND NT.CONFM_END_DT <= #{confmEndDt} ) ) 
+	    	]]>
+	    	
+	    	<if test="@MybatisUtils@isNotEmpty(searchValue)">
+	    		<choose>
+		    	<when test="searchType.equals('all')">
+		    AND ( NT.NTT_SJ LIKE '%'||#{searchValue}||'%' OR INSTR(NT.NTT_CN,#{searchValue}) > 0 )
+		    	</when>
+		    	<when test="searchType.equals('sj')">
+		    AND NT.NTT_SJ LIKE '%'||#{searchValue}||'%'
+		    	</when>
+		    	<when test="searchType.equals('cn')">
+		    AND INSTR(NT.NTT_CN,#{searchValue}) > 0
+		    	</when>
+		    	<when test="searchType.equals('nm')">
+		    AND NT.REG_NM LIKE '%'||#{searchValue}||'%'
+		    	</when>
+		    	<otherwise>
+		    		<include refid="selectNttListSearchType" /> 
+		    	</otherwise>
+		    	</choose>
+	    	</if>
+	</sql>
+	
+	<!-- 승인여부 리스트 조회 -->
+    <select id="selectConfmAtList" parameterType="map" resultMap="clobMap">
+	    <include refid="selectConfmAtSql" />
+	     ORDER BY
+	    	NT.REG_DT DESC
+    </select>
+	
+	<!-- 승인여부 리스트 조회(페이징) -->
+    <select id="selectConfmAtListPaging" parameterType="map" resultMap="clobMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,rownum as rsn
+        		,CASE WHEN ROWNUM = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectConfmAtSql" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 승인여부 리스트 조회(페이징 전체 카운트) -->
+    <select id="selectConfmAtListPagingCount" parameterType="map" resultType="int">
+    	SELECT
+	    	COUNT(*)
+	    FROM
+	    	( <include refid="selectConfmAtSql" />  ) A
+    </select>
+	 
+    <!-- 게시물 단건 조회 -->
+    <select id="selectNttInfo" parameterType="map" resultMap="clobMap">
+	    SELECT
+	    	*
+	    FROM
+	    	TCO_NA_NTT_MANAGE_ADD_SCH
+	    WHERE 
+	    	NTT_SN = #{nttSn}
+	      AND NTT_USE_AT = 'Y'
+    </select>
+    
+    <!-- 게시물 추가항목 조회 -->
+    <select id="selectNttAditList" parameterType="map" resultType="egovMap">
+	    SELECT
+	    	*
+	    FROM
+	    	TCO_NA_NTT_ADIT
+	    WHERE
+	    	NTT_SN = #{nttSn}
+	    ORDER BY
+	    	NTT_ADIT_SN
+    </select>
+    
+    <!-- (사진, 갤러리, 동영상 )  게시물 리스트 sql -->
+	<sql id="selectNttTyList" >
+    	SELECT              
+	    	 NT.BBS_ID
+			,NT.NTT_SN
+			,NT.UPPER_NTT_SN
+			,NT.NTT_SJ
+			<if test="@MybatisUtils@isNotEmpty(bbsTy) and bbsTy != 'PIC'">
+			,NT.NTT_CN
+			</if>
+			,NT.REG_ID				
+			<!-- <choose>
+				<when test='annymtyUseAt == "Y"'>
+			,'***' AS REG_NM 	
+				</when>
+				<otherwise> -->
+			,NT.REG_NM
+			<!-- 	</otherwise>
+			</choose> -->
+			,NT.REG_IP
+			,NT.REG_DT
+			,NT.NTT_RDCNT
+			,NT.NTT_OPPS_CO
+			,NT.NTT_APPRVL_CO
+			,NT.NTT_STTUS
+			,NT.NTT_USE_AT
+			,NT.SECRET_AT
+			,NT.SMS_AT
+			,NT.EMAIL_AT
+			,NT.NOTICE_AT
+			,NT.NOTICE_BEGIN_DT
+			,NT.NOTICE_END_DT
+			,NT.ADIT_COL1
+			,NT.ADIT_COL2
+			,NT.ADIT_COL3
+			,NT.ADIT_COL4
+			,NT.ADIT_COL5
+			,NT.ADIT_COL6
+			,NT.ADIT_COL7
+			,NT.ADIT_COL8
+			,NT.ADIT_COL9
+			,NT.ADIT_COL10
+			,NT.CLSDR_AT
+			,NTT_UNIQUE_SN
+			,NT.CONFM_AT
+			,TO_CHAR(NT.CONFM_BEGIN_DT, 'YYYY/MM/DD') AS CONFM_BEGIN_DT
+			,TO_CHAR(NT.CONFM_END_DT, 'YYYY/MM/DD') AS CONFM_END_DT
+			,NT.CONFM_MBER_ID
+			,NT.CONFM_MBER_NM
+            ,NT.SUBJECT_BBS_ID
+            ,NT.TRNSFER_UPDT_DT
+            ,NT.NTT_ANNYMTY_USE_AT
+	    	,( SELECT COUNT(*) FROM TCO_NA_NTT_ANSWER_ADD_SCH AN WHERE AN.NTT_SN = NT.NTT_SN AND AN.ANSWER_USE_AT = 'Y' ) AS ANSWER_CNT
+            ,NVL(( SELECT THUMB_FILPTH FROM TCO_NA_NTT_FILE_ADD_SCH WHERE NTT_SN = NT.NTT_SN AND FILE_TY = 'img' 
+                   AND FILE_SN IN (SELECT MIN(FILE_SN) FROM TCO_NA_NTT_FILE_ADD_SCH WHERE NTT_SN = NT.NTT_SN AND FILE_TY = 'img') ), '') AS THUMB_FILPTH  
+            ,NVL(( SELECT FLPTH FROM TCO_NA_NTT_FILE_ADD_SCH WHERE NTT_SN = NT.NTT_SN AND FILE_TY = 'img' 
+                   AND FILE_SN IN (SELECT MIN(FILE_SN) FROM TCO_NA_NTT_FILE_ADD_SCH WHERE NTT_SN = NT.NTT_SN AND FILE_TY = 'img') ), '') AS FLPTH
+	    FROM
+	    	TCO_NA_NTT_MANAGE_ADD_SCH NT 
+	    WHERE
+	    	NT.BBS_ID = #{bbsId}
+	    	AND NT.NTT_USE_AT = 'Y'
+	    	<if test="@MybatisUtils@isNotEmpty(nttSttus)">
+	    	AND NT.NTT_STTUS = #{nttSttus}
+	    	</if>
+	    	<if test="@MybatisUtils@isNotEmpty(searchValue)">
+	    		<choose>
+		    	<when test="searchType.equals('all')">
+		    AND ( NT.NTT_SJ LIKE '%'||#{searchValue}||'%' OR INSTR(NT.NTT_CN,#{searchValue}) > 0 )
+		    	</when>
+		    	<when test="searchType.equals('sj')">
+		    AND NT.NTT_SJ LIKE '%'||#{searchValue}||'%'
+		    	</when>
+		    	<when test="searchType.equals('cn')">
+		    AND INSTR(NT.NTT_CN,#{searchValue}) > 0
+		    	</when>
+		    	<when test="searchType.equals('nm')">
+		    AND NT.REG_NM LIKE '%'||#{searchValue}||'%'
+		    	</when>
+		    	<otherwise>
+		    		<if test="searchType.equals('ADIT_COL1')">
+		    AND NT.ADIT_COL1 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL2')">
+		    AND NT.ADIT_COL2 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL3')">
+		    AND NT.ADIT_COL3 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL4')">
+		    AND NT.ADIT_COL4 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL5')">
+		    AND NT.ADIT_COL5 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL6')">
+		    AND NT.ADIT_COL6 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL7')">
+		    AND NT.ADIT_COL7 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL8')">
+		    AND NT.ADIT_COL8 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL9')">
+		    AND NT.ADIT_COL9 LIKE '%'||#{searchValue}||'%'
+		    		</if>
+		    		<if test="searchType.equals('ADIT_COL10')">
+		    AND NT.ADIT_COL10 LIKE '%'||#{searchValue}||'%'
+		    		</if>	
+		    	</otherwise>
+		    	</choose>
+	    	</if>
+            
+            <!-- 주제별게시판 리스트 가져오기 -->        
+            <if test="@MybatisUtils@isNotEmpty(subjectBbsId)">
+            AND SUBJECT_BBS_ID = #{subjectBbsId}
+            </if>
+	    	
+			<include refid="selectNoticeNttNormalNttSearchNT" /> 
+	    	
+	    	<if test="@MybatisUtils@isNotEmpty(confmUseAt)">
+	    	  <if test='confmUseAt == "Y" '>	
+		    	<if test="@MybatisUtils@isNotEmpty(manageAt)">
+		    		<if test='manageAt == "N" '>
+		    		AND NT.CONFM_AT = 'Y'
+		    		</if>
+		    		<if test='manageAt == "Y" '>
+		    		AND ( NT.CONFM_AT IN ( 'Y' , 'N') OR NT.CONFM_AT IS NULL )
+		    		</if>
+		    	</if>
+		    	<![CDATA[
+        		 	AND ( ( NT.CONFM_BEGIN_DT >= #{confmBeginDt} AND NT.CONFM_BEGIN_DT <= #{confmEndDt} ) 
+                      		OR ( NT.CONFM_END_DT >= #{confmBeginDt} AND NT.CONFM_END_DT <= #{confmEndDt} ) ) 
+                  ]]>
+              </if>
+	    	</if>
+	    	
+			<if test="@MybatisUtils@isNotEmpty(excpClsdrMberId)">	    	
+			AND (NT.CLSDR_AT = 'N' OR NT.REG_ID = #{excpClsdrMberId})
+			</if>
+			<include refid="andNtcePd"></include>	    	
+	    ORDER BY
+	    	NT.REG_DT DESC
+	</sql>
+	
+	<!-- (사진, 갤러리, 동영상 ) 게시물 리스트 조회(페이징) -->
+    <select id="selectNttTyListPaging" parameterType="map" resultMap="clobMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,rownum as rsn
+        		,CASE WHEN ROWNUM = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectNttTyList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- (사진, 갤러리, 동영상 ) 게시물 리스트 조회(페이징 전체 카운트) -->
+    <select id="selectNttTyListPagingCount" parameterType="map" resultType="int">
+    	SELECT
+	    	COUNT(*)
+	     FROM (
+	     <include refid="selectNttTyList" /> 
+	     ) PO
+    </select>
+    
+    <!-- (사진, 갤러리, 동영상 ) 게시물 리스트 조회 -->
+    <select id="selectNttTyList" parameterType="map" resultMap="clobMap">
+	    <include refid="selectNttTyList" />
+    </select>
+    
+    <!-- 게시물 등록 -->
+    <insert id="insertNttInfo" parameterType="map" >
+    	INSERT INTO
+    	TCO_NA_NTT_MANAGE_ADD_SCH
+    	(
+    		BBS_ID
+			,NTT_SN
+			,UPPER_NTT_SN
+			,NTT_SJ
+			,NTT_CN
+			,REG_ID
+			,REG_NM
+			,REG_IP
+			,REG_DT
+			,NTT_RDCNT
+			,NTT_OPPS_CO
+			,NTT_APPRVL_CO
+			,NTT_STTUS
+			,NTT_USE_AT
+			,SECRET_AT
+			,SMS_AT
+			,EMAIL_AT
+			,NOTICE_AT
+			,NOTICE_BEGIN_DT
+			,NOTICE_END_DT
+			,ADIT_COL1
+			,ADIT_COL2
+			,ADIT_COL3
+			,ADIT_COL4
+			,ADIT_COL5
+			,ADIT_COL6
+			,ADIT_COL7
+			,ADIT_COL8
+			,ADIT_COL9
+			,ADIT_COL10
+			,CLSDR_AT
+			,NTT_UNIQUE_SN
+			,CONFM_AT
+			,CONFM_BEGIN_DT
+			,CONFM_END_DT
+			,CONFM_MBER_ID
+			,CONFM_MBER_NM
+			,CONFM_DT
+			,SUBJECT_BBS_ID
+			,IMGFL_AT
+			,ORIGNL_CREAT_DT
+			,NOTICE_TRGET_SE
+			,NOTICE_APPLC_AREA
+			,NOTICE_UPPER_SN
+			,IMGFL_LC
+			,NTCE_BGNDE
+			,NTCE_ENDDE
+			,NOTICE_SYS_FOND
+			,NTT_ANNYMTY_USE_AT
+    	) VALUES (
+    		#{bbsId}
+    		,#{nttSn}
+    		,NVL(#{upperNttSn},0)
+    		,#{nttSj}
+    		,#{nttCn}
+    		,#{regId}
+    		,#{regNm}
+    		,#{regIp}
+    		<choose>
+    			<when test="@MybatisUtils@isNotEmpty(nttNoticeWdtbDt)">
+    				,#{regDt}
+    			</when>
+    			<otherwise>
+    				,CURRENT_TIMESTAMP
+    			</otherwise>
+    		</choose>
+    		
+    		,0
+    		,0
+    		,0
+    		,'W'
+    		,'Y'
+    		,#{secretAt}
+    		,#{smsAt}
+    		,#{emailAt}
+    		,#{noticeAt}
+    		,(SELECT CASE WHEN LENGTH(#{noticeBeginDt}) >= 10 THEN 
+				TO_DATE(substring(#{noticeBeginDt} from 1 for 10),'YYYY/MM/DD')
+				ELSE NULL END)
+			,(SELECT CASE WHEN LENGTH(#{noticeEndDt}) >= 10 THEN 
+				TO_DATE(substring(#{noticeEndDt} from 1 for 10),'YYYY/MM/DD')
+				ELSE NULL END)
+    		,#{aditCol1}
+    		,#{aditCol2}
+    		,#{aditCol3}
+    		,#{aditCol4}
+    		,#{aditCol5}
+    		,#{aditCol6}
+    		,#{aditCol7}
+    		,#{aditCol8}
+    		,#{aditCol9}
+    		,#{aditCol10}
+    		,#{clsdrAt}
+    		,#{nttUniqueSn}
+    		,#{confmAt}
+			,#{confmBeginDt}
+			,#{confmEndDt}
+			,#{confmMberId}
+			,#{confmMberNm}
+			,TO_DATE(#{confmDt}, 'YYYY/MM/DD')
+			 ,#{subjectBbsId}
+			,#{imgflAt} 
+			,CURRENT_TIMESTAMP
+			,#{noticeTrgetSe}
+			,#{noticeApplcArea}
+			,#{noticeUpperSn}
+			,#{imgflLc}
+			,TO_DATE(#{ntce_bgnde}, 'YYYY/MM/DD')
+			,TO_DATE(#{ntce_endde}, 'YYYY/MM/DD')
+			,#{noticeSysFond}
+			,'N'
+    	)	
+    </insert>  
+    
+    <!-- 게시물 승인 -->
+    <update id="updateNttConfmAt" parameterType="map" >
+    	UPDATE
+    		TCO_NA_NTT_MANAGE_ADD_SCH
+    	SET
+			 CONFM_AT = #{confmAt},
+			 CONFM_MBER_ID = #{confmMberId},
+			 CONFM_MBER_NM = #{confmMberNm},
+			 CONFM_DT = CURRENT_TIMESTAMP
+			 <if test="confmAt.equals('R')">
+			 NTT_USE_AT = 'N'
+			 </if>
+    	WHERE
+    		NTT_SN = #{nttSn}
+    </update> 
+    
+    <!-- 게시물 수정 -->
+    <update id="updateNttInfo" parameterType="map" >
+    	UPDATE
+    		TCO_NA_NTT_MANAGE_ADD_SCH
+    	SET
+			NTT_SJ = #{nttSj}
+			,NTT_CN = #{nttCn}
+			,SECRET_AT = #{secretAt}
+			,SMS_AT = #{smsAt}
+			,EMAIL_AT = #{emailAt}
+			,NOTICE_AT = #{noticeAt}
+    		,NOTICE_BEGIN_DT = (SELECT CASE WHEN LENGTH(#{noticeBeginDt}) >= 10 THEN 
+				TO_DATE(substring(#{noticeBeginDt} from 1 for 10),'YYYY/MM/DD')
+				ELSE NULL END)
+			,NOTICE_END_DT = (SELECT CASE WHEN LENGTH(#{noticeEndDt}) >= 10 THEN 
+				TO_DATE(substring(#{noticeEndDt} from 1 for 10),'YYYY/MM/DD')
+				ELSE NULL END)
+			,ADIT_COL1 = #{aditCol1}
+			,ADIT_COL2 = #{aditCol2}
+			,ADIT_COL3 = #{aditCol3}
+			,ADIT_COL4 = #{aditCol4}
+			,ADIT_COL5 = #{aditCol5}
+			,ADIT_COL6 = #{aditCol6}
+			,ADIT_COL7 = #{aditCol7}
+			,ADIT_COL8 = #{aditCol8}
+			,ADIT_COL9 = #{aditCol9}
+			,ADIT_COL10 = #{aditCol10}
+			,CLSDR_AT = #{clsdrAt}
+			,IMGFL_AT = #{imgflAt}
+			,UPDT_DT = CURRENT_TIMESTAMP
+			,NOTICE_TRGET_SE = #{noticeTrgetSe} 
+			,NOTICE_APPLC_AREA = #{noticeApplcArea}
+			,NOTICE_UPPER_SN = #{noticeUpperSn}
+			,IMGFL_LC = #{imgflLc}
+			,NTCE_BGNDE = TO_DATE(#{ntce_bgnde}, 'YYYY/MM/DD')
+			,NTCE_ENDDE = TO_DATE(#{ntce_endde}, 'YYYY/MM/DD')
+			,NOTICE_SYS_FOND = #{noticeSysFond}
+			<if test="@MybatisUtils@isNotEmpty(nttAnnymtyUseAt)">
+			,NTT_ANNYMTY_USE_AT=#{nttAnnymtyUseAt}
+			</if>
+    	WHERE
+    		NTT_SN = #{nttSn}
+    </update>  
+
+    <!-- 게시물 작성자/이름/조회수 일괄수정 -->
+    <update id="updateNttbnde" parameterType="map" >
+    	UPDATE
+    		TCO_NA_NTT_MANAGE_ADD_SCH
+    	SET
+			REG_NM = #{regNm}
+		<choose>
+			<when test="@MybatisUtils@isNotEmpty(trnsferUpdtDt)">
+				,TRNSFER_UPDT_DT = TO_DATE(#{trnsferUpdtDt}, 'YYYY/MM/DD HH24:MI:SS')
+			</when>
+			<otherwise>
+				,REG_DT = TO_DATE(#{regDt}, 'YYYY/MM/DD HH24:MI:SS')
+			</otherwise>
+		</choose>
+			
+			,NTT_RDCNT = #{nttRdcnt}
+    	WHERE
+    		NTT_SN = #{nttSn}
+    </update>    
+    
+    <!-- 게시물 삭제 -->
+    <update id="deleteNttInfo" parameterType="map" >
+    	UPDATE
+    		TCO_NA_NTT_MANAGE_ADD_SCH
+    	SET
+			NTT_USE_AT = 'N'
+			,NTT_DTRN = #{nttDtrn}
+    	WHERE
+    		NTT_SN = #{nttSn}
+    </update>    
+    
+    <!-- 게시물 조회 카운트 증가 -->
+    <update id="updateNttRdcnt" parameterType="map" >
+    	UPDATE
+    		TCO_NA_NTT_MANAGE_ADD_SCH
+    	SET
+			NTT_RDCNT = NTT_RDCNT+1
+    	WHERE
+    		NTT_SN = #{nttSn}
+    </update> 
+    
+    <!-- 첨부파일 등록 -->
+    <insert id="insertNttFile" parameterType="map" >
+    	INSERT INTO
+    	TCO_NA_NTT_FILE_ADD_SCH
+    	(
+    		BBS_ID
+			,NTT_SN
+			,FILE_SN
+			,FILE_NM
+			,FLPTH
+			,FILE_SIZE
+			,DWLD_CO
+			,DWLD_URL
+			,EXTSN
+			,THUMB_FILPTH
+			,FILE_TY
+    	) VALUES (
+    		#{bbsId}
+    		,#{nttSn}
+    		,#{fileSn}
+    		,#{fileNm}
+    		,#{flpth}
+    		,#{fileSize}
+    		,#{dwldCo}
+    		,#{dwldUrl}
+    		,#{extsn}
+    		,#{thumbFilpth}
+    		,#{fileTy}
+    	)
+    </insert>    
+    
+    <!-- 첨부파일 삭제 -->
+    <delete id="deleteNttFile" parameterType="map" >
+    	DELETE FROM
+    		TCO_NA_NTT_FILE_ADD_SCH
+    	WHERE
+    		FILE_SN = #{fileSn}
+    </delete>
+    
+   	<!-- 게시물 첨부파일 다운로드키 입력 -->
+    <update id="updateDwldUrl" parameterType="map" >
+    	UPDATE
+    		TCO_NA_NTT_FILE_ADD_SCH
+    	SET
+			DWLD_URL = #{dwldUrl}
+    	WHERE
+    		FILE_SN = #{fileSn}
+    </update> 
+    
+    <!-- 관리자 첨부파일 설정 용량 리스트 조회 -->
+    <select id="selectFileSizeInfo" parameterType="map" resultType="egovMap">
+		SELECT * 
+		FROM TAP_BM_BBS_FILE_SIZE_MANAGE
+		WHERE CMMN_BBS_CODE= #{bbsTy}
+    </select>
+    
+    
+    <!-- 첨부파일 리스트 조회 -->
+    <select id="selectNttFileList" parameterType="map" resultType="egovMap">
+	    SELECT
+	    	*
+	    FROM
+	    	TCO_NA_NTT_FILE_ADD_SCH
+	    WHERE
+	    	NTT_SN = #{nttSn}
+	    <if test="@MybatisUtils@isNotEmpty(noticeUpperSn)">
+	    OR NTT_SN = #{noticeUpperSn}
+	    </if>
+	    ORDER BY
+	    	FILE_SN
+    </select>
+    
+    
+    
+    <!-- 첨부파일 단건 조회 -->
+    <select id="selectNttFileInfo" parameterType="map" resultType="egovMap">
+	    SELECT
+	    	*
+	    FROM
+	    	TCO_NA_NTT_FILE_ADD_SCH
+	    WHERE
+	    	FILE_SN = #{fileSn}
+    </select>
+    
+    <!-- 첨부파일 다운로드 카운트 증가 -->
+    <update id="updateNttFileDwldCount" parameterType="map" >
+    	UPDATE
+    		TCO_NA_NTT_FILE_ADD_SCH
+    	SET
+    		DWLD_CO = DWLD_CO+1
+    	WHERE
+    		FILE_SN = #{fileSn}
+    </update>
+    
+    <!-- 이전 게시물 조회 -->
+    <select id="selectPrevNttInfo" parameterType="map" resultType="egovMap">
+    	SELECT
+    		BBS_ID
+    		,NTT_SN
+    		,NTT_SJ
+    	FROM
+    		TCO_NA_NTT_MANAGE_ADD_SCH
+    	WHERE
+    		NTT_SN = (
+    			SELECT 
+    				MAX(NTT_SN)
+    			FROM
+    				TCO_NA_NTT_MANAGE_ADD_SCH
+    			WHERE
+    			<![CDATA[
+    				NTT_SN < #{nttSn}
+    				AND BBS_ID = #{bbsId}
+    				AND NTT_USE_AT = 'Y'
+    			]]>
+    		)
+    </select>
+    
+    <!-- 다음 게시물 조회 -->
+    <select id="selectNextNttInfo" parameterType="map" resultType="egovMap">
+    	SELECT
+    		BBS_ID
+    		,NTT_SN
+    		,NTT_SJ
+    	FROM
+    		TCO_NA_NTT_MANAGE_ADD_SCH
+    	WHERE
+    		NTT_SN = (
+    			SELECT 
+    				MIN(NTT_SN)
+    			FROM
+    				TCO_NA_NTT_MANAGE_ADD_SCH
+    			WHERE
+    			<![CDATA[
+    				NTT_SN > #{nttSn}
+    				AND BBS_ID = #{bbsId}
+    				AND NTT_USE_AT = 'Y'
+    			]]>
+    		)
+    </select>
+    
+    <!-- 댓글 등록 -->
+    <insert id="insertNttAnswer" parameterType="map" >
+    	INSERT INTO
+    	TCO_NA_NTT_ANSWER_ADD_SCH
+    	(
+    		BBS_ID
+			,NTT_SN
+			,ANSWER_SN
+			,UPPER_ANSWER_SN
+			,ANSWER_SJ
+			,ANSWER_CN
+			,ANSWER_REG_ID
+			,ANSWER_REG_NM
+			,ANSWER_REG_IP
+			,ANSWER_REG_DT
+			,ANSWER_OPPS_CO
+			,ANSWER_APPRVL_CO
+			,ANSWER_STTUS
+			,ANSWER_USE_AT
+			,SECRET_AT
+    	) VALUES (
+    		#{bbsId}
+    		,#{nttSn}
+    		,#{answerSn}
+    		,NVL(#{upperAnswerSn},0)
+    		,#{answerSj}
+    		,#{answerCn}
+    		,#{answerRegId}
+    		,#{answerRegNm}
+    		,#{answerRegIp}
+    		,CURRENT_TIMESTAMP
+    		,0
+    		,0
+    		,'R'
+    		,'Y'
+    		,'N'
+    	)
+    </insert>
+    
+    <!-- 댓글 단건 조회 -->
+    <select id="selectAnswerInfo" parameterType="map" resultMap="answerClobMap">
+    	SELECT
+    		*
+    	FROM
+    		TCO_NA_NTT_ANSWER_ADD_SCH
+    	WHERE
+    		ANSWER_SN = #{answerSn}
+    </select>
+    
+    <!-- 댓글 리스트 조회 -->
+    <select id="selectNttAnswerList" parameterType="map" resultMap="answerClobMap">
+    	SELECT
+    		*
+    	FROM
+    		TCO_NA_NTT_ANSWER_ADD_SCH
+    	WHERE
+    		ANSWER_USE_AT = 'Y'
+    		AND NTT_SN = #{nttSn}
+    	ORDER BY
+    		ANSWER_REG_DT DESC
+    </select>
+    
+    <!-- 댓글 수정 -->
+    <update id="updateNttAnswer" parameterType="map" >
+    	UPDATE
+    		TCO_NA_NTT_ANSWER_ADD_SCH
+    	SET
+			ANSWER_CN = #{answerCn}
+    	WHERE
+    		ANSWER_SN = #{answerSn}
+    </update>
+    
+    <!-- 댓글 삭제 -->
+    <update id="deleteNttAnswer" parameterType="map" >
+    	UPDATE
+    		TCO_NA_NTT_ANSWER_ADD_SCH
+    	SET
+			ANSWER_USE_AT = 'N'
+    	WHERE
+    		ANSWER_SN = #{answerSn}
+    </update>
+    
+    <!-- 공지 게시물 리스트 조회 -->
+    <select id="selectNttNoticeList" parameterType="map" resultMap="clobMap">
+	    SELECT
+	    	NT.*
+	    	,( SELECT COUNT(*) FROM TCO_NA_NTT_ANSWER_ADD_SCH AN WHERE AN.NTT_SN = NT.NTT_SN AND AN.ANSWER_USE_AT = 'Y' ) AS ANSWER_CNT
+	    	,( SELECT COUNT(*) FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE NF.NTT_SN = NT.NTT_SN )  AS FILE_CHK 
+	    FROM
+	    	TCO_NA_NTT_MANAGE_ADD_SCH NT
+	    WHERE
+	    	BBS_ID = #{bbsId}
+	    	AND NTT_USE_AT = 'Y'
+	    	AND NOTICE_AT = 'Y'
+	    	<include refid="selectNttAddQry" /> 
+		    <if test="@MybatisUtils@isNotEmpty(searchValue)">
+	    		<choose>
+		    	<when test="searchType.equals('all')">
+		    AND ( NTT_SJ LIKE '%'||#{searchValue}||'%' OR INSTR(NTT_CN,#{searchValue}) > 0 )
+		    	</when>
+		    	<when test="searchType.equals('sj')">
+		    AND NTT_SJ LIKE '%'||#{searchValue}||'%'
+		    	</when>
+		    	<when test="searchType.equals('cn')">
+		    AND INSTR(NTT_CN,#{searchValue}) > 0
+		    	</when>
+		    	<when test="searchType.equals('nm')">
+		    AND REG_NM LIKE '%'||#{searchValue}||'%'
+		    	</when>
+		    	<otherwise>
+		    		<include refid="selectNttListSearchType" /> 
+		    	</otherwise>
+		    	</choose>
+	    	</if>
+	    <![CDATA[
+	    	AND CURRENT_TIMESTAMP >= NOTICE_BEGIN_DT
+	    	AND CURRENT_TIMESTAMP <= NOTICE_END_DT+1
+	    ]]>
+	    	<include refid="andNtcePd"></include>
+	    ORDER BY
+	    	REG_DT DESC
+    </select>
+    
+    <!-- 일반게시물 미니 리스트 조회 -->
+    <select id="selectNttNormalMiniList" parameterType="map" resultMap="clobMap">
+       	SELECT
+    		PL.*
+            ,( SELECT FLPTH FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE PL.NTT_SN = NF.NTT_SN AND ROWNUM = 1 ) AS FLPTH
+            ,( SELECT STTUS_USE_AT FROM TAP_BM_BBS_MANAGE WHERE BBS_ID = #{bbsId}) AS EDITR_USE_AT
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,rownum as rsn
+			FROM (
+	    		SELECT NT.NTT_SN
+			    	,NT.NTT_SJ
+	    			,NT.NTT_CN
+			    	,CASE WHEN TRNSFER_UPDT_DT IS NOT NULL THEN NT.TRNSFER_UPDT_DT
+                    ELSE NT.REG_DT END AS REG_DT
+			    	,NT.REG_NM
+			    	,NT.REG_ID
+			    FROM TCO_NA_NTT_MANAGE_ADD_SCH NT
+			    WHERE BBS_ID = #{bbsId}
+			    	AND NTT_USE_AT = 'Y'
+			    ORDER BY REG_DT DESC	
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{rowCo} 
+		]]>
+        <if test="@MybatisUtils@isNotEmpty(srchRegId)">
+		 	AND	REG_ID = #{srchRegId}
+		</if>
+	</select>	    
+	
+	<!-- 앨범게시물 미니 리스트 조회 -->
+    <select id="selectNttPicMiniList" parameterType="map" resultMap="clobMap">
+       	SELECT
+    		PL.*
+			,CASE WHEN ( SELECT COUNT(*) FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE NF.BBS_ID = #{bbsId} AND NF.FILE_SN IN (SELECT MIN(FILE_SN) FROM TCO_NA_NTT_FILE_ADD_SCH CF WHERE BBS_ID = #{bbsId} AND PL.NTT_SN = CF.NTT_SN  ))>0 
+             THEN ( SELECT THUMB_FILPTH FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE NF.BBS_ID = #{bbsId} AND NF.FILE_SN IN (SELECT MIN(FILE_SN) FROM TCO_NA_NTT_FILE_ADD_SCH CF WHERE BBS_ID = #{bbsId} AND PL.NTT_SN = CF.NTT_SN  ))
+             ELSE ( SELECT FLPTH FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE NF.BBS_ID = #{bbsId} AND NF.FILE_SN IN (SELECT MIN(FILE_SN) FROM TCO_NA_NTT_FILE_ADD_SCH CF WHERE BBS_ID = #{bbsId} AND PL.NTT_SN = CF.NTT_SN  )) END AS FLPTH
+<!--     		,( SELECT FLPTH FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE NF.BBS_ID = #{bbsId} AND NF.FILE_SN IN (SELECT MIN(FILE_SN) FROM TCO_NA_NTT_FILE_ADD_SCH CF WHERE BBS_ID = #{bbsId} AND PL.NTT_SN = CF.NTT_SN  )) AS FLPTH -->
+<!-- 			,( SELECT THUMB_FILPTH FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE NF.BBS_ID = #{bbsId} AND NF.FILE_SN IN (SELECT MIN(FILE_SN) FROM TCO_NA_NTT_FILE_ADD_SCH CF WHERE BBS_ID = #{bbsId} AND PL.NTT_SN = CF.NTT_SN  )) AS THUMB_FILPTH -->
+<!--     		,( SELECT FLPTH FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE PL.NTT_SN = NF.NTT_SN AND ROWNUM = 1 ) AS FLPTH -->
+            ,( SELECT STTUS_USE_AT FROM TAP_BM_BBS_MANAGE WHERE BBS_ID = #{bbsId}) AS EDITR_USE_AT
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,rownum as rsn
+			FROM (
+	    		SELECT NT.NTT_SN
+			    	,NT.NTT_SJ
+	    			,NT.NTT_CN
+			    	,CASE WHEN TRNSFER_UPDT_DT IS NOT NULL THEN NT.TRNSFER_UPDT_DT
+                    ELSE NT.REG_DT END AS REG_DT
+			    	,NT.REG_NM
+			    FROM TCO_NA_NTT_MANAGE_ADD_SCH NT
+			    WHERE BBS_ID = #{bbsId}
+			    	AND NTT_USE_AT = 'Y'
+			    ORDER BY REG_DT DESC	
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{rowCo} 
+		]]>
+	</select>	
+	
+	<!-- 갤러리 게시물 미니 리스트 조회 -->
+    <select id="selectNttGalMiniList" parameterType="map" resultMap="clobMap">
+       	SELECT
+    		PL.*
+    		,CASE WHEN ( SELECT COUNT(*) FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE NF.BBS_ID = #{bbsId} AND NF.FILE_SN IN (SELECT MIN(FILE_SN) FROM TCO_NA_NTT_FILE_ADD_SCH CF WHERE BBS_ID = #{bbsId} AND PL.NTT_SN = CF.NTT_SN  ))>0 
+             THEN ( SELECT THUMB_FILPTH FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE NF.BBS_ID = #{bbsId} AND NF.FILE_SN IN (SELECT MIN(FILE_SN) FROM TCO_NA_NTT_FILE_ADD_SCH CF WHERE BBS_ID = #{bbsId} AND PL.NTT_SN = CF.NTT_SN  ))
+             ELSE ( SELECT FLPTH FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE NF.BBS_ID = #{bbsId} AND NF.FILE_SN IN (SELECT MIN(FILE_SN) FROM TCO_NA_NTT_FILE_ADD_SCH CF WHERE BBS_ID = #{bbsId} AND PL.NTT_SN = CF.NTT_SN  )) END AS FLPTH
+<!--             ,( SELECT FLPTH FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE NF.BBS_ID = #{bbsId} AND NF.FILE_SN IN (SELECT MIN(FILE_SN) FROM TCO_NA_NTT_FILE_ADD_SCH CF WHERE BBS_ID = #{bbsId} AND PL.NTT_SN = CF.NTT_SN  )) AS FLPTH -->
+<!--             ,( SELECT FLPTH FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE PL.NTT_SN = NF.NTT_SN AND ROWNUM = 1 ) AS FLPTH -->
+            ,( SELECT STTUS_USE_AT FROM TAP_BM_BBS_MANAGE WHERE BBS_ID = #{bbsId}) AS EDITR_USE_AT
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,rownum as rsn
+			FROM (
+	    		SELECT NT.NTT_SN
+			    	,NT.NTT_SJ
+	    			,NT.NTT_CN
+			    	,CASE WHEN TRNSFER_UPDT_DT IS NOT NULL THEN NT.TRNSFER_UPDT_DT
+                    ELSE NT.REG_DT END AS REG_DTT
+			    	,NT.REG_NM
+			    FROM TCO_NA_NTT_MANAGE_ADD_SCH NT
+			    WHERE BBS_ID = #{bbsId}
+			    	AND NTT_USE_AT = 'Y'
+			    ORDER BY REG_DT DESC	
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{rowCo} 
+		]]>
+	</select>
+	
+	<!-- 동영상 게시물 미니 리스트 조회 -->
+    <select id="selectNttVodMiniList" parameterType="map" resultMap="clobMap">
+       	SELECT
+    		PL.*
+            <!-- ,( SELECT FLPTH FROM TCO_NA_NTT_FILE_ADD_SCH NF WHERE PL.NTT_SN = NF.NTT_SN AND ROWNUM = 1 ) AS FLPTH -->
+            ,( SELECT STTUS_USE_AT FROM TAP_BM_BBS_MANAGE WHERE BBS_ID = #{bbsId}) AS EDITR_USE_AT
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,rownum as rsn
+			FROM (
+	    		SELECT NT.NTT_SN
+			    	,NT.NTT_SJ
+	    			,NT.NTT_CN
+			    	,CASE WHEN TRNSFER_UPDT_DT IS NOT NULL THEN NT.TRNSFER_UPDT_DT
+                    ELSE NT.REG_DT END AS REG_DT
+			    	,NT.REG_NM
+			    	,ADIT_COL1 AS FLPTH
+			    FROM TCO_NA_NTT_MANAGE_ADD_SCH NT
+			    WHERE BBS_ID = #{bbsId}
+			    	AND NTT_USE_AT = 'Y'
+			    ORDER BY REG_DT DESC	
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{rowCo} 
+		]]>
+	</select>
+	
+    <!-- 한줄소식(최근글) 미니 리스트 조회 -->
+    <select id="selectNttNewsMiniList" parameterType="map" resultMap="clobMap">
+    	SELECT
+    		PL.*
+    		,( SELECT STTUS_USE_AT FROM TAP_BM_BBS_MANAGE WHERE BBS_ID = #{bbsId}) AS EDITR_USE_AT
+    		,( SELECT MENU_ID FROM TAP_BM_BBS_MANAGE WHERE BBS_ID = #{bbsId}) AS MENU_ID
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,rownum as rsn
+			FROM (
+	    		SELECT NT.NTT_SN
+			    	,NT.NTT_SJ
+			    	,NT.NTT_CN
+			    	,CASE WHEN TRNSFER_UPDT_DT IS NOT NULL THEN NT.TRNSFER_UPDT_DT
+                    ELSE NT.REG_DT END AS REG_DT
+			    	,NT.REG_NM
+			    FROM TCO_NA_NTT_MANAGE_ADD_SCH NT
+			    WHERE BBS_ID = #{bbsId}
+		    	AND NTT_USE_AT = 'Y'
+			    AND NTT_SN in (select max(NTT_SN) from TCO_NA_NTT_MANAGE_ADD_SCH WHERE BBS_ID = #{bbsId})
+			    ORDER BY REG_DT DESC	
+				) PO
+		) PL
+	</select>	  
+	
+    <!-- 게시물 이동 -->
+    <update id="updateBbsId" parameterType="map">
+    	UPDATE TCO_NA_NTT_MANAGE_ADD_SCH 
+    	   SET BBS_ID = #{bbsId},
+    	   	   NTT_UNIQUE_SN = #{nttUniqueSn},
+    	       BEFORE_ID = #{oriBbsId}
+    	 WHERE NTT_SN = #{nttSn}
+    </update>
+    
+	<!-- 게시물 진행현황 -->
+    <update id="updateNttSttus" parameterType="map">
+    	UPDATE TCO_NA_NTT_MANAGE_ADD_SCH 
+    	   SET NTT_STTUS = #{nttSttus}
+    	 WHERE NTT_SN = #{nttSn}
+    </update>
+    
+    
+    	<!-- 게시물 기타검색조건 sql -->
+	<sql id="selectNttAddQry" >
+		<!-- 본인 게시글만 표시되도록 설정된 경우 관리자권한이 없으면 게시글 제한설정 -->
+        <if test="@MybatisUtils@isNotEmpty(srchRegId)">
+			AND REG_ID = #{srchRegId}
+		</if>
+		<!-- 콤보박스 검색조건 추가 -->
+		<if test="@MybatisUtils@isNotEmpty(srch_aditCol1)">
+			AND ADIT_COL1 = #{srch_aditCol1}
+		</if>
+        <if test="@MybatisUtils@isNotEmpty(srch_aditCol2)">
+        	AND ADIT_COL2 = #{srch_aditCol2}
+		</if>
+        <if test="@MybatisUtils@isNotEmpty(srch_aditCol3)">
+        	AND ADIT_COL3 = #{srch_aditCol3}
+		</if>
+        <if test="@MybatisUtils@isNotEmpty(srch_aditCol4)">
+       	 	AND ADIT_COL4 = #{srch_aditCol4}
+		</if>
+        <if test="@MybatisUtils@isNotEmpty(srch_aditCol5)">
+        	AND ADIT_COL5 = #{srch_aditCol5}
+		</if>
+        <if test="@MybatisUtils@isNotEmpty(srch_aditCol6)">
+        	AND ADIT_COL6 = #{srch_aditCol6}
+		</if>
+        <if test="@MybatisUtils@isNotEmpty(srch_aditCol7)">
+        AND ADIT_COL7 = #{srch_aditCol7}
+		</if>
+        <if test="@MybatisUtils@isNotEmpty(srch_aditCol8)">
+        AND ADIT_COL8 = #{srch_aditCol8}
+		</if>
+        <if test="@MybatisUtils@isNotEmpty(srch_aditCol9)">
+        AND ADIT_COL9 = #{srch_aditCol9}
+		</if>
+        <if test="@MybatisUtils@isNotEmpty(srch_aditCol10)">
+        AND ADIT_COL10 = #{srch_aditCol10}
+		</if>  	
+<!-- 		<if test="@MybatisUtils@isNotEmpty(srch_excel_start_date)">
+        AND REG_DT >= TO_DATE(#{srch_excel_start_date}||' 00:00:00','YYYY/MM/DD HH24:MI:SS')
+		</if>  
+		<if test="@MybatisUtils@isNotEmpty(srch_excel_end_date)">
+        AND REG_DT <![CDATA[<]]>= TO_DATE(#{srch_excel_end_date}||' 23:59:59','YYYY/MM/DD HH24:MI:SS')
+		</if>  	
+ -->	</sql>
+    	
+<!--     	게시물 등록 중복체크 -->
+    	<select id="selectNttDplctCheck" parameterType="map" resultType="int">
+    		SELECT COUNT(*)
+    		FROM TCO_NA_NTT_MANAGE_ADD_SCH
+    		WHERE 
+    		BBS_ID IN 
+		    <foreach collection="bbsId" item="bbsId"  open="(" close=")" separator=",">
+            	#{bbsId}
+        	</foreach>
+        	AND REG_ID = #{regId}
+        	AND NTT_USE_AT ='Y'
+    	</select>
+    	
+    	
+    	<select id="selectNttCount" parameterType="map" resultType="int">
+    		SELECT COUNT(*)
+    		FROM TCO_NA_NTT_MANAGE_ADD_SCH
+    		WHERE
+    			BBS_ID = #{bbsId}
+    	</select>
+    	
+    	    <!-- 게시물 유니크번호 조회 -->
+   	 	<select id="selectNttUniqueSnMax" parameterType="map" resultType="int">
+    		SELECT NVL(MAX(NTT_UNIQUE_SN),0) AS NTT_UNIQUE_SN  FROM(
+			SELECT  NVL(MAX(NTT_UNIQUE_SN),0) AS NTT_UNIQUE_SN FROM TCO_NA_NTT_MANAGE_ADD_SCH WHERE BBS_ID = #{bbsId}
+			UNION 
+			SELECT  NVL(MAX(NTT_UNIQUE_SN),0) AS NTT_UNIQUE_SN FROM TCO_NA_NTT_HIST WHERE (HIST_TY = 'M' OR (HIST_TY = 'D' AND HIST_USER_ID = 'nttdeleteschdul')) AND BBS_ID = #{bbsId} 
+			)	
+    	</select>
+
+
+    	<!-- 게시물 이동대상 게시판의 이동 기록조회(유니크 번호) -->
+  	    <select id="selectNttMoveHistUniqueSn" parameterType="map" resultType="int">
+  	    	SELECT NVL(MAX(NTT_UNIQUE_SN),0) FROM TCO_NA_NTT_HIST WHERE HIST_TY = 'M' AND BBS_ID = #{bbsId} AND NTT_SN = #{nttSn}
+    	</select>
+    	
+    	
+   	<!-- 게시물 좋아요 수정 -->
+    <update id="updateNttLike" parameterType="map" >
+    	UPDATE
+    		TCO_NA_NTT_MANAGE_ADD_SCH
+    	SET
+			NTT_APPRVL_CLICK= #{nttApprvlClick}
+			,NTT_APPRVL_CO = #{nttApprvlCo}
+    	WHERE
+    		NTT_SN = #{nttSn}
+    </update>
+    
+      <!-- 게시물 싫어요 수정 -->
+    <update id="updateNttHate" parameterType="map" >
+    	UPDATE
+    		TCO_NA_NTT_MANAGE_ADD_SCH
+    	SET
+			NTT_OPPS_CLICK = #{nttOppsClick}
+			,NTT_OPPS_CO = #{nttOppsCo}
+    	WHERE
+    		NTT_SN = #{nttSn}
+    </update> 
+    
+    <!-- 게시물 게시기간 이후 삭제 -->
+    <update id="deleteNttCstdyPd" parameterType="map">
+    <![CDATA[
+		UPDATE
+		    TCO_NA_NTT_MANAGE_ADD_SCH
+		SET
+		    NTT_USE_AT = 'N'
+		WHERE 
+			NTT_SN IN (
+				SELECT NTT_SN FROM (
+					SELECT  A.REG_DT+B.NTT_CSTDY_PD_AT*365 AS T1 ,CURRENT_TIMESTAMP T2,A.NTT_SN 
+					FROM TCO_NA_NTT_MANAGE_ADD_SCH A, TAP_BM_BBS_MANAGE B 
+					WHERE A.BBS_ID = B.BBS_ID 
+						AND B.NTT_CSTDY_PD_AT IS NOT NULL 
+						AND A.NTT_USE_AT = 'Y'
+				) 
+		WHERE T1<T2 AND ROWNUM <=100
+		)
+	]]>
+    </update>
+    
+   	<!-- 게시물 삭제 목록 조회 -->
+    <select id="selectNttCstdyPdAtList" parameterType="map" resultType="egovMap">
+	SELECT * FROM (
+		SELECT  A.REG_DT+B.NTT_CSTDY_PD_AT*365 AS T1 ,CURRENT_TIMESTAMP T2,A.NTT_SN ,B.BBS_ID
+		FROM TCO_NA_NTT_MANAGE_ADD_SCH A, TAP_BM_BBS_MANAGE B 
+		WHERE A.BBS_ID = B.BBS_ID 
+	    	AND B.NTT_CSTDY_PD_AT IS NOT NULL 
+			AND A.NTT_USE_AT = 'Y'
+	) 
+	<![CDATA[
+	WHERE T1<T2 AND ROWNUM <=100
+	]]>
+    </select>
+    
+    <!-- 공지된 게시글 삭제 -->
+    <delete id="deleteNttNotice" parameterType="map" >
+    	DELETE FROM
+    		TCO_NA_NTT_MANAGE_ADD_SCH
+    	WHERE
+    	BBS_ID IN
+        (SELECT BBS_ID FROM TAP_BM_BBS_MANAGE WHERE NOTICE_SE = 'N') 
+   		AND NOTICE_UPPER_SN = #{noticeUpperSn}
+   		AND NTT_SN != #{noticeUpperSn}
+    		
+    </delete>
+    
+    <sql id="andNtcePd">
+    AND DECODE(#{ntcePdEstbsAt}	/*게시기간설정 확인*/
+    	, 'Y', DECODE(
+    		NVL2(NTCE_BGNDE		/*게시시작일 확인*/
+    			, CASE WHEN CURRENT_TIMESTAMP >= NTCE_BGNDE THEN 1 ELSE 0 END
+    			, 1 
+    		)
+    		* NVL2(NTCE_ENDDE	/*게시만료일 확인*/
+    			, CASE WHEN NTCE_ENDDE + 1 > CURRENT_TIMESTAMP THEN 1 ELSE 0 END
+    			, 1
+    		)
+    		, 0, 0, 1
+    	)
+    	, 1
+    ) > 0
+    </sql>
+</mapper>
+

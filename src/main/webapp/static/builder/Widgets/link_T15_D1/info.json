@@ -1,0 +1,103 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "딥 그린",
+          "labelColor": "rgba(30, 81, 51, 1)",
+          "colors": {
+            "colorActive": "rgba(30, 81, 51, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "마젠타 핑크",
+          "labelColor": "rgba(212, 33, 119, 1)",
+          "colors": {
+            "colorActive": "rgba(212, 33, 119, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "번트 오렌지",
+          "labelColor": "rgba(201, 60, 0, 1)",
+          "colors": {
+            "colorActive": "rgba(201, 60, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "코발트 블루",
+          "labelColor": "rgba(75, 77, 208, 1)",
+          "colors": {
+            "colorActive": "rgba(75, 77, 208, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "딥 시안",
+          "labelColor": "rgba(0, 122, 150, 1)",
+          "colors": {
+            "colorActive": "rgba(0, 122, 150, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "브라이트 블루",
+          "labelColor": "rgba(28, 58, 233, 1)",
+          "colors": {
+            "colorActive": "rgba(28, 58, 233, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "차콜 블랙",
+          "labelColor": "rgba(13, 13, 13, 1)",
+          "colors": {
+            "colorActive": "rgba(13, 13, 13, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "네이비 블루",
+          "labelColor": "rgba(3, 25, 115, 1)",
+          "colors": {
+            "colorActive": "rgba(3, 25, 115, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "QUICK MENU"
+    },
+    {
+      "type": "text",
+      "name": "description",
+      "label": "설명",
+      "default": "학생·학부모님을 위해 자주 사용하는 메뉴를 한곳에 모았습니다."
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "강조 색상"
+    },
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 8
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+/* Basic */
+.popupzone_T15_D1 {padding-bottom: 2.5rem; position: relative; z-index: 0;
+
+  /* size */
+  --title-height: 3rem;
+  --item-radius: 0.5rem;
+
+  /* color */
+  --colorPoint: 158, 134, 129;
+  --colorPageText: #f21a05;
+  --colorText: #fff;
+  --colorBackground: #ad9e9d;
+}
+.popupzone_T15_D1 .control-group {display: inline-flex; align-items: center; height: var(--title-height); gap: 0.9rem; padding: 0 1rem; background: #fff; border-radius: 1.5rem; border-top-right-radius: 0; position: absolute; bottom: 0; right: 0; z-index: 1; box-shadow: 3px 3px 5px rgba(0, 0, 0, 0.1);}
+.popupzone_T15_D1 .control-group .btn-pause-play {display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; background-color: rgba(var(--colorPoint), 0.5); font-size: 0.8rem; color: var(--colorText);}
+.popupzone_T15_D1 .control-group .control {display: flex; align-items: center; gap: 0.9rem; font-size: 0.9rem; color: #111;}
+.popupzone_T15_D1 .control-group .control .page {display: flex; align-items: center;}
+.popupzone_T15_D1 .control-group .control .page strong {padding-right: 1.8rem; font-weight: 700; color: var(--colorPageText); position: relative;}
+.popupzone_T15_D1 .control-group .control .page span {font-weight: 500;}
+.popupzone_T15_D1 .control-group .control .page strong::after {content: ""; display: block; width: 2px; height: 12px; position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%) rotate(15deg); background: #111;}
+.popupzone_T15_D1 .control-group .control .btn-more {font-size: 1rem;}
+.popupzone_T15_D1 .content-group {width: 100%; height: 100%; border-top-left-radius: var(--item-radius); border-top-right-radius: var(--item-radius); border-bottom-left-radius: var(--item-radius); border-bottom-right-radius: var(--item-radius); overflow: hidden;}
+.popupzone_T15_D1 .content-group * {height: 100%; line-height: inherit;}
+.popupzone_T15_D1 .slick-slider {background-color: rgba(var(--colorPoint), 0.5);}
+.popupzone_T15_D1 .slick-slide {font-size: 0; line-height: 0;}
+.popupzone_T15_D1 .slick-slide a {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; outline: none; position: relative;}
+.popupzone_T15_D1 .slick-slide a:focus-visible::after {content: ""; position: absolute; inset: 0; border: 2px solid #111; border-radius: var(--item-radius); pointer-events: none;}
+.popupzone_T15_D1 .slick-slide a img {width: 100%; height: 100%;}
+
+/* No Data */
+.popupzone_T15_D1:has(.no-data) {padding-bottom: 0;}
+.popupzone_T15_D1 .no-data {display: flex; justify-content: center; align-items: center; height: 100%; background-color: rgba(var(--colorPoint), 0.5); font-size: var(--font-size-no-data); text-align: center;}
+
+/* Active */
+.popupzone_T15_D1 .control-group .control button:hover,
+.popupzone_T15_D1 .control-group .control button:focus-visible {color: rgba(var(--colorPoint), 1);}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .popupzone_T15_D1 {padding-bottom: 1.5rem; 
+    /* size */
+    --title-height: calc(var(--mobile-height-title) * 2);
+    --item-radius: 0.5rem;
+  }
+  .popupzone_T15_D1 .control-group {gap: 0.5rem; padding: 0 0.75rem;}
+  .popupzone_T15_D1 .control-group .btn-pause-play {width: 1.3rem; height: 1.3rem; font-size: calc(var(--mobile-font-size-subTitle));}
+  .popupzone_T15_D1 .control-group .control {gap: 0.5rem; font-size: var(--mobile-font-size-subTitle);}
+  .popupzone_T15_D1 .control-group .control .btn-more {font-size: calc(var(--mobile-font-size-subTitle) * 1.125);}
+  .popupzone_T15_D1 .control-group .control .page strong {padding-right: 1rem;}
+  .popupzone_T15_D1 .control-group .control .page strong::after {width: 1px; height: 10px; right: 0.4rem;}
+  .popupzone_T15_D1 .slick-slide a img {height: var(--mobile-popupzone-image-height);}
+
+  /* No Data */
+  .popupzone_T15_D1 .no-data {height: var(--mobile-popupzone-image-height);}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

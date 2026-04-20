@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_sm_portalnotice">
+	<!-- 포탈공지사항 상세조회 -->
+    <select id="selectPortalNoticeInfo" parameterType="map" resultType="egovMap">
+        SELECT A.SYS_ID
+			, A.SYS_NM
+			,(SELECT D.SYS_DOMN FROM TAP_SM_SYS_DOMN D WHERE D.SYS_ID = A.SYS_ID AND D.USE_AT = 'Y' AND D.MAIN_DOMN_AT = 'Y' LIMIT 1) AS SYS_DOMM
+			, B.NOTICE_BBS_ID
+			, B.NOTICE_MENU_ID
+			, (SELECT BBS_SJ FROM TAP_BM_BBS_MANAGE WHERE BBS_ID = B.NOTICE_BBS_ID LIMIT 1) AS NOTICE_BBS_SJ
+			, B.PHOTO_BBS_ID
+			, B.PHOTO_MENU_ID
+			, (SELECT BBS_SJ FROM TAP_BM_BBS_MANAGE WHERE BBS_ID = B.PHOTO_BBS_ID LIMIT 1) AS PHOTO_BBS_SJ
+			, B.PUBLICITY_BBS_ID
+			, B.PUBLICITY_MENU_ID
+			, (SELECT BBS_SJ FROM TAP_BM_BBS_MANAGE WHERE BBS_ID = B.PUBLICITY_BBS_ID LIMIT 1) AS PUBLICITY_BBS_SJ
+		FROM TAP_SM_SYS_MANAGE A
+		LEFT OUTER JOIN TAP_SM_SYS_PORTAL_NOTICE_MANAGE B ON A.SYS_ID = B.SYS_ID
+		WHERE A.SYS_ID = #{sysId}
+    </select>
+	
+	<!-- 포탈공지사항 상태 변경 -->
+	<insert id="insertPortalNoticeInfo" parameterType="map">
+		INSERT INTO TAP_SM_SYS_PORTAL_NOTICE_MANAGE(
+			SYS_ID
+			, NOTICE_BBS_ID, NOTICE_MENU_ID
+			, PHOTO_BBS_ID, PHOTO_MENU_ID
+			, PUBLICTITY_BBS_ID, PUBLICTITY_MENU_ID
+			, REG_ID, REG_NM, REG_IP, REG_DT
+		)
+		VALUES(
+			#{sysId}
+			, NULLIF(#{noticeBbsId}, '')::INTEGER, (SELECT MIN(MENU_ID) FROM TAP_MN_MENU_MANAGE WHERE MENU_TY = 'BBS' AND USE_AT = 'Y' AND CNTNTS_ID = NULLIF(#{noticeBbsId}, '')::INTEGER)
+			, NULLIF(#{photoBbsId}, '')::INTEGER, (SELECT MIN(MENU_ID) FROM TAP_MN_MENU_MANAGE WHERE MENU_TY = 'BBS' AND USE_AT = 'Y' AND CNTNTS_ID = NULLIF(#{photoBbsId}, '')::INTEGER)
+			, NULLIF(#{publicityBbsId}, '')::INTEGER, (SELECT MIN(MENU_ID) FROM TAP_MN_MENU_MANAGE WHERE MENU_TY = 'BBS' AND USE_AT = 'Y' AND CNTNTS_ID = NULLIF(#{publicityBbsId}, '')::INTEGER)
+			, #{regId}, #{regNm}, #{regIp}, CURRENT_TIMESTAMP
+		)
+	</insert>
+	
+	<!-- 포탈공지사항 상태 변경 -->
+	<update id="updatePortalNoticeInfo" parameterType="map">
+		UPDATE TAP_SM_SYS_PORTAL_NOTICE_MANAGE
+		SET NOTICE_BBS_ID = NULLIF(#{noticeBbsId}, '')::INTEGER
+			, NOTICE_MENU_ID = (SELECT MIN(MENU_ID) FROM TAP_MN_MENU_MANAGE WHERE MENU_TY = 'BBS' AND USE_AT = 'Y' AND CNTNTS_ID = NULLIF(#{noticeBbsId}, '')::INTEGER)
+			, PHOTO_BBS_ID = NULLIF(#{photoBbsId}, '')::INTEGER
+			, PHOTO_MENU_ID = (SELECT MIN(MENU_ID) FROM TAP_MN_MENU_MANAGE WHERE MENU_TY = 'BBS' AND USE_AT = 'Y' AND CNTNTS_ID = NULLIF(#{photoBbsId}, '')::INTEGER)
+			, PUBLICITY_BBS_ID = NULLIF(#{publicityBbsId}, '')::INTEGER
+			, PUBLICITY_MENU_ID = (SELECT MIN(MENU_ID) FROM TAP_MN_MENU_MANAGE WHERE MENU_TY = 'BBS' AND USE_AT = 'Y' AND CNTNTS_ID = NULLIF(#{publicityBbsId}, '')::INTEGER)
+			, REG_ID = #{regId}
+			, REG_NM = #{regNm}
+			, REG_IP = #{regIp}
+			, REG_DT = CURRENT_TIMESTAMP
+  		WHERE SYS_ID = #{sysId}
+	</update>
+	
+	<!-- 포탈공지사항 삭제 -->
+	<update id="deletePortalNoticeInfo" parameterType="map">
+		DELETE FROM TAP_SM_SYS_PORTAL_NOTICE_MANAGE
+  		WHERE SYS_ID = #{sysId}
+	</update>
+</mapper>

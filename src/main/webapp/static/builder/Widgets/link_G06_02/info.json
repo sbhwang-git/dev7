@@ -1,0 +1,39 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "75%",
+  "traits": [
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 4
+    },
+    {
+      "type": "text",
+      "name": "subTitle1",
+      "label": "첫 번째 부제목",
+      "default": "손쉽게 과학과 만날 수 있는 기회를 제공합니다."
+    },
+    {
+      "type": "text",
+      "name": "subTitle2",
+      "label": "두 번째 부제목",
+      "default": "미리 예약하고, 더욱 편안하게 관람하세요."
+    },
+    {
+      "type": "text",
+      "name": "subTitle3",
+      "label": "세 번째 부제목",
+      "default": "나의 예약 현황 및 예약 취소를 하실 수 있습니다."
+    },
+    {
+      "type": "text",
+      "name": "subTitle4",
+      "label": "네 번째 부제목",
+      "default": "과학교육원 우포생태교육원으로 이동합니다."
+    }
+  ]
+}

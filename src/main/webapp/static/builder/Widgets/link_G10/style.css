@@ -1,0 +1,206 @@
+/* Basic */
+.link_G10 {display: flex; flex-direction: column; position: relative; z-index: 0;
+
+  /* size */
+  --title-width: 10.8rem;
+  --title-height: 2.5rem;
+
+  --widget-radius: 1rem;
+  --item-radius: 0.6rem;
+  --item-gap: 1rem;
+  --icon-size: 1.7rem;
+
+
+  /* color */
+  --colorText: #fff;
+  --colorBackground01: #063879; /* 배경01 + 도트 액티브 */
+  --colorBackground02: #a8bedb; /* 배경02 + 도트 기본,  */
+  --colorBackground03: 211, 219, 232; /* 배경03 + 호버시 원 배경 */
+}
+.link_G10::after {content: ''; display: block; width: var(--title-width); height: var(--title-height); background-color: var(--colorBackground02); border-top-right-radius: var(--widget-radius); position: absolute; top: calc(var(--widget-radius) * 0.6); left: calc(var(--title-width) * 0.57); z-index: -1;}
+.link_G10::before {content: ''; display: block; width: var(--title-width); height: var(--title-height); background-color: rgba(var(--colorBackground03), 1); border-top-right-radius: var(--widget-radius); position: absolute; top: calc(var(--widget-radius) * 1); left: calc(var(--title-width) * 1); z-index: -2;}
+.link_G10 .title-group {flex-shrink: 0; display: flex; align-items: flex-end; width: var(--title-width); height: var(--title-height); border-top-left-radius: var(--widget-radius); border-top-right-radius: var(--widget-radius); background-color: var(--colorBackground01); padding: 0 1.5rem; text-align: center;}
+.link_G10 .title-group h2 {width: 100%; font-size: 1.2rem; font-weight: 700; color: var(--colorText); white-space: nowrap; overflow: hidden; letter-spacing: 0;}
+.link_G10 ul {display: flex; flex-wrap: wrap; height: calc(100% - var(--title-height)); column-gap: var(--item-gap); row-gap: var(--item-gap); align-content: flex-start; padding: 1.5rem; border-top-right-radius: var(--widget-radius); border-bottom-left-radius: var(--widget-radius); border-bottom-right-radius: var(--widget-radius); background-color: var(--colorBackground01);}
+.link_G10 ul li {width: calc((100% - (var(--item-gap) * 1)) / 2); height: calc((100% - (var(--item-gap) * 1)) / 2);}
+.link_G10 ul li .link-wrap {display: flex; justify-content: space-between; width: 100%; height: 100%; padding: 0.75rem; border-top-left-radius: var(--item-radius); border-top-right-radius: var(--item-radius); border-bottom-left-radius: var(--item-radius); border-bottom-right-radius: var(--item-radius); overflow: hidden; background-color: #fff; position: relative; z-index: 0;}
+.link_G10 ul li .link-wrap::after {content: ''; display: block; width: 7.5rem; height: 7.5rem; border-radius: 50%; position: absolute; bottom: 0; right: 0; transform: translate(40%, 72%) scale(0); background-color: rgba(var(--colorBackground03), 0.4); transition: 0.3s; z-index: -1;}
+.link_G10 ul li .link-wrap .txt {width: calc(100% - var(--icon-size) - 0.35rem); max-height: 2.4em; padding-left: 0.75rem; font-size: 0.85rem; font-weight: 700; color: #222; line-height: 1.2; word-break: break-all; overflow: hidden; position: relative; z-index: 0;}
+.link_G10 ul li .link-wrap .txt::before {content: ''; display: block; width: 0.35rem; height: 0.35rem; border-radius: 50%; position: absolute; top: 0.35rem; left: 0; background-color: var(--colorBackground02); transition: 0.3s; z-index: -1;}
+.link_G10 ul li .link-wrap .txt i {margin-left: 0.2em;}
+.link_G10 ul li .link-wrap .img {flex-shrink: 0; display: flex; align-items: flex-end; justify-content: flex-end; font-size: 0; line-height: 0; position: relative; top: 0.2rem;}
+.link_G10 ul li .link-wrap .img img {width: var(--icon-size); height: var(--icon-size); object-fit: contain;}
+
+
+/* Basic - isTypeText */
+.link_G10.isTypeText {
+
+  /* size */
+  --item-gap: 0.5rem;
+  --item-radius: 0.5rem;
+  --icon-size: 1.25rem;
+}
+.link_G10.isTypeText::after,
+.link_G10.isTypeText::before {display: none;}
+.link_G10.isTypeText .title-group {display: none;}
+.link_G10.isTypeText ul {border-top-left-radius: var(--item-radius); padding: 1rem; height: 100%;}
+.link_G10.isTypeText ul li {width: 100%; height: calc((100% - var(--item-gap) * 3) / 4);}
+.link_G10.isTypeText ul li .link-wrap {align-items: center; padding: 0.25rem 0.5rem;}
+.link_G10.isTypeText ul li .link-wrap .txt {width: 100%;}
+.link_G10.isTypeText ul li .link-wrap .img {display: none;}
+
+/* No Data */
+.link_G10.isTypeText .no-data {border-top-left-radius: var(--item-radius);}
+.link_G10 .no-data {display: flex; justify-content: center; align-items: center; height: 100%; padding: 1.5rem; border-top-right-radius: var(--widget-radius); border-bottom-left-radius: var(--widget-radius); border-bottom-right-radius: var(--widget-radius); background-color: var(--colorBackground01); font-size: var(--font-size); color: var(--colorText);}
+
+/* Active */
+.link_G10 ul li .link-wrap:hover .txt::before,
+.link_G10 ul li .link-wrap:focus-visible .txt::before {background-color: var(--colorBackground01);}
+.link_G10 ul li .link-wrap:hover::after, 
+.link_G10 ul li .link-wrap:focus-visible::after {transform: translate(40%, 72%) scale(1);}
+
+
+@media (max-width: 1479px) and (min-width: 1281px) {
+
+  /* Responsive */
+  .link_G10.w-33::before {display: none;}
+}
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .link_G10 {
+
+    /* size */
+    --title-width: 11.75rem;
+    --title-height: 2.2rem;
+
+    --widget-radius: 0.9rem;
+    --item-radius: 0.5rem;
+  }
+  .link_G10 .title-group h2 {font-size: 1.05rem;}
+  .link_G10 ul {padding: 1.25rem 1.5rem;}
+  .link_G10 ul li .link-wrap::after {width: 6.5rem; height: 6.5rem;}
+  .link_G10 ul li .link-wrap .txt {font-size: 0.75rem;}
+  .link_G10 ul li .link-wrap .txt::before {top: 0.25rem;}
+
+  /* Active */
+  .link_G10 ul li .link-wrap:hover::after, 
+  .link_G10 ul li .link-wrap:focus-visible::after {transform: translate(30%, 60%) scale(1);}
+
+  /* No Data */
+  .link_G10 .no-data {padding: 1.25rem 1.5rem;}
+}
+
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 1024px) and (min-width: 769px) {
+
+  /* Responsive */
+  .link_G10.w-25,
+  .link_G10.w-33,
+  .link_G10.w-66,
+  .link_G10.w-75 {
+
+    /* size */
+    --item-gap: 0.75rem;
+  }
+  .link_G10.w-25::after,
+  .link_G10.w-25::before,
+  .link_G10.w-33::after,
+  .link_G10.w-33::before,
+  .link_G10.w-66::after,
+  .link_G10.w-66::before,
+  .link_G10.w-75::after,
+  .link_G10.w-75::before {display: none;}
+  .link_G10.w-25 ul li .link-wrap,
+  .link_G10.w-33 ul li .link-wrap,
+  .link_G10.w-66 ul li .link-wrap,
+  .link_G10.w-75 ul li .link-wrap {align-items: center; padding: 0.6rem;}
+  .link_G10.w-25 ul li .link-wrap .txt,
+  .link_G10.w-33 ul li .link-wrap .txt,
+  .link_G10.w-66 ul li .link-wrap .txt,
+  .link_G10.w-75 ul li .link-wrap .txt {width: 100%;}
+  .link_G10.w-25 ul li .link-wrap .img,
+  .link_G10.w-33 ul li .link-wrap .img,
+  .link_G10.w-66 ul li .link-wrap .img,
+  .link_G10.w-75 ul li .link-wrap .img {display: none;}
+}
+
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .link_G10 {
+
+    /* size */
+    --title-width: 8.6rem;
+    --title-height: 1.6rem;
+
+    --widget-radius: 0.6rem;
+    --item-gap: 0.6rem;
+    --icon-size: 1.1rem;
+  }
+  .link_G10 .title-group h2 {font-size: 0.9rem;}
+  .link_G10 ul {height: auto; padding: 1rem 0.75rem;}
+  .link_G10 ul li {height: auto;}
+  .link_G10 ul li .link-wrap {padding: 0.75rem 0.6rem;}
+  .link_G10 ul li .link-wrap::after {width: 4.2rem; height: 4.2rem;}
+  .link_G10 ul li .link-wrap .txt {padding-left: 0.5rem; font-size: 0.7rem;}
+  .link_G10 ul li .link-wrap .txt::before {width: 0.25rem; height: 0.25rem;}
+  .link_G10 ul li .link-wrap .img {top: 0.3rem;}
+
+  /* Active */
+  .link_G10 ul li .link-wrap:hover::after, 
+  .link_G10 ul li .link-wrap:focus-visible::after {transform: translate(20%, 50%) scale(1);}
+
+  /* No Data */
+  .link_G10 .no-data {padding: 1rem 0.75rem; height: 7.8rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {
+
+  /* basic */
+  .link_G10 {
+
+    /* size */
+    --widget-radius: 0.5rem;
+    --item-radius:0.3rem;
+    --item-gap: 0.3rem;
+  }
+  .link_G10::after,
+  .link_G10::before {display: none;}
+  .link_G10 ul li {width: 100%;}
+  .link_G10 ul li .link-wrap {align-items: center; padding: 0.25rem 0.35rem;}
+  .link_G10 ul li .link-wrap .txt {width: 100%;}
+  .link_G10 ul li .link-wrap .img {display: none;}
+
+  /* Active */
+  .link_G10 ul li .link-wrap:hover::after, 
+  .link_G10 ul li .link-wrap:focus-visible::after {transform: translate(40%, 60%) scale(1);}
+
+  /* No Data */
+  .link_G10 .no-data {padding: 0.5rem; height: 11.75rem;}
+}

@@ -1,0 +1,90 @@
+{
+  "target": "중학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "식단",
+  "width": "33%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "다크 사이언",
+          "labelColor": "rgba(28, 100, 109, 1)",
+          "colors": {
+            "colorPoint": "rgba(28, 100, 109, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "인디고",
+          "labelColor": "rgba(30, 47, 151, 1)",
+          "colors": {
+            "colorPoint": "rgba(30, 47, 151, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "탠저린",
+          "labelColor": "rgba(254, 119, 21, 1)",
+          "colors": {
+            "colorPoint": "rgba(254, 119, 21, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "마린 블루",
+          "labelColor": "rgba(44, 115, 210, 1)",
+          "colors": {
+            "colorPoint": "rgba(44, 115, 210, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "비비드 바이올렛",
+          "labelColor": "rgba(103, 68, 222, 1)",
+          "colors": {
+            "colorPoint": "rgba(103, 68, 222, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "뮤티드 인디고",
+          "labelColor": "rgba(105, 98, 188, 1)",
+          "colors": {
+            "colorPoint": "rgba(105, 98, 188, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "스모키 바이올렛",
+          "labelColor": "rgba(90, 60, 93, 1)",
+          "colors": {
+            "colorPoint": "rgba(90, 60, 93, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "크림슨",
+          "labelColor": "rgba(196, 13, 33, 1)",
+          "colors": {
+            "colorPoint": "rgba(196, 13, 33, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "오늘의 급식"
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "강조 텍스트 색상"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "target": "중학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "딥 포레스트",
+          "labelColor": "rgba(100, 156, 58, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(100, 156, 58, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "소프트 코랄",
+          "labelColor": "rgba(253, 202, 192, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(253, 202, 192, 1)",
+            "colorActiveText": "rgba(49, 31, 37, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "딥 바이올렛",
+          "labelColor": "rgba(101, 78, 207, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(101, 78, 207, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "딥 틸",
+          "labelColor": "rgba(18, 97, 88, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(18, 97, 88, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "딥 네이비",
+          "labelColor": "rgba(7, 51, 140, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(7, 51, 140, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "티얼 블루",
+          "labelColor": "rgba(21, 125, 148, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(21, 125, 148, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "브라이트 블루",
+          "labelColor": "rgba(28, 138, 229, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(28, 138, 229, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "브라이트 핑크",
+          "labelColor": "rgba(255, 81, 119, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(255, 81, 119, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 4
+    },
+    {
+      "type": "color",
+      "name": "colorActiveBackground",
+      "label": "활성화 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveText",
+      "label": "활성화 텍스트 색상"
+    }
+  ]
+}

@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_cv_cvpl">
+	<resultMap id="clobMap" type="egovMap">
+        <result property="MEMO_CN" column="MEMO_CN" jdbcType="LONGVARCHAR" javaType="java.lang.String"/>
+	    <result property="CVPL_CN" column="CVPL_CN" jdbcType="LONGVARCHAR" javaType="java.lang.String"/>
+    </resultMap>
+    
+    <resultMap id="msgClobMap" type="egovMap">
+        <result property="SNDNG_CN" column="SNDNG_CN" jdbcType="LONGVARCHAR" javaType="java.lang.String"/>
+    </resultMap>
+    
+
+	<sql id="selectCvplInfo">
+	SELECT CVPL_SEQ
+		 , CVPL_SE_CODE
+		 , CASE WHEN CVPL_SE_CODE = '1' THEN '비밀번호'
+				WHEN CVPL_SE_CODE = '2' THEN '성명'
+				WHEN CVPL_SE_CODE = '3' THEN '생년월일'
+				WHEN CVPL_SE_CODE = '4' THEN '본인인증'
+				WHEN CVPL_SE_CODE = '5' THEN '기관계정'
+				WHEN CVPL_SE_CODE = '6' THEN '개선요청' END CVPL_SE_NM
+		 , CVPL_STTUS_CODE
+		 , CASE WHEN CVPL_STTUS_CODE = '0' THEN ''
+                WHEN CVPL_STTUS_CODE = '9' THEN ''
+		 		WHEN CVPL_STTUS_CODE = '1' THEN '접수'
+		 		WHEN CVPL_STTUS_CODE = '2' THEN '완료'
+		 		WHEN CVPL_STTUS_CODE = '3' THEN '미접수'
+		 		WHEN CVPL_STTUS_CODE = '4' THEN '미처리' END CVPL_STTUS_NM
+		 , CVPL_CN
+		 , LEGACY_USER_NM
+		 , CHANGE_USER_NM
+		 , CHANGE_BRTHDY
+		 , REAL_FILE_NM
+		 , FLPTH
+		 , NTCN_SE_CODE
+		 , MBTLNUM
+		 , EMAIL
+		 , SELF_CRTFC_INFO
+		 , PKI_INFO
+		 , MEMO_CN
+		 , REG_ID
+		 , REG_IP
+		 , TO_CHAR(REG_DT, 'YYYY-MM-DD HH24:MI:SS') AS REG_DT
+		 , OPETR_ID
+		 , TO_CHAR(TREDE, 'YYYY-MM-DD HH24:MI:SS') AS TREDE
+		 , RDCNT
+         , TO_CHAR(RECDE, 'YYYY-MM-DD HH24:MI:SS') AS RECDE
+         , STATE_YN
+         , FILE_SIZE
+         ,(select TRUNC(EXTRACT(DAY FROM AVG(TREDE - RECDE))) || '일 ' ||
+			      TRUNC(EXTRACT(HOUR FROM AVG(TREDE - RECDE))) || '시간' 
+             from TAD_CV_CVPL_MANAGE
+            where CVPL_SEQ = CAST(NULLIF(#{cvplSeq}, '') AS NUMERIC)
+            group by CVPL_SEQ) AS day_cnt
+	  FROM TAD_CV_CVPL_MANAGE
+	<where>
+		<if test="@MybatisUtils@isNotEmpty(srchYear)">AND TO_CHAR(REG_DT, 'YYYY') = #{srchYear}</if>
+		<if test="@MybatisUtils@isNotEmpty(srchMonth)">AND TO_CHAR(REG_DT, 'MM') = #{srchMonth}</if>
+		<if test="@MybatisUtils@isNotEmpty(srchSttusCode)">AND CVPL_STTUS_CODE = #{srchSttusCode}</if>
+		<if test="@MybatisUtils@isNotEmpty(srchSeCode)">AND CVPL_SE_CODE = #{srchSeCode}</if>
+		<if test="@MybatisUtils@isNotEmpty(srchText)">AND LEGACY_USER_NM LIKE '%' || #{srchText} || '%'</if>
+		<if test="@MybatisUtils@isNotEmpty(cvplSeq)">AND CVPL_SEQ = CAST(#{cvplSeq} AS NUMERIC)</if>
+	</where>
+	 ORDER BY REG_DT DESC,CVPL_SEQ DESC
+	</sql>
+     
+    <!-- 민원정보관리 리스트 -->
+	<select id="selectCvplInfoList" parameterType="map" resultMap="clobMap">
+		<include refid="selectCvplInfo" /> 
+	</select>
+    
+    <!-- 민원정보관리 리스트 (페이징) -->
+    <select id="selectCvplInfoListPaging" parameterType="map" resultMap="clobMap">
+		SELECT PL.*
+		  FROM ( SELECT PO.* 
+		  		 	   ,ROW_NUMBER() OVER() AS RSN
+		  		 	   ,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+		           FROM ( <include refid="selectCvplInfo" /> ) PO ) PL
+		 WHERE 1 = 1 
+		 <![CDATA[ 
+		   AND RSN <= #{maxSn}
+		   AND RSN > #{minSn} 
+		 ]]>		
+    </select>
+    
+    <!-- 민원정보관리 리스트 (페이징 전체 카운트) -->
+    <select id="selectCvplInfoListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(1)
+		  FROM (<include refid="selectCvplInfo" />)
+		 WHERE 1=1
+    </select>
+    
+    <select id="selectCvplInfo" parameterType="map" resultMap="clobMap">
+    	<include refid="selectCvplInfo" /> 
+    </select>
+    
+    <select id="selectCvplPageInfo" parameterType="map" resultType="egovMap">
+    	SELECT CVPL_SEQ
+		     , CVPL_SE_CODE
+		     , CASE WHEN CVPL_SE_CODE = '1' THEN '비밀번호변경'
+		     		WHEN CVPL_SE_CODE = '2' THEN '이름변경'
+		     		WHEN CVPL_SE_CODE = '3' THEN '생년월일변경'
+		     		WHEN CVPL_SE_CODE = '4' THEN '본인인증변경'
+		     		WHEN CVPL_SE_CODE = '5' THEN '기관계정변경'
+		     		WHEN CVPL_SE_CODE = '6' THEN '개선요청' END CVPL_SE_NM
+		     , LEGACY_USER_NM
+		  FROM (SELECT LAG(A.CVPL_SEQ) OVER (ORDER BY CVPL_SEQ) LAST
+		             , LEAD(A.CVPL_SEQ) OVER (ORDER BY CVPL_SEQ) LEAD
+		             , A.CVPL_SEQ
+		             , A.CVPL_SE_CODE
+		             , A.LEGACY_USER_NM
+		          FROM TAD_CV_CVPL_MANAGE A) CV
+		 WHERE 1=1
+		   AND LAST = CAST(#{cvplSeq} AS NUMERIC)
+		    OR LEAD = CAST(#{cvplSeq} AS NUMERIC)
+    </select>
+    
+    <!-- 민원정보관리 년도 -->
+    <select id="selectYearList" parameterType="map" resultType="egovMap">
+    	SELECT YEAR
+    	  FROM (SELECT TO_CHAR(REG_DT, 'YYYY') AS YEAR
+		    	  FROM TAD_CV_CVPL_MANAGE
+		    	 WHERE 1=1) CV
+		 WHERE 1=1
+		 GROUP BY YEAR ORDER BY YEAR DESC
+    </select>
+    
+    <!-- 민원정보 merge -->
+    <update id="mergeCvplInfo" parameterType="egovMap">
+		<selectKey keyProperty="cvplSeq" resultType="java.lang.Integer" order="BEFORE">
+			<choose>
+		        <when test="@MybatisUtils@isEmpty(cvplSeq)">
+		            SELECT NEXTVAL('SEQ_CVPL_SN')
+		        </when>
+		        <otherwise>
+		            SELECT #{cvplSeq}
+		        </otherwise>
+		    </choose>
+		</selectKey>    
+    	 MERGE INTO TAD_CV_CVPL_MANAGE A
+    	 USING (SELECT #{cvplSeq} AS CVPL_SEQ) B
+			ON (A.CVPL_SEQ = B.CVPL_SEQ)
+    	  WHEN MATCHED THEN 
+        UPDATE 
+        <trim prefix="SET" prefixOverrides=",">
+        	<if test="@MybatisUtils@isNotEmpty(cvplSttusCode)">CVPL_STTUS_CODE = #{cvplSttusCode}</if>
+            <if test="@MybatisUtils@isNotEmpty(cvplSttusCode)">
+                <if test='cvplSttusCode == "1"'>
+                    , RECDE = CURRENT_TIMESTAMP
+                </if>
+            </if>
+			<if test="@MybatisUtils@isNotEmpty(cvplCn)">, CVPL_CN = #{cvplCn}</if>
+			<if test="@MybatisUtils@isNotEmpty(legacyUserNm)">, LEGACY_USER_NM = #{legacyUserNm}</if>
+			<if test="@MybatisUtils@isNotEmpty(changeUserNm)">, CHANGE_USER_NM = #{changeUserNm}</if>
+			<if test="@MybatisUtils@isNotEmpty(changeBrthdy)">, CHANGE_BRTHDY = #{changeBrthdy}</if>
+			<if test="@MybatisUtils@isNotEmpty(fileId)">, FILE_ID = #{fileId}</if>
+			<if test="@MybatisUtils@isNotEmpty(ntcnSeCode)">, NTCN_SE_CODE = #{ntcnSeCode}</if>
+			<if test="@MybatisUtils@isNotEmpty(mbtlnum)">, MBTLNUM = #{mbtlnum}</if>
+			<if test="@MybatisUtils@isNotEmpty(email)">, EMAIL = #{email}</if>
+			<if test="@MybatisUtils@isNotEmpty(selfCrtfcInfo)">, SELF_CRTFC_INFO = #{selfCrtfcInfo}</if>
+			<if test="@MybatisUtils@isNotEmpty(pkiInfo)">, PKI_INFO = #{pkiInfo}</if>
+			<if test="@MybatisUtils@isNotEmpty(memoCn)">, MEMO_CN = #{memoCn}</if>
+
+			<if test="@MybatisUtils@isNotEmpty(count)">, RDCNT = A.RDCNT + 1</if>
+            
+			<if test="@MybatisUtils@isNotEmpty(stateYn)">
+                <if test='stateYn == "Y"'>
+                     , TREDE = CURRENT_TIMESTAMP
+                     , STATE_YN = 'Y'
+                     , OPETR_ID = #{opetrId}
+                </if>
+            </if>
+
+        </trim>
+    	  WHEN NOT MATCHED THEN
+		INSERT (
+		  CVPL_SEQ
+		, CVPL_SE_CODE
+		, CVPL_STTUS_CODE
+		, CVPL_CN
+		, LEGACY_USER_NM
+		, CHANGE_USER_NM
+		, CHANGE_BRTHDY
+		, REAL_FILE_NM
+		, FLPTH
+		, NTCN_SE_CODE
+		, MBTLNUM
+		, EMAIL
+		, INDVDLINFO_COLCT_AT
+		, SELF_CRTFC_INFO
+		, PKI_INFO
+		, MEMO_CN
+		, REG_ID
+		, REG_IP
+		, REG_DT
+		, RDCNT
+        , PKI_DAY
+        , FILE_SIZE
+		) VALUES (
+		  #{cvplSeq}
+		, #{cvplSeCode}
+		, 0
+		, #{cvplCn}
+		, #{legacyUserNm}
+		, #{changeUserNm}
+		, #{changeBrthdy}
+		, #{realFileNm}
+		, #{flpth}
+		, #{ntcnSeCode}
+		, #{mbtlnum}
+		, #{email}
+		, #{indvdlinfoColctAt}
+		, #{selfCrtfcInfo}
+		, #{pkiInfo}
+		, #{memoCn}
+		, #{regId}
+		, #{regIp}
+		, CURRENT_TIMESTAMP
+		, 0
+        , #{pkiDay}
+        , #{fileSize}
+		)    	
+    </update>
+    
+    <update id="removeAcntInfo" parameterType="egovMap">
+    UPDATE TAD_CV_CVPL_MANAGE
+       SET MBTLNUM = '개인정보삭제'
+         , EMAIL = '개인정보삭제'
+         , REAL_FILE_NM = '개인정보삭제'
+         , FLPTH = '개인정보삭제'
+         , SELF_CRTFC_INFO = '개인정보삭제'
+         , PKI_INFO = '개인정보삭제'
+         , PKI_DAY = '개인정보삭제'
+         , CHANGE_BRTHDY = '개인정보삭제'
+     WHERE CVPL_SEQ = CAST(#{cvplSeq} AS NUMERIC)
+    </update>
+    
+    <!-- 민원정보관리 SMS/EMAIL 발송내역 -->
+    <select id="selectCvplHistList" parameterType="map" resultMap="msgClobMap">
+   		SELECT CVPL_SEQ
+   			 , SNDNG_CN
+   			 , TO_CHAR(TRNSMIS_DE, 'YYYY-MM-DD HH24:MI') AS TRNSMIS_DE
+   			 , MSG_KEY
+   		  FROM TAD_CH_CVPL_HIST
+   		 WHERE 1=1
+   		   AND CVPL_SEQ = CAST(#{cvplSeq} AS NUMERIC)
+    </select>
+    
+    <!-- 민원정보관리 SMS/EMAIL 발송내역 INSERT -->
+    <update id="insertCvplHistInfo" parameterType="map">
+    	<selectKey keyProperty="seq" resultType="java.lang.Integer" order="BEFORE">
+			SELECT NEXTVAL('SEQ_CVPL_HIST_SN')
+		</selectKey>
+		INSERT INTO TAD_CH_CVPL_HIST (CVPL_SEQ, CVPL_SNDNG_HIST_SEQ, SNDNG_CN, TRNSMIS_DE, MSG_KEY)
+		VALUES (#{cvplSeq}, #{seq}, #{sndngCn}, CURRENT_TIMESTAMP, #{msgKey})
+    </update>
+    
+    <!-- 민원정보관리 SMS 전송 테이블 -->
+    <update id="insertMsgData" parameterType="map">
+    	<selectKey keyProperty="seq" resultType="java.lang.Integer" order="BEFORE">
+			SELECT NEXTVAL('MSG_DATA_SEQ')
+		</selectKey>
+		INSERT INTO MSG_DATA (MSG_SEQ, CUR_STATE, CALL_TO, CALL_FROM, SMS_TXT, MSG_TYPE)
+		VALUES (#{seq}, 0, #{mbtlnum}, '0552690774', #{sndngCn}, 4)
+    </update>
+    
+    <select id="selectCvPeriodList" parameterType="map" resultType="egovMap">
+    	SELECT 
+    		CVPL_SEQ,
+    		FLPTH
+		FROM 
+			TAD_CV_CVPL_MANAGE
+		WHERE 
+			REG_DT BETWEEN #{sdate} AND #{edate}
+    </select>
+	
+	<!--MSG_KEY 시퀀스 검색 -->
+    <select id="selectMsgKeySeq"  parameterType="map" resultType="int">
+	    SELECT NEXTVAL('NRMSG2_DATA_MSG_KEY_SEQ')
+    </select>
+
+	<!-- 민원정보관리 알림톡/RCS/XMS 전송 테이블 -->
+	<insert id="insertMblMsg" parameterType="map">
+		INSERT INTO NRMSG2_DATA (
+			 MSG_KEY
+			,MSG_STATE
+			,INPUT_DATE
+			,RES_DATE
+			,PHONE
+			,CALLBACK
+			,MSG_TYPE_1
+			,CONTENTS_TYPE_1
+			,ALT_SENDER_KEY
+			,ALT_TEMPLATE_CODE
+			,ALT_JSON
+			,MSG_TYPE_2
+			,CONTENTS_TYPE_2
+			,RCS_BRAND_KEY
+			,RCS_MESSAGE_BASE_ID
+			,RCS_JSON
+			,MSG_TYPE_3
+			,CONTENTS_TYPE_3
+			,XMS_SUBJECT
+			,XMS_TEXT
+		) VALUES(
+			 #{msgKeySeq}
+			,1
+			,CURRENT_TIMESTAMP
+			,CURRENT_TIMESTAMP
+			,#{mbtlnum}<!-- 수신번호 -->
+			,'0552690769'
+			,'ALT'
+			,'ALT'
+			,'e329891f5296db2af7ebcc04480ae95d4fb4bc67'
+			,'KR001'
+			,#{altMsg}<!-- 알림톡 메세지 json-->
+			,'RCS'
+			,#{contentsType2}<!-- 메세지 길이에 따른 RCS or RCL-->
+			,'BK.6xhh8H0F3n1Ie87'
+			,#{rcsMessageBaseId}<!-- SS000000 or SL000000 -->
+			,#{rcsMsg}<!-- RCS 메세지 json -->
+			,#{msgType3}<!-- SMS or MMS -->
+			,#{contentsType3}<!-- SMS or LMS -->
+			,''
+			,#{xmsMsg}<!-- XMS 메세지 평문 -->
+		)
+	</insert>
+	
+	<!--메세지 전송 이력 조회 sql(누리모듈 로그테이블) -->
+    <sql id="selectMsgHistListSql" >
+    	SELECT 
+    		 MSG_KEY
+    		,MSG_STATE
+    		,RES_DATE
+    		,SENT_DATE
+    		,RSLT_CODE
+    		,RSLT_NET
+    		,RSLT_TYPE
+    		,HISTORY_MSG_TYPE
+    		,HISTORY_RSLT_CODE
+    		,PHONE 
+    		,CALLBACK 
+	    FROM (
+	    	SELECT * FROM NRMSG2_DATA
+    		WHERE  RES_DATE between TO_DATE(#{srchBgnDt},'YYYY/MM/DD') and  TO_DATE(#{srchEndDt},'YYYY/MM/DD')+0.99999
+  			UNION ALL
+  			SELECT * FROM NRMSG_LOG
+    		WHERE  RES_DATE between TO_DATE(#{srchBgnDt},'YYYY/MM/DD') and  TO_DATE(#{srchEndDt},'YYYY/MM/DD')+0.99999
+    		) MT
+    	WHERE 1=1
+    	<if test="@MybatisUtils@isNotEmpty(srchMsgKey)">
+    	AND MT.MSG_KEY = #{srchMsgKey}
+    	</if>
+    	ORDER BY MSG_KEY DESC
+    	
+    </sql>
+    
+    <!--메세지 전송 이력 조회(누리모듈 로그테이블) -->
+    <select id="selectMsgHistList"  parameterType="map" resultType="int">
+	    <include refid="selectMsgHistListSql" /> 
+		ORDER BY MSG_KEY DESC
+    </select>
+    
+        <!-- 메세지 전송 이력 조회(페이징) -->
+    <select id="selectMsgHistListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,rownum as rsn
+        		,CASE WHEN ROWNUM = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectMsgHistListSql" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 메세지 전송 이력 조회(페이징 전체 카운트) -->
+    <select id="selectMsgHistListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*) 
+    	  FROM  ( <include refid="selectMsgHistListSql" /> ) A
+    </select>
+</mapper>

@@ -1,0 +1,47 @@
+@charset "utf-8";
+
+/* common */
+.tit1 {margin-bottom:10px}
+.tit2 {margin-left: 15px; margin-bottom:10px; margin-top:5px}
+.tit_num{position: relative;font-size: 18px;line-height: 1.6;font-family: "NotoM";padding-left: 28px;}
+.tit_num span {background: #264988;border-radius: 20px;color: #fff;width: 22px;height: 22px;line-height: 1.3em;text-align: center;position: absolute;top: 4px;left: 0px;font-size: 90%;}
+
+.txt_h3 {margin-left: 30px;margin-bottom: 15px; margin-top: 10px;}
+
+.page p, .page li{white-space: normal;}
+.list_st1,.list_st2,.list_st3,.list_st4{margin-top:15px; margin-bottom:15px;}
+.list_st1 li ul,.list_st2 li ul,.list_st3 li ul,.list_st4 li ul{margin-top:5px; margin-bottom:5px;}
+li.no_list, p.no_list{background:none;padding: 3px 0 3px 0px;}
+li.no_list_1, p.no_list_1{background:none;}
+
+.box_st1_1{position: relative; padding: 10px 20px;font-family: "NotoR";line-height: 1.4;border-radius: 15px 0px;overflow: hidden;background: #3775c3;color: #fff;margin-top: 10px;}
+.box_st1_2{background: #f9f9f9;margin-bottom: 20px;border: 1px solid #e8e8e8;border-radius: 0px 7px;padding: 15px 30px 15px 30px;margin-top: 5px;}
+.box_st1_2_1{background: #f9f9f9;margin-bottom: 20px;border: 1px solid #e8e8e8;border-radius:5px;padding: 15px 30px 15px 30px;margin-top: 5px;}
+.box_st1_3{position: relative; padding: 10px 20px;font-family: "NotoR";line-height: 1.4;border-radius: 30px;overflow: hidden;background: #3775c3;color: #fff;margin-top:10px;}
+
+.pc_red {color:#ff0000;}
+.pc_blue2 {color:#1863c1;}
+
+.img_pc {display:block;}
+.img_mo {display:none;}
+
+
+/* 학교안내도 */
+.img_guide_map{position: relative;overflow-x:hidden}
+.img_guide_map .btn_st{position: absolute;top:195px;width: 100%;text-align: center;}
+.img_guide_map .btn_st a{padding: 8px 30px;}
+.img_pc {display:block;}
+.img_mo {display:none;}
+
+/* 정보공개실 */
+.sub_icon {background: url(../../../images/template/001/sub/sub11_01_ico.png) no-repeat 32px center;border: 6px solid #e8edf3;padding: 25px 25px 25px 160px;margin-bottom: 20px;}
+.sub_icon_txt{font-size: 18px;line-height: 1.2;font-family: "NotoM";color: #0c3477;margin-bottom: 10px;}
+
+@media screen and (max-width :490px) {
+/* common */
+.img_mo {display:block;}
+.img_pc {display:none;}
+
+/* 학교안내도 */
+.img_guide_map .btn_st{top:175px;}
+}

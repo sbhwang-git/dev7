@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_gl_link">
+
+	<!-- 퀵메뉴 관리 시스템  리스트 sql-->
+	<sql id ="selectLinkSmList">
+	  SELECT	 
+	  GLAN_LINK_SN,
+	  SYS_ID,
+	  GLAN_WORDS_INFO,
+	  GLAN_LINK_INFO,
+	  GLAN_LINK_USE_AT,
+	  GLAN_LINK_SORT_ORDR,
+	  NEW_WIN_AT,
+	  REG_ID,
+	  REG_NM,
+	  REG_IP,
+	  REG_DT
+	    FROM   TAP_GLAN_LINK_MANAGE 
+	</sql>
+	
+	<!--  퀵메뉴 관리 시스템  리스트  -->
+    <select id="selectLinkSmList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectLinkSysList" /> 
+	 	WHERE SYS_ID = #{sysId}
+	 	ORDER BY GLAN_LINK_SORT_ORDR
+	 </select>
+	 
+    <!-- 퀵메뉴 관리 시스템 리스트 조회 (sql) -->
+	<sql id="selectLinkSysList">
+        SELECT 
+        	   SM.SYS_ID,
+			   SM.SYS_NM,
+			   SM.SYS_TY,
+			   SM.SYS_STTUS,
+			   SM.TMPLAT_ID,
+			   SM.TMPLAT_TY,
+			   SM.INSTT_CODE,
+			   SM.INTRO_AT,
+			   SM.SYS_PRPOS,
+			   SM.REG_ID,
+			   SM.REG_NM,
+			   SM.REG_IP,
+			   SM.REG_DT,
+			   IM.UPPER_INSTT_NM,
+			   (SELECT COUNT(*) FROM TAP_GLAN_LINK_MANAGE WHERE SYS_ID = SM.SYS_ID) AS LINK_COUNT,
+			   (SELECT COUNT(*) FROM TAP_GLAN_LINK_MANAGE WHERE SYS_ID = SM.SYS_ID AND GLAN_LINK_USE_AT = 'Y') AS LINK_USE_COUNT
+          FROM 
+          	   TAP_SM_SYS_MANAGE SM,TAP_IM_INSTT_MANAGE IM
+         WHERE 1 = 1
+         AND SM.INSTT_CODE = IM.INSTT_CODE
+		<include refid="sch_sm_sys.selectInsttInQry" />
+    	<if test="@MybatisUtils@isNotEmpty(srchSj)">
+    	   AND SYS_NM like '%'||#{srchSj}||'%'
+    	</if>		 
+	</sql>
+	
+	<!-- 메뉴 시스템 리스트 (페이징) -->
+    <select id="selectLinkSmListPaging" parameterType="map" resultType="egovMap">
+		SELECT PL.*
+		  FROM ( SELECT PO.* 
+		  		 	   ,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS rsn
+		  		 	   ,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+		           FROM ( <include refid="selectLinkSysList" /> ) PO ) PL
+		 WHERE 1 = 1 
+		 <![CDATA[ 
+		   AND RSN <= #{maxSn}
+		   AND RSN > #{minSn} 
+		 ]]>		
+    </select>
+    
+    <!-- 메뉴 시스템 리스트 (페이징 전체 카운트) -->
+    <select id="selectLinkSmListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+          FROM TAP_SM_SYS_MANAGE
+         WHERE 1 = 1
+		<include refid="sch_sm_sys.selectInsttInQry" />
+    	<if test="@MybatisUtils@isNotEmpty(srchSj)">
+    	   AND SYS_NM like '%'||#{srchSj}||'%'
+    	</if>		    				   	  
+    </select>
+		
+
+	<!--퀵메뉴리스트(사용) -->
+     <sql id="selectUseLinkList">
+	  SELECT	 
+	  A.GLAN_LINK_SN,
+	  A.SYS_ID,
+	  A.GLAN_WORDS_INFO,
+	  A.GLAN_LINK_INFO,
+	  A.GLAN_LINK_USE_AT,
+	  A.GLAN_LINK_SORT_ORDR,
+	  A.NEW_WIN_AT,
+	  A.REG_ID,
+	  A.REG_NM,
+	  A.REG_IP,
+	  A.REG_DT
+	    FROM   TAP_GLAN_LINK_MANAGE A
+		 WHERE A.SYS_ID = #{sysId}
+		 AND A.GLAN_LINK_USE_AT = 'Y'
+       ORDER BY   A.GLAN_LINK_SORT_ORDR
+     </sql>
+     
+    <!--퀵메뉴(사용)리스트조회 -->
+    <select id="selectUseLinkList" parameterType="map" resultType="egovMap">
+	    <include refid="selectUseLinkList" /> 
+    </select>
+    
+    
+	<!--퀵메뉴리스트 -->
+     <sql id="selectLinkList">
+	  SELECT	 
+	  A.GLAN_LINK_SN,
+	  A.SYS_ID,
+	  A.GLAN_WORDS_INFO,
+	  A.GLAN_LINK_INFO,
+	  A.GLAN_LINK_USE_AT,
+	  A.GLAN_LINK_SORT_ORDR,
+	  A.NEW_WIN_AT,
+	  A.REG_ID,
+	  A.REG_NM,
+	  A.REG_IP,
+	  A.REG_DT
+	    FROM   TAP_GLAN_LINK_MANAGE A
+		 WHERE A.SYS_ID = #{sysId}
+		 <if test="@MybatisUtils@isNotEmpty(linkSn)"> 
+		 AND A.GLAN_LINK_SN = #{linkSn}::numeric
+		 </if>
+       	  <if test="@MybatisUtils@isNotEmpty(srchLinkTxt)">
+            AND   (A.SYS_NM like '%'||#{srchLinkTxt}||'%' or A.GLAN_WORDS_INFO like '%'||#{srchLinkTxt}||'%')   
+          </if>
+       ORDER BY   A.GLAN_LINK_SORT_ORDR
+     </sql>
+     
+     <!--퀵메뉴리스트조회 -->
+    <select id="selectLinkList" parameterType="map" resultType="egovMap">
+	    <include refid="selectLinkList" /> 
+    </select>
+    
+    <!-- 퀵메뉴리스트조회(페이징) -->
+    <select id="selectLinkListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS rsn
+        		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectLinkList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 퀵메뉴리스트조회 (페이징 전체 카운트) -->
+    <select id="selectLinkListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	    FROM   TAP_GLAN_LINK_MANAGE 
+		 WHERE SYS_ID = #{sysId}
+       	  <if test="@MybatisUtils@isNotEmpty(srchLinkTxt)">
+            AND   (GLAN_WORDS_INFO like '%'||#{srchPopTxt}||'%' or REG_NM like '%'||#{srchPopTxt}||'%')
+          </if>
+    </select>
+	<!--퀵메뉴등록 -->
+      <insert id="insertLinkInfo" parameterType="map">
+         INSERT INTO TAP_GLAN_LINK_MANAGE 
+       (	 
+	  GLAN_LINK_SN,
+	  SYS_ID,
+	  GLAN_WORDS_INFO,
+	  GLAN_LINK_INFO,
+	  GLAN_LINK_USE_AT,
+	  GLAN_LINK_SORT_ORDR,
+	  NEW_WIN_AT,
+	  REG_ID,
+	  REG_NM,
+	  REG_IP,
+	  REG_DT
+        ) VALUES 
+        (
+		cast(#{linkSn} as numeric),
+		#{sysId},
+		#{wordsInfo},
+		#{linkInfo},
+		#{useAt},
+		cast(#{sortOrdr} as numeric),
+		#{newWinAt},
+		#{regId},
+		#{regNm},
+		#{regIp},
+		CURRENT_TIMESTAMP
+         )
+     </insert>
+	<!-- 퀵메뉴 시퀀스 획득 -->
+	<select id="selectLinkSnInfo" resultType="string">
+        SELECT nextval('glan_link_sn')
+    </select>
+         
+     <!--퀵메뉴 정보조회 -->
+     <select id="selectLinkInfo" parameterType="map" resultType="egovMap">
+		  SELECT	 
+		 	 A.GLAN_LINK_SN,
+	 		 A.SYS_ID,
+			 A.GLAN_WORDS_INFO,
+			 A.GLAN_LINK_INFO,
+			 A.GLAN_LINK_USE_AT,
+	 		 A.GLAN_LINK_SORT_ORDR,
+	 		 A.NEW_WIN_AT,
+	 		 A.REG_ID,
+			 A.REG_NM,
+			 A.REG_IP,
+			 A.REG_DT
+	   		 	FROM   TAP_GLAN_LINK_MANAGE A
+         		  WHERE  A.GLAN_LINK_SN = #{linkSn}::numeric
+         		  	ORDER BY A.GLAN_LINK_SORT_ORDR
+     </select>
+     
+	<!--퀵메뉴 수정 -->
+     <update id="updateLinkInfo" parameterType ="map">
+			UPDATE TAP_GLAN_LINK_MANAGE
+			   SET 	SYS_ID = #{sysId},
+					GLAN_WORDS_INFO = #{wordsInfo},
+					GLAN_LINK_INFO = #{linkInfo},
+					GLAN_LINK_USE_AT = #{useAt},
+					GLAN_LINK_SORT_ORDR = #{sortOrdr}::numeric,
+					NEW_WIN_AT = #{newWinAt}
+			 WHERE GLAN_LINK_SN = #{linkSn}::numeric
+	</update>  
+	<!-- 퀵메뉴순서조회 -->
+	<select id="selectLinkListBySysId" parameterType="map" resultType="egovMap">
+		  SELECT	 
+			 A.GLAN_LINK_SN,
+			 A.SYS_ID,
+			 A.GLAN_WORDS_INFO,
+			 A.GLAN_LINK_INFO,
+		 	 A.GLAN_LINK_USE_AT,
+		 	 A.GLAN_LINK_SORT_ORDR,
+	 		 A.NEW_WIN_AT,
+	 		 A.REG_ID,
+	 		 A.REG_NM,
+	 		 A.REG_IP,
+	 	 	 A.REG_DT	   
+       	FROM 
+           	TAP_GLAN_LINK_MANAGE A 
+        WHERE A .SYS_ID = #{sysId}
+        	AND GLAN_LINK_USE_AT = 'Y'
+    	ORDER BY
+      		A.GLAN_LINK_SORT_ORDR
+	</select>
+	<!--퀵메뉴 삭제조회-->     
+   <select id="updateLinkSortDetail" parameterType="map" resultType="egovMap">
+		  SELECT	 
+			 A.GLAN_LINK_SN,
+			 A.SYS_ID,
+			 A.GLAN_WORDS_INFO,
+			 A.GLAN_LINK_INFO,
+		 	 A.GLAN_LINK_USE_AT,
+		 	 A.GLAN_LINK_SORT_ORDR,
+	 		 A.NEW_WIN_AT,
+	 		 A.REG_ID,
+	 		 A.REG_NM,
+	 		 A.REG_IP,
+	 	 	 A.REG_DT	   
+       	FROM 
+           	TAP_GLAN_LINK_MANAGE A 
+        WHERE A .GLAN_LINK_SN = #{linkSn}::numeric
+   </select>
+	 <!--퀵메뉴 순서 저장 -->
+     <update id="updateLinkOrdr" parameterType ="map">
+		<![CDATA[
+			UPDATE  TAP_GLAN_LINK_MANAGE
+			   SET  GLAN_LINK_SORT_ORDR = #{sortOrdr}::numeric
+			 WHERE  GLAN_LINK_SN = #{linkSn}::numeric 
+		]]>	
+	 </update>
+     <!--퀵메뉴 삭제조회-->     
+   <select id="deleteLinkInfoDetail" parameterType="map" resultType="egovMap">
+		  SELECT	 
+			 A.GLAN_LINK_SN,
+			 A.SYS_ID,
+			 A.GLAN_WORDS_INFO,
+			 A.GLAN_LINK_INFO,
+		 	 A.GLAN_LINK_USE_AT,
+		 	 A.GLAN_LINK_SORT_ORDR,
+	 		 A.NEW_WIN_AT,
+	 		 A.REG_ID,
+	 		 A.REG_NM,
+	 		 A.REG_IP,
+	 	 	 A.REG_DT	   
+       	FROM 
+           	TAP_GLAN_LINK_MANAGE A 
+        WHERE A .GLAN_LINK_SN = #{linkSn}::numeric
+    		ORDER BY
+      			A.GLAN_LINK_SORT_ORDR
+   </select>	 
+     <!--퀵메뉴 삭제-->     
+   <delete id="deleteLinkInfo" parameterType="map" >
+       DELETE    
+         FROM  TAP_GLAN_LINK_MANAGE
+        WHERE  GLAN_LINK_SN = #{linkSn}::numeric
+   </delete>
+   
+   <!--퀵메뉴 등록이력 -->
+  <insert id="insertLinkInsertHist" parameterType="map">
+	INSERT INTO TAP_GLAN_LINK_HIST
+	(          
+	HIST_SEQ,
+	HIST_GROUP_SEQ,
+	HIST_USER_ID,
+	HIST_USER_NM,
+	HIST_USER_IP,
+	HIST_DATE,
+	HIST_TY,
+	GLAN_LINK_SN,
+	SYS_ID,
+	GLAN_WORDS_INFO,
+	GLAN_LINK_INFO,
+	GLAN_LINK_USE_AT,
+	GLAN_LINK_SORT_ORDR,
+	NEW_WIN_AT,
+	REG_ID,
+	REG_NM,
+	REG_IP,
+	REG_DT
+	)
+	VALUES
+	(       
+	nextval('hist_seq'),
+	nextval('hist_group_seq'),
+	#{histUserId},
+	#{histUserNm},
+	#{histUserIp},
+	CURRENT_TIMESTAMP,
+	#{histTy},
+	cast(#{linkSn} as numeric),
+	#{sysId},
+	#{wordsInfo},
+	#{linkInfo},
+	#{useAt},
+	cast(#{sortOrdr} as numeric),
+	#{newWinAt},
+	#{histUserId},
+	#{histUserNm},
+	#{histUserIp},
+	CURRENT_TIMESTAMP
+	)   
+     </insert>
+  <!--퀵메뉴 수정이력 -->
+  <insert id="insertLinkUpdateHist" parameterType="map">
+	INSERT INTO TAP_GLAN_LINK_HIST
+	(
+	HIST_SEQ,
+	HIST_GROUP_SEQ,
+	HIST_USER_ID,
+	HIST_USER_NM,
+	HIST_USER_IP,
+	HIST_DATE,
+	HIST_TY,
+	GLAN_LINK_SN,
+	SYS_ID,
+	GLAN_WORDS_INFO,
+	GLAN_LINK_INFO,
+	GLAN_LINK_USE_AT,
+	GLAN_LINK_SORT_ORDR,
+	NEW_WIN_AT,
+	REG_ID,
+	REG_NM,
+	REG_IP,
+	REG_DT
+	)
+	VALUES
+	(       
+	nextval('hist_seq'),
+	nextval('hist_group_seq'),
+	#{histUserId},
+	#{histUserNm},
+	#{histUserIp},
+	CURRENT_TIMESTAMP,
+	#{histTy},
+	cast(#{linkSn} as numeric),
+	#{sysId},
+	#{wordsInfo},
+	#{linkInfo},
+	#{useAt},
+	cast(#{sortOrdr} as numeric),
+	#{newWinAt},
+	#{regId},
+	#{regNm},
+	#{regIp},
+	CURRENT_TIMESTAMP
+	)     
+     </insert>
+    <select id="selectLinkListByHist" parameterType="map" resultType="egovMap">
+		  SELECT	 
+			  REG_ID,
+			  REG_NM,
+			  REG_IP,
+			  REG_DT
+       	FROM 
+			TAP_GLAN_LINK_HIST
+        WHERE SYS_ID = #{sysId}
+        AND GLAN_LINK_SN = #{linkSn}::numeric
+        AND HIST_SEQ = (SELECT MAX(HIST_SEQ) FROM TAP_GLAN_LINK_HIST)
+        ORDER BY HIST_SEQ 
+	</select>  
+</mapper>
+
+

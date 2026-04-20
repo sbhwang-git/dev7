@@ -1,0 +1,31 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "갤러리",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "교육원소식"
+    },
+    {
+      "type": "form-list-gallery",
+      "name": "target",
+      "label": "게시판"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상",
+      "default": "rgba(242, 248, 231, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상",
+      "default": "rgba(17, 17, 17, 1)"
+    }
+  ]
+}

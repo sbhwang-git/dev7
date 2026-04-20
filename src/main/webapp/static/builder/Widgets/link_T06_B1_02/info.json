@@ -1,0 +1,43 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "25%",
+  "maxSelectionLength": 2,
+  "traits": [
+    {
+      "type": "text",
+      "name": "titleMeal",
+      "label": "식단 제목",
+      "default": "오늘의식단"
+    },
+    {
+      "type": "text",
+      "name": "descriptionMeal",
+      "label": "식단 내용",
+      "default": "오늘의 메뉴는 무엇일까요?"
+    },
+    {
+      "type": "form-list-meal",
+      "name": "targetMeal",
+      "label": "식단 선택"
+    },
+    {
+      "type": "text",
+      "name": "titleGallery",
+      "label": "갤러리 제목",
+      "default": "포토갤러리"
+    },
+    {
+      "type": "text",
+      "name": "descriptionGallery",
+      "label": "갤러리 내용",
+      "default": "우리의 추억이 가득한 사진"
+    },
+    {
+      "type": "form-list-gallery",
+      "name": "targetGallery",
+      "label": "갤러리 게시판"
+    }
+  ]
+}

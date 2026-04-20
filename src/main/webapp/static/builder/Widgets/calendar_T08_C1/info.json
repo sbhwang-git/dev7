@@ -1,0 +1,142 @@
+{
+  "target": "중학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "브라이트 골드",
+          "labelColor": "rgba(255, 199, 45, 1)",
+          "colors": {
+            "colorYearBackground": "rgba(255, 199, 45, 1)",
+            "colorYearText": "rgba(51, 51, 51, 1)",
+            "colorMonthBackground": "rgba(255, 245, 186, 1)",
+            "colorMonthText": "rgba(51, 51, 51, 1)",
+            "colorDayText": "rgba(12, 115, 103, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "웜 피치",
+          "labelColor": "rgba(255, 200, 154, 1)",
+          "colors": {
+            "colorYearBackground": "rgba(255, 200, 154, 1)",
+            "colorYearText": "rgba(51, 51, 51, 1)",
+            "colorMonthBackground": "rgba(249, 220, 196, 1)",
+            "colorMonthText": "rgba(51, 51, 51, 1)",
+            "colorDayText": "rgba(49, 31, 37, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "소프트 로즈",
+          "labelColor": "rgba(255, 229, 236, 1)",
+          "colors": {
+            "colorYearBackground": "rgba(227, 104, 136, 1)",
+            "colorYearText": "rgba(255, 255, 255, 1)",
+            "colorMonthBackground": "rgba(255, 229, 236, 1)",
+            "colorMonthText": "rgba(51, 51, 51, 1)",
+            "colorDayText": "rgba(49, 28, 147, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "프레시 라임",
+          "labelColor": "rgba(229, 255, 159, 1)",
+          "colors": {
+            "colorYearBackground": "rgba(229, 255, 159, 1)",
+            "colorYearText": "rgba(18, 97, 88, 1)",
+            "colorMonthBackground": "rgba(247, 255, 227, 1)",
+            "colorMonthText": "rgba(18, 97, 88, 1)",
+            "colorDayText": "rgba(18, 97, 88, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "딥 그린",
+          "labelColor": "rgba(0, 160, 86, 1)",
+          "colors": {
+            "colorYearBackground": "rgba(0, 160, 86, 1)",
+            "colorYearText": "rgba(255, 255, 255, 1)",
+            "colorMonthBackground": "rgba(0, 117, 64, 1)",
+            "colorMonthText": "rgba(255, 255, 255, 1)",
+            "colorDayText": "rgba(19, 33, 78, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "티얼 틸",
+          "labelColor": "rgba(22, 158, 158, 1)",
+          "colors": {
+            "colorYearBackground": "rgba(2, 128, 128, 1)",
+            "colorYearText": "rgba(255, 255, 255, 1)",
+            "colorMonthBackground": "rgba(22, 158, 158, 1)",
+            "colorMonthText": "rgba(255, 255, 255, 1)",
+            "colorDayText": "rgba(7, 92, 92, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "라이트 로즈",
+          "labelColor": "rgba(255, 224, 224, 1)",
+          "colors": {
+            "colorYearBackground": "rgba(255, 240, 240, 1)",
+            "colorYearText": "rgba(51, 51, 51, 1)",
+            "colorMonthBackground": "rgba(255, 224, 224, 1)",
+            "colorMonthText": "rgba(51, 51, 51, 1)",
+            "colorDayText": "rgba(19, 33, 78, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "아이스 블루",
+          "labelColor": "rgba(166, 213, 254, 1)",
+          "colors": {
+            "colorYearBackground": "rgba(166, 213, 254, 1)",
+            "colorYearText": "rgba(51, 51, 51, 1)",
+            "colorMonthBackground": "rgba(204, 231, 255, 1)",
+            "colorMonthText": "rgba(51, 51, 51, 1)",
+            "colorDayText": "rgba(20, 112, 192, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "학사일정"
+    },
+    {
+      "type": "color",
+      "name": "colorYearBackground",
+      "label": "년도 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorYearText",
+      "label": "년도 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorMonthBackground",
+      "label": "월 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorMonthText",
+      "label": "월 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorDayText",
+      "label": "일 텍스트 색상"
+    }
+  ]
+}

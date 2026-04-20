@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_mg_msg">
+
+<resultMap id="clobMap" type="egovMap">
+        <result property="MSSAGE_CN" column="MSSAGE_CN" jdbcType="LONGVARCHAR" javaType="java.lang.String"/>
+    </resultMap>
+
+	<!-- 쪽지 아이디 획득 -->
+	<select id="selectSeqMsgId" resultType="string">
+        SELECT NEXTVAL('MSSAGE_SEQ')
+    </select>
+    
+    <!-- 쪽지 조회 쿼리 -->
+    <sql id="selectMsgListSql"  >
+		SELECT	MG.MSSAGE_SN,
+				MG.SYS_ID,
+				(SELECT IM.INSTT_NM 
+				  FROM TAP_SM_SYS_MANAGE SM 
+				  JOIN TAP_IM_INSTT_MANAGE IM ON SM.INSTT_CODE = IM.INSTT_CODE
+				 WHERE SM.SYS_ID = MG.SYS_ID) AS INSTT_NM,
+				MG.REG_ID,
+				MG.REG_NM,
+				MG.MSSAGE_CN,
+				MG.REG_IP,
+				MG.REG_DT,
+				MG.RCVER_ID,
+				MM.MBER_NM,
+				MG.REDNG_AT,
+				MG.REG_USE_AT,
+				MG.RCVER_USE_AT
+		FROM TAP_MM_MSSAGE_MANAGE MG, TAP_MM_MBER_MANAGE MM
+		WHERE MM.MBER_ID= MG.RCVER_ID
+		<choose>
+			<when test="@MybatisUtils@isNotEmpty(admin)">
+				<choose>
+					<when test='msgTy == "R"'>	
+				  		AND RCVER_USE_AT ='Y'
+				  		AND SEARCH_TY = '2'
+				  		<if test="@MybatisUtils@isNotEmpty(srchMber)">
+				  		AND  (REG_ID like '%'||#{srchMber}||'%' or REG_NM like '%'||#{srchMber}||'%')
+				  		</if>
+				  	</when>
+				  	<otherwise>
+				  		AND REG_USE_AT ='Y'
+				  		AND SEARCH_TY = '1'
+				  		<if test="@MybatisUtils@isNotEmpty(srchMber)">
+				  		AND  (RCVER_ID like '%'||#{srchMber}||'%' or MM.MBER_NM like '%'||#{srchMber}||'%')
+				  		</if>
+				  	</otherwise>
+				</choose>
+			</when>
+			<otherwise>
+				<choose>
+					<when test='msgTy == "R"'>	
+				  		AND RCVER_ID = #{mberId}
+				  		AND RCVER_USE_AT ='Y'
+				  		<if test="@MybatisUtils@isNotEmpty(srchMber)">
+				  		AND  (REG_ID like '%'||#{srchMber}||'%' or REG_NM like '%'||#{srchMber}||'%')
+				  		</if>
+				  	</when>
+				  	<otherwise>
+				  		AND  REG_ID = #{mberId}
+				  		AND REG_USE_AT ='Y'
+				  		<if test="@MybatisUtils@isNotEmpty(srchMber)">
+				  		AND  (RCVER_ID like '%'||#{srchMber}||'%' or MM.MBER_NM like '%'||#{srchMber}||'%')
+				  		</if>
+				  	</otherwise>
+				</choose>
+			</otherwise>
+		</choose>
+    </sql>
+    
+	
+    
+    <!-- 쪽지 리스트 조회(페이징) -->
+    <select id="selectMsgListPaging" parameterType="map" resultMap="clobMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectMsgListSql" /> 
+	    		ORDER BY MSSAGE_SN DESC
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    
+     <!-- 쪽지 단건 조회 -->
+    <select id="selectMsgInfo" parameterType="map" resultMap="clobMap">
+    	SELECT	MG.MSSAGE_SN,
+				MG.SYS_ID,
+				MG.REG_ID,
+				MG.REG_NM,
+				MG.MSSAGE_CN,
+				MG.REG_IP,
+				MG.REG_DT,
+				MG.RCVER_ID,
+				MM.MBER_NM,
+				MG.REDNG_AT,
+				MG.REG_USE_AT,
+				MG.RCVER_USE_AT
+				
+		FROM TAP_MM_MSSAGE_MANAGE MG, TAP_MM_MBER_MANAGE MM
+		WHERE MM.MBER_ID= MG.RCVER_ID
+		AND MSSAGE_SN = #{msgSn}::NUMERIC
+    </select>
+    
+     <!--마이페이지 쪽지쓰기 관리자 아이디 조회 -->
+     <select id="selectAdminInfo" parameterType="map" resultType="egovMap">
+    SELECT	SM.SYS_ID,
+    		MM.MBER_ID,
+    		MM.MBER_NM
+    
+	FROM   TAP_MM_MBER_TY MT,
+    	   TAP_MM_MBER_MANAGE MM,
+       	   TAP_AU_AUTHOR_MBER AM,
+       	   TAP_SM_SYS_MANAGE SM
+	WHERE  MT.MBER_ID=AM.MBER_ID
+	AND    SM.SYS_ID=AM.SYS_ID
+	AND    MT.INSTT_CODE=SM.INSTT_CODE
+	AND    MT.MBER_ID=MM.MBER_ID
+	AND MT.MBER_ID like '%t#_%' ESCAPE '#'
+	AND    SM.SYS_ID=#{sysId}
+	AND    AUTHOR_CODE='1' 
+    </select>
+    
+    <update id="updateMsgInfo"  parameterType="map">
+    UPDATE TAP_MM_MSSAGE_MANAGE 
+    <if test='msgTy == "R"'>
+    SET RCVER_USE_AT='N' 
+    </if>
+    <if test='msgTy == "W"'>
+     SET REG_USE_AT='N'
+     </if>
+  
+    WHERE MSSAGE_SN=#{msgSn}::NUMERIC
+    </update>
+
+    <!-- 쪽지 등록 -->
+    <insert id="insertMsgInfo" parameterType="map">
+    	INSERT INTO TAP_MM_MSSAGE_MANAGE (
+    		MSSAGE_SN,
+			SYS_ID,
+			REG_ID,
+			REG_NM,
+			MSSAGE_CN,
+			REG_IP,
+			REG_DT,
+			RCVER_ID,
+			REDNG_AT,
+			REG_USE_AT,
+			RCVER_USE_AT,
+			SEARCH_TY
+					
+    	) VALUES (
+    		#{msgSn}::NUMERIC
+    		,#{sysId}
+    		,#{regId}
+    		,#{regNm}
+    		,#{mssageCn}
+    		,#{regIp}
+    		,CURRENT_TIMESTAMP
+    		,#{mberId}
+    		,'N'
+    		,'Y'
+    		,'Y'
+    		,#{searchTy}
+			
+    	)
+    </insert>
+    
+    
+</mapper>

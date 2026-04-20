@@ -1,0 +1,155 @@
+{
+  "target": "유치원",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "포레스트 그린",
+          "labelColor": "rgba(0, 141, 30, 1)",
+          "colors": {
+            "colorBackground": "rgba(238, 245, 230, 1)",
+            "colorBackgroundPoint": "rgba(211, 237, 179, 1)",
+            "colorTabText": "rgba(96, 78, 78, 1)",
+            "colorTabTextPoint": "rgba(17, 17, 17, 1)",
+            "colorText": "rgba(0, 141, 30, 1)",
+            "colorDot": "rgba(214, 241, 91, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "터코이즈 오렌지",
+          "labelColor": "rgba(191, 83, 59, 1)",
+          "colors": {
+            "colorBackground": "rgba(254, 255, 226, 1)",
+            "colorBackgroundPoint": "rgba(255, 227, 81, 1)",
+            "colorTabText": "rgba(96, 78, 78, 1)",
+            "colorTabTextPoint": "rgba(191, 83, 59, 1)",
+            "colorText": "rgba(191, 83, 59, 1)",
+            "colorDot": "rgba(242, 218, 94, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "코랄 핑크",
+          "labelColor": "rgba(242, 107, 94, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 233, 227, 1)",
+            "colorBackgroundPoint": "rgba(242, 107, 94, 1)",
+            "colorTabText": "rgba(96, 78, 78, 1)",
+            "colorTabTextPoint": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(242, 107, 94, 1)",
+            "colorDot": "rgba(242, 107, 94, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "빌리언트 레드",
+          "labelColor": "rgba(255, 54, 54, 1)",
+          "colors": {
+            "colorBackground": "rgba(130, 217, 255, 1)",
+            "colorBackgroundPoint": "rgba(255, 54, 54, 1)",
+            "colorTabText": "rgba(51, 90, 112, 1)",
+            "colorTabTextPoint": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(255, 54, 54, 1)",
+            "colorDot": "rgba(0, 131, 203, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "위치 퍼플",
+          "labelColor": "rgba(167, 139, 250, 1)",
+          "colors": {
+            "colorBackground": "rgba(246, 238, 255, 1)",
+            "colorBackgroundPoint": "rgba(167, 139, 250, 1)",
+            "colorTabText": "rgba(96, 78, 78, 1)",
+            "colorTabTextPoint": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(167, 139, 250, 1)",
+            "colorDot": "rgba(167, 139, 250, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "일렉트릭 블루",
+          "labelColor": "rgba(37, 99, 235, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 244, 202, 1)",
+            "colorBackgroundPoint": "rgba(37, 99, 235, 1)",
+            "colorTabText": "rgba(96, 78, 78, 1)",
+            "colorTabTextPoint": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(37, 99, 235, 1)",
+            "colorDot": "rgba(250, 204, 21, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "딥 네이비",
+          "labelColor": "rgba(8, 28, 77, 1)",
+          "colors": {
+            "colorBackground": "rgba(243, 244, 246, 1)",
+            "colorBackgroundPoint": "rgba(8, 28, 77, 1)",
+            "colorTabText": "rgba(96, 78, 78, 1)",
+            "colorTabTextPoint": "rgba(250, 204, 21, 1)",
+            "colorText": "rgba(15, 23, 42, 1)",
+            "colorDot": "rgba(250, 204, 21, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "미드나이트 블루",
+          "labelColor": "rgba(23, 24, 64, 1)",
+          "colors": {
+            "colorBackground": "rgba(243, 244, 246, 1)",
+            "colorBackgroundPoint": "rgba(23, 24, 64, 1)",
+            "colorTabText": "rgba(96, 78, 78, 1)",
+            "colorTabTextPoint": "rgba(243, 244, 246, 1)",
+            "colorText": "rgba(23, 24, 64, 1)",
+            "colorDot": "rgba(55, 65, 81, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "탭 버튼 / 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorBackgroundPoint",
+      "label": "탭 버튼 / 포인트 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorTabText",
+      "label": "탭 버튼 / 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorTabTextPoint",
+      "label": "탭 버튼 / 포인트 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorDot",
+      "label": "리스트 점 색상"
+    }
+  ]
+}

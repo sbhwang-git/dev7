@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_qr_qrspns">
+	
+	<!-- 설문 결과(응답) 리스트 -->
+	<select id="selectQrspnsList" resultType="egovMap">
+         SELECT 
+			  ROW_NUMBER() OVER (ORDER BY QS.QESITM_ORDR, QI.QIEM_SN) AS QESITM_RSN,
+			  QU.QUSTNR_SN,
+			  QU.SYS_ID,
+			  QE.QESTNR_SN,
+			  QS.QESITM_SN,
+			  QS.QESSNTL_AT,
+			  QI.QIEM_SN,
+			  QI.QIEM_TITLE,
+			  QI.QETC_AT,
+			  QS.QESITM_ORDR,
+			  QS.QRSPNS_TY,
+			  (
+			    SELECT COUNT(*)
+			    FROM TAP_QR_QRSPNS_RESULT QR
+			    WHERE QR.QUSTNR_SN = CAST(NULLIF(CAST(#{qustnrSn} AS TEXT), '') AS INT)
+			      AND QR.QIEM_SN = QI.QIEM_SN
+			  ) AS CNT,
+			  (
+			    SELECT COUNT(*)
+			    FROM TAP_QR_QRSPNS_RESULT QR
+			    WHERE QR.QUSTNR_SN = CAST(NULLIF(CAST(#{qustnrSn} AS TEXT), '') AS INT)
+			      AND QR.QESITM_SN = CAST(NULLIF(CAST(#{qesitmSn} AS TEXT), '') AS INT)
+			  ) AS TOTALCNT,
+			  ROUND(
+			    COALESCE(
+			      (
+			        (SELECT COUNT(*) FROM TAP_QR_QRSPNS_RESULT QR
+			         WHERE QR.QUSTNR_SN = CAST(NULLIF(CAST(#{qustnrSn} AS TEXT), '') AS INT)
+			           AND QR.QIEM_SN = QI.QIEM_SN) * 100.0
+			      ) /
+			      NULLIF(
+			        (SELECT COUNT(*) FROM TAP_QR_QRSPNS_RESULT QR
+			         WHERE QR.QUSTNR_SN = CAST(NULLIF(CAST(#{qustnrSn} AS TEXT), '') AS INT)
+			           AND QR.QESITM_SN = CAST(NULLIF(CAST(#{qesitmSn} AS TEXT), '') AS INT)),
+			        0
+			      ),
+			      0
+			    ),
+			    0
+			  ) AS PERCENTCNT,
+			  (
+			    SELECT SUM(QUSTNR_SCORE)
+			    FROM TAP_QR_QRSPNS_RESULT QR
+			    WHERE QR.QUSTNR_SN = CAST(NULLIF(CAST(#{qustnrSn} AS TEXT), '') AS INT)
+			      AND QR.QIEM_SN = QI.QIEM_SN
+			  ) AS SCORE,
+			  (
+			    SELECT SUM(QUSTNR_SCORE)
+			    FROM TAP_QR_QRSPNS_RESULT QR
+			    WHERE QR.QUSTNR_SN = CAST(NULLIF(CAST(#{qustnrSn} AS TEXT), '') AS INT)
+			      AND QR.QESITM_SN = CAST(NULLIF(CAST(#{qesitmSn} AS TEXT), '') AS INT)
+			  ) AS TOTALSCORE
+			
+			FROM TAP_QS_QESITM_MANAGE QS
+			JOIN TAP_QS_QESITM_IEM QI ON QS.QESITM_SN = QI.QESITM_SN
+			JOIN TAP_QS_QESTNR_MANAGE QE ON QE.QESTNR_SN = QS.QESTNR_SN
+			JOIN TAP_QS_QUSTNR_MANAGE QU ON QU.QESTNR_SN = QE.QESTNR_SN
+			WHERE QU.QUSTNR_SN = CAST(NULLIF(CAST(#{qustnrSn} AS TEXT), '') AS INT)
+			  AND QE.QESTNR_SN = CAST(NULLIF(CAST(#{qestnrSn} AS TEXT), '') AS INT)
+			  AND QS.QESITM_SN = CAST(NULLIF(CAST(#{qesitmSn} AS TEXT), '') AS INT)
+
+    </select>
+	
+	<!--설문 기타 내용 리스트-->
+	<select id="selectQetcList" resultType="egovMap">
+		SELECT QUSTNR_ETC
+		FROM TAP_QR_QRSPNS_RESULT
+		WHERE QIEM_SN = CAST(#{qiemSn} AS numeric)
+			AND QUSTNR_SN = CAST(#{qustnrSn} AS numeric)  
+	</select>
+	
+    <!-- 설문 결과(응답) 입력 -->
+    <insert id="insertQrspnsInfo" parameterType="egovMap">
+    	<selectKey keyProperty="qrtSn" resultType="java.lang.Integer" order="BEFORE">
+	        SELECT NEXTVAL('SEQ_QRSPNS_RESULT_SN')
+	    </selectKey>
+		INSERT INTO TAP_QR_QRSPNS_RESULT
+		 (
+			 QRT_SN
+			,QUSTNR_SN
+			,QESTNR_SN
+			,QESITM_SN
+			,QIEM_SN
+			,QUSTNR_SCORE
+			,QUSTNR_ETC
+		 )
+		VALUES
+		 (
+			 #{qrtSn}
+			,CAST(#{qustnrSn} AS numeric)
+			,CAST(#{qestnrSn} AS numeric)
+			,CAST(#{qesitmSn} AS numeric)
+			,CAST(#{qiemSn} AS numeric)
+			,CAST(#{qustnrScore} AS numeric)
+			,#{qustnrEtc}
+		 )    	
+    </insert>
+    
+    <!-- 설문 응답자 입력 -->
+    <insert id="insertQrspnsMberInfo" parameterType="egovMap">
+		INSERT INTO TAP_QR_QRSPNS_MBER
+		 (
+			 QMR_SN
+			,QRT_SN
+			,QMR_USID
+			,QMR_USNM
+			,QMR_USIP
+			,QMR_USDT
+			,QMR_USPNUM
+		)
+		VALUES
+		 (
+			 nextval('seq_qrspns_mber_sn')
+			,#{qrtSn}
+			,#{qmrUsId}
+			,#{qmrUsNm}
+			,#{qmrUsIp}
+			,CURRENT_TIMESTAMP
+			,#{qmrUsPnum}
+		 )    	
+    </insert>
+    
+     <!-- 결과 삭제-->
+    <delete id="deleteQrspnsInfo" parameterType="egovMap">
+    	DELETE FROM TAP_QR_QRSPNS_RESULT
+    	 WHERE QUSTNR_SN = CAST(#{qustnrSn} AS numeric)
+    </delete>
+    
+    <!-- 응답했는지 체크하기 위한 조회 -->
+    <select id="selectQestChk" parameterType="egovMap" resultType="int">
+    	SELECT COUNT(*)
+		FROM TAP_QR_QRSPNS_MBER A
+		     ,TAP_QR_QRSPNS_RESULT B
+		WHERE A.QRT_SN = B.QRT_SN
+		AND B.QUSTNR_SN = CAST(#{qustnrSn} AS numeric)
+		AND A.QMR_USID = #{userId} 
+    </select>
+    
+    
+    <select id="selectQiemResultMberList" parameterType="map" resultType="egovMap">
+	    SELECT B.*, A.QUSTNR_ETC
+			FROM TAP_QR_QRSPNS_RESULT A, TAP_QR_QRSPNS_MBER B
+			WHERE A.QRT_SN = B.QRT_SN
+			AND A.QUSTNR_SN = CAST(#{qustnrSn} AS numeric)
+			AND A.QIEM_SN = CAST(#{qiemSn} AS numeric)
+    </select>
+</mapper>

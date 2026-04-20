@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_ce_common_etc_manage">
+
+	<!-- 학교 공통 기능 상세화면 -->
+    <select id="selectSchulCmmnSkllInfo"  parameterType="map" resultType="egovMap">
+    	SELECT SM.SYS_NM,
+    	   SC.*
+	    FROM 
+	        TAP_SM_SYS_MANAGE SM, 
+	        Z_SCHUL_CMMN_SKLL_DETAIL_INFO SC
+	    WHERE 1 = 1
+	      AND SM.SYS_ID = SC.SYS_ID
+	      AND SC.SKLL_CODE =  #{skllCode}
+	      AND SM.SYS_ID = #{sysId}
+	    ORDER BY SM.SYS_ID
+    </select>
+
+    <!-- 학교 공통 기능 상세 정보 시퀀스 획득 -->
+	<select id="selectSchulCmmnSkllDetailInfoSn" resultType="int">
+        SELECT NEXTVAL('SEQ_DETAIL_INFO_SN')
+    </select>
+    
+    <!-- 학교 공통 기능 등록 -->	
+    <insert id="insertSchulCmmnSkll" parameterType="map" >
+    	INSERT INTO Z_SCHUL_CMMN_SKLL_DETAIL_INFO(
+	         DETAIL_INFO_SN 
+	        ,SYS_ID   
+	        ,SKLL_CODE
+      		<if test="null != detailInfo01">
+	        ,DETAIL_INFO01
+      		</if>
+      		<if test="null != detailInfo02">
+	        ,DETAIL_INFO02
+      		</if>
+      		<if test="null != detailInfo03">
+	        ,DETAIL_INFO03
+      		</if>
+      		<if test="null != detailInfo04">
+	        ,DETAIL_INFO04
+      		</if>
+      		<if test="null != detailInfo05">
+	        ,DETAIL_INFO05
+      		</if>
+      		<if test="null != detailInfo06">
+	        ,DETAIL_INFO06
+      		</if>
+      		<if test="null != detailInfo07">
+	        ,DETAIL_INFO07
+      		</if>
+      		<if test="null != detailInfo08">
+	        ,DETAIL_INFO08
+      		</if>
+      		<if test="null != detailInfo09">
+	        ,DETAIL_INFO09
+      		</if>
+      		<if test="null != detailInfo10">
+	        ,DETAIL_INFO10
+      		</if>
+      		<if test="null != detailInfo11">
+	        ,DETAIL_INFO11
+      		</if>
+      		<if test="null != detailInfo12">
+	        ,DETAIL_INFO12
+      		</if>
+      		<if test="null != detailInfo13">
+	        ,DETAIL_INFO13
+      		</if>
+      		<if test="null != detailInfo14">
+	        ,DETAIL_INFO14
+      		</if>
+      		<if test="null != detailInfo15">
+	        ,DETAIL_INFO15
+      		</if>
+      		<if test="null != detailInfo16">
+	        ,DETAIL_INFO16
+      		</if>
+      		<if test="null != detailInfo17">
+	        ,DETAIL_INFO17
+      		</if>
+      		<if test="null != detailInfo18">
+	        ,DETAIL_INFO18
+      		</if>
+      		<if test="null != detailInfo19">
+	        ,DETAIL_INFO19
+      		</if>
+      		<if test="null != detailInfo20">
+	        ,DETAIL_INFO20
+      		</if>
+      	)VALUES(
+	      	NEXTVAL('SEQ_DETAIL_INFO_SN')
+	      	,#{sysId}
+	      	,#{skllCode}
+	      	<if test="null != detailInfo01">
+      		,#{detailInfo01}
+      		</if>
+      		<if test="null != detailInfo02">
+      		,#{detailInfo02}
+      		</if>
+      		<if test="null != detailInfo03">
+      		,#{detailInfo03}
+      		</if>
+      		<if test="null != detailInfo04">
+      		,#{detailInfo04}
+      		</if>
+      		<if test="null != detailInfo05">
+      		,#{detailInfo05}
+      		</if>
+      		<if test="null != detailInfo06">
+      		,#{detailInfo06}
+      		</if>
+      		<if test="null != detailInfo07">
+      		,#{detailInfo07}
+      		</if>
+      		<if test="null != detailInfo08">
+      		,#{detailInfo08}
+      		</if>
+      		<if test="null != detailInfo09">
+      		,#{detailInfo09}
+      		</if>
+      		<if test="null != detailInfo10">
+      		,#{detailInfo10}
+      		</if>
+      		<if test="null != detailInfo11">
+      		,#{detailInfo11}
+      		</if>
+      		<if test="null != detailInfo12">
+      		,#{detailInfo12}
+      		</if>
+      		<if test="null != detailInfo13">
+      		,#{detailInfo13}
+      		</if>
+      		<if test="null != detailInfo14">
+      		,#{detailInfo14}
+      		</if>
+      		<if test="null != detailInfo15">
+      		,#{detailInfo15}
+      		</if>
+      		<if test="null != detailInfo16">
+      		,#{detailInfo16}
+      		</if>
+      		<if test="null != detailInfo17">
+      		,#{detailInfo17}
+      		</if>
+      		<if test="null != detailInfo18">
+      		,#{detailInfo18}
+      		</if>
+      		<if test="null != detailInfo19">
+      		,#{detailInfo19}
+      		</if>
+      		<if test="null != detailInfo20">
+      		,#{detailInfo20}
+      		</if>
+      	)
+    </insert>	
+    
+    <!-- 학교 공통 기능 수정 -->
+    <update id="updateSchulCmmnSkll" parameterType="map" >
+    	UPDATE Z_SCHUL_CMMN_SKLL_DETAIL_INFO
+      	SET
+	         SYS_ID         = #{sysId}
+	        ,SKLL_CODE      = #{skllCode}    
+      		<if test="null != detailInfo01">
+	        ,DETAIL_INFO01  = #{detailInfo01}
+      		</if>
+      		<if test="null != detailInfo02"> 
+	        ,DETAIL_INFO02  = #{detailInfo02}
+      		</if>
+      		<if test="null != detailInfo03">
+	        ,DETAIL_INFO03  = #{detailInfo03}
+      		</if>
+      		<if test="null != detailInfo04">
+	        ,DETAIL_INFO04  = #{detailInfo04}
+      		</if>
+      		<if test="null != detailInfo05">
+	        ,DETAIL_INFO05  = #{detailInfo05}
+      		</if>
+      		<if test="null != detailInfo06">
+	        ,DETAIL_INFO06  = #{detailInfo06}
+      		</if>
+      		<if test="null != detailInfo07">
+	        ,DETAIL_INFO07  = #{detailInfo07}
+      		</if>
+      		<if test="null != detailInfo08">
+	        ,DETAIL_INFO08  = #{detailInfo08}
+      		</if>
+      		<if test="null != detailInfo09">
+	        ,DETAIL_INFO09  = #{detailInfo09}
+      		</if>
+      		<if test="null != detailInfo10">
+	        ,DETAIL_INFO10  = #{detailInfo10}
+      		</if>
+      		<if test="null != detailInfo11">
+	        ,DETAIL_INFO11  = #{detailInfo11}
+      		</if>
+      		<if test="null != detailInfo12">
+	        ,DETAIL_INFO12  = #{detailInfo12}
+      		</if>
+      		<if test="null != detailInfo13">
+	        ,DETAIL_INFO13  = #{detailInfo13}
+      		</if>
+      		<if test="null != detailInfo14">
+	        ,DETAIL_INFO14  = #{detailInfo14}
+      		</if>
+      		<if test="null != detailInfo15">
+	        ,DETAIL_INFO15  = #{detailInfo15}
+      		</if>
+      		<if test="null != detailInfo16">
+	        ,DETAIL_INFO16  = #{detailInfo16}
+      		</if>
+      		<if test="null != detailInfo17">
+	        ,DETAIL_INFO17  = #{detailInfo17}
+      		</if>
+      		<if test="null != detailInfo18">
+	        ,DETAIL_INFO18  = #{detailInfo18}
+      		</if>
+      		<if test="null != detailInfo19">
+	        ,DETAIL_INFO19  = #{detailInfo19}
+      		</if>
+      		<if test="null != detailInfo20">
+	        ,DETAIL_INFO20  = #{detailInfo20}
+      		</if>
+      	WHERE
+				SYS_ID = #{sysId}
+			AND	SKLL_CODE = #{skllCode}
+    </update> 
+    	
+</mapper>
+

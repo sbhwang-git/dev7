@@ -1,0 +1,66 @@
+/* VAR */
+:root {
+
+  /* color : 아래 5개만 사용합니다. 그 이상 넘어갈 경우 디자이너에게 수정 요청해주세요. */
+  --colorUtilBackground: #252977;
+  --colorUtilText: #fff;
+  --colorMenuBackground: #fff;
+  --colorMenuText: #111;
+  --colorMenuTextActive: #072d7f;
+}
+
+
+
+/* header */
+header.forGoverment .header-top-search {display: flex; width: 25rem; height: 3rem; border-radius: 1.5rem; border-width: 2px; border-style: solid; border-top-color: var(--colorUtilBackground); border-right-color: var(--colorUtilBackground); border-bottom-color: var(--colorUtilBackground); border-left-color: var(--colorUtilBackground); padding: 0.3rem; padding-left: 1.5rem;}
+header.forGoverment .header-top-search input {flex: 1;}
+header.forGoverment .header-top-search button {flex-shrink: 0; width: 2.3rem; height: 100%; font-size: 1.2rem; color: var(--colorUtilBackground);}
+header.forGoverment .header-bottom {background-color: var(--colorMenuBackground);}
+header.forGoverment .header-bottom-menu .depth-01 > li > a {color: var(--colorMenuText); transition: 0.3s;}
+header.forGoverment .btn-fullMenu-open {background-color: var(--colorMenuTextActive);}
+
+/* header : active */
+header.forGoverment .header-bottom-menu .depth-01 > li.on > a,
+header.forGoverment .header-bottom-menu .depth-01 > li.active > a {color: var(--colorMenuTextActive); font-weight: 700;}
+
+
+
+/* visual section background */
+#G03_visualSectionBG {position: relative;}
+#G03_visualSectionBG::before {content: ""; position: absolute; bottom: -16.5rem; right: -9rem; width: 34rem; height: 34rem; background: linear-gradient(180deg, rgba(215,235,250,1) 0%, rgba(215,235,250,0.1) 50%, rgba(255,255,255,1) 100%); opacity:0.6; border-radius: 50%; z-index: -1;}  
+#G03_visualSectionBG::after {content: ""; position: absolute; top: 0; right: var(--container-gap); width: 34rem; height: 14.534rem; background: url('/static/builder/Templates/G03/image/typography.png') left center / contain no-repeat; z-index: -1;}  
+
+#G03_bgColor {position: relative;}
+#G03_bgColor::before {content: ""; display: block; width: 80rem; height: 20.95rem; background: url('/static/builder/Templates/G03/image/backgroundCharacter.png') center / contain no-repeat; position: absolute; left: calc(50% - 40rem); bottom: 1.35rem; z-index: -1;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* header */
+  header.forGoverment .header-util .btn-menu {background-color: var(--colorUtilBackground); color: var(--colorUtilText);}
+
+  /* visual section background */
+  #G03_visualSectionBG::before {bottom: 2.75rem; right: -5.5rem; width: 27rem; height: 27rem;}  
+  #G03_visualSectionBG::after {top: auto; bottom: 5.65rem; right: auto; left: 2.1rem; width: 25rem; height: 9.3rem;}
+
+  #G03_bgColor::before {display: none;}
+}
+
+
+
+@media (max-width: 1024px) {
+
+  /* visual section background */
+  #G03_visualSectionBG::before {width: 24rem; height: 24rem;}  
+  #G03_visualSectionBG::after,
+  #G03_bgColor:before {display: none;}
+}
+
+
+
+@media (max-width: 768px) {
+
+  /* visual section background */
+  #G03_visualSectionBG::before {display: none;}
+}

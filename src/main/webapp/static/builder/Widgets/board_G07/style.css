@@ -1,0 +1,130 @@
+/* Basic */
+.board_G07 { position:relative;
+
+  /* size */
+  --title-height: 2rem;
+  --title-gap: 0.5rem;
+  --tab-title-size: 1rem;
+  --more-btn-size: 1.6rem;
+
+  --between-title-content: 0.65rem;
+  --tab-con-title: 0.9rem;
+  --tab-con-date: 0.75rem;
+
+  /* color */
+  --colorActiveBackground: #028DFF;
+  --colorActiveText: #fff;
+}
+.board_G07 .tab-btn-group {display: flex; align-items: center; gap: var(--title-gap); height: var(--title-height); line-height: var(--title-height);}
+.board_G07 .tab-btn-group * {height: 100%; line-height: inherit;}
+
+.board_G07 .tab-btn-wrap{ flex: 1; max-width: calc(100% - var(--more-btn-size) - var(--title-gap)); min-width: 0px;}
+.board_G07 .tab-btn-wrap .swiper-slide{width:auto; display: inline-block; overflow:hidden;}
+.board_G07 .tab-btn-wrap button { width: 100%; line-height: var(--title-height); font-size: var(--tab-title-size); color: #666; padding:0 1em; border-radius: 1.5em; font-weight: 500; position: relative; z-index: 0; transition: 0.3s;}
+.board_G07 .tab-btn-wrap button span {display: block; white-space: nowrap; overflow: hidden;}
+.board_G07 .tab-btn-wrap ul {display: flex; }
+.board_G07 .tab-btn-wrap ul li {max-width: calc(100% / 3); position: relative; overflow: hidden;}
+.board_G07 .tab-btn-group .btn-more {display: inline-flex; justify-content: center; align-items: center; width: var(--more-btn-size); height: var(--more-btn-size); border-radius: 50%; color: #666; background: #E8E8E8; font-size: 0.8rem; transition: 0.3s;}
+.board_G07 .tab-btn-group .btn-more i {height:auto; line-height: 1;}
+
+.board_G07 .tab-con {height: calc(100% - var(--title-height) - var(--between-title-content)); margin-top: var(--between-title-content);}
+.board_G07 .tab-con ul {display: flex; flex-direction: column; min-height:7rem; height: 100%; border-bottom: 2px solid #ccc;;}
+.board_G07 .tab-con ul li {width: 100%; height: calc(100% / 3); border-top: 1px solid #EDEDED; }
+.board_G07 .tab-con ul li:nth-child(n + 4){ display: none;}
+.board_G07 .tab-con ul li a {min-height: 100%; display: flex; flex-wrap: wrap; align-content: center; gap: 0.25rem 1rem; padding: 0 0.75rem; position: relative; z-index: 0; font-size: var(--tab-con-date); }
+.board_G07 .tab-con ul li a .title { width: 100%; color: #222; font-weight: 500; font-size: var(--tab-con-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: 0.3s; letter-spacing: 0;}
+.board_G07 .tab-con ul li a .date {font-size: var(--tab-con-date); font-weight: 500; color: #666; letter-spacing: 0;}
+
+/* Basic - Slider */
+.board_G07.isSwiper .tab-btn-wrap {width: calc(100% - var(--more-btn-size) - var(--title-gap));}
+.board_G07.isSwiper .tab-btn-wrap.scroll {transition: 0.3s;
+  mask-image: linear-gradient(to left, transparent, transparent 0.5rem, black 2rem, black calc(100% - 2rem), transparent calc(100% - 0.5rem), transparent);
+  -webkit-mask-position-x: 0;
+  -webkit-mask-position-y: 0;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.board_G07.isSwiper .tab-btn-wrap.scroll-end-left {
+  -webkit-mask-position-x: -2rem;
+  mask-size: calc(100% + 2rem) 100%;
+}
+.board_G07.isSwiper .tab-btn-wrap.scroll-end-right {
+  mask-size: calc(100% + 2rem) 100%;
+}
+.board_G07.isSwiper .tab-btn-wrap .swiper-slide {width: auto;}
+
+/* New */
+.board_G07 .tab-con ul li a .new { color: var(--colorActiveBackground); font-size: 0.7rem; font-weight: 700; position: relative; letter-spacing: 0;}
+.board_G07 .tab-con ul li a .new:before{ content:""; position:absolute; right:-5px; top:0px; width: 4px; height: 4px; border-radius: 50%; background:var(--colorActiveBackground);}
+
+/* No Data */
+.board_G07 .no-data {display: flex; justify-content: center; align-items: center; height: 100%; background-color: var(--color-no-data); font-size: var(--font-size-no-data); text-align: center;}
+
+/* Active */
+.board_G07 .tab-btn-wrap button:hover,
+.board_G07 .tab-btn-wrap button:focus-visible {color: var(--colorActiveBackground); }
+.board_G07 .tab-btn-wrap .active button {background-color: var(--colorActiveBackground); color:var(--colorActiveText); font-weight: 700;}
+.board_G07 .tab-btn-group .btn-more:hover,
+.board_G07 .tab-btn-group .btn-more:focus-visible {background-color: var(--colorActiveBackground); color:#fff;}
+.board_G07 .tab-con ul li a:hover .title,
+.board_G07 .tab-con ul li a:focus-visible .title {color: var(--colorActiveBackground); font-weight: 700;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .board_G07 {
+
+    /* size */
+    --title-height: 1.8rem;
+    --between-title-content: 1.2rem;
+    --tab-title-size: 0.9rem;
+    --tab-con-title: 0.85rem;
+  }
+  .board_G07 .tab-con ul li a {gap: 0.125rem 1rem; padding: 0 0.5rem;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .board_G07 {
+
+    /* size */
+    --between-title-content: 0.65rem;
+    --tab-title-size: 0.8rem;
+    --more-btn-size: 1.3rem;
+    --tab-con-title: 0.7rem;
+    --tab-con-date: 0.65rem;
+  }
+  .board_G07 .tab-btn-wrap button{ padding:0 0.75rem}
+  .board_G07 .tab-con {height: auto;}
+  .board_G07 .tab-con ul{ display: block; height: 8.1rem;}
+  .board_G07 .tab-con ul li a {gap: 0.125rem 0.5rem;}
+  .board_G07 .tab-con ul li a .new:before{ top:3px;}
+
+  /* New */
+  .board_G07 .tab-con ul li a .new {font-size: 0.65rem;}
+
+  /* No Data */
+  .board_G07 .no-data {height: calc(var(--title-height) + var(--between-title-content) + 8.1rem);}
+  .board_G07 .tab-con > .no-data {height: 8.1rem;}
+}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

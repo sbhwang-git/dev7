@@ -1,0 +1,116 @@
+{
+  "target": "중학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "식단",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "소프트 옐로우",
+          "labelColor": "rgba(253, 230, 138, 1)",
+          "colors": {
+            "colorPointBackground": "rgba(253, 230, 138, 1)",
+            "colorPointText": "rgba(45, 45, 45, 1)",
+            "colorBackground": "rgba(247, 227, 175, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "샤프란 오렌지",
+          "labelColor": "rgba(251, 146, 60, 1)",
+          "colors": {
+            "colorPointBackground": "rgba(253, 230, 138, 1)",
+            "colorPointText": "rgba(45, 45, 45, 1)",
+            "colorBackground": "rgba(251, 146, 60, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "피치 크림",
+          "labelColor": "rgba(255, 226, 201, 1)",
+          "colors": {
+            "colorPointBackground": "rgba(255, 226, 201, 1)",
+            "colorPointText": "rgba(45, 45, 45, 1)",
+            "colorBackground": "rgba(240, 242, 179, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "라임 그린",
+          "labelColor": "rgba(174, 233, 56, 1)",
+          "colors": {
+            "colorPointBackground": "rgba(74, 193, 224, 1)",
+            "colorPointText": "rgba(255, 255, 255, 1)",
+            "colorBackground": "rgba(174, 233, 56, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "딥 네이비",
+          "labelColor": "rgba(48, 77, 138, 1)",
+          "colors": {
+            "colorPointBackground": "rgba(48, 77, 138, 1)",
+            "colorPointText": "rgba(255, 255, 255, 1)",
+            "colorBackground": "rgba(218, 218, 243, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "라이트 퍼플",
+          "labelColor": "rgba(233, 213, 255, 1)",
+          "colors": {
+            "colorPointBackground": "rgba(233, 213, 255, 1)",
+            "colorPointText": "rgba(45, 45, 45, 1)",
+            "colorBackground": "rgba(243, 244, 246, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "다크 그레이",
+          "labelColor": "rgba(55, 65, 81, 1)",
+          "colors": {
+            "colorPointBackground": "rgba(185, 28, 28, 1)",
+            "colorPointText": "rgba(255, 255, 255, 1)",
+            "colorBackground": "rgba(55, 65, 81, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "골든 옐로우",
+          "labelColor": "rgba(250, 204, 21, 1)",
+          "colors": {
+            "colorPointBackground": "rgba(250, 204, 21, 1)",
+            "colorPointText": "rgba(45, 45, 45, 1)",
+            "colorBackground": "rgba(129, 129, 129, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "오늘의 식단"
+    },
+    {
+      "type": "color",
+      "name": "colorPointBackground",
+      "label": "강조 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorPointText",
+      "label": "강조 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상"
+    }
+  ]
+}

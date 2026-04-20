@@ -1,0 +1,1 @@
+import{r}from"./style-CrGX3ujS.js";function l(t,o=null,i=100,s=5e3){const[n,e]=r.useState(()=>window[t]||o);return r.useEffect(()=>{!n&&window[t]&&e(window[t]);const w=()=>{window[t]!==n&&e(window[t]||o)};w();const c=setInterval(w,i),u=setTimeout(()=>clearInterval(c),s);return()=>{clearInterval(c),clearTimeout(u)}},[t,n,o,i,s]),n}export{l as u};

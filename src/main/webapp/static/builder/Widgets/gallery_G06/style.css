@@ -1,0 +1,122 @@
+/* Basic */
+.gallery_G06 {display: flex; justify-content: space-between; overflow: hidden;
+
+  /* size */
+  --title-width: 11.7rem;
+  --button-size: 1.75rem;
+  --item-radius: 1.25rem;
+  --item-gap: 1rem;
+  --img-radius: 0.75rem;
+  --img-height: 7.5rem;
+  --img-between-txt: 0.7rem;
+}
+.gallery_G06 .title-group {display: flex; flex-direction: column; justify-content: center; width: var(--title-width); padding-right: 0.9rem; position: relative; z-index: 1; letter-spacing: 0;}
+.gallery_G06 .title-group h2 {font-size: 1.3rem; font-weight: 700; white-space: nowrap; overflow: hidden; color: #000;}
+.gallery_G06 .title-group p {display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-height: 1.5rem; max-height: 4.5rem; overflow: hidden; text-overflow: ellipsis; margin-top: 1.5rem; color: #555555; font-size: 0.9rem;}
+.gallery_G06 .control-group {display: flex; align-items: center; gap: 0.5rem; margin-top: 2.5rem;}
+.gallery_G06 .control-group button,
+.gallery_G06 .control-group .btn-more {display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; width: var(--button-size); height: var(--button-size); font-size: 1.2rem; background: #fff; border: 1px solid #dfe0e4; color: #000;}
+.gallery_G06 .control-group .btn-more {border-color: #EEEFF3; background: #EEEFF3; color: #333;}
+
+.gallery_G06 .content-group {width: calc(100% - var(--title-width)); padding-left: 0.55rem;}
+.gallery_G06 .content-group .slick-slider {height: 100%; width: calc(100% + var(--item-gap)); margin-left: calc(var(--item-gap) * -0.5);}
+.gallery_G06 .content-group .slick-slider div {height: 100%;}
+.gallery_G06 .content-group .slick-slide {padding: 0 calc(var(--item-gap) * 0.5);}
+.gallery_G06 .content-group .slick-slide a {display: flex; align-items: center; justify-content: center; flex-direction: column; overflow: hidden; padding: 0.75rem 0.875rem 1rem; background: #F0F0F0; border-radius: var(--item-radius); height: 100%;}
+.gallery_G06 .content-group .slick-slide a .img {display: flex; align-items: center; justify-content: center; font-size: 0; line-height: 0; border-radius: var(--img-radius); overflow: hidden; height: var(--img-height); background: rgba(0,0,0,0.5);}
+.gallery_G06 .content-group .slick-slide a .img img {max-width: 100%; object-fit: contain;}
+.gallery_G06 .content-group .slick-slide a .txt {margin-top: var(--img-between-txt); display: flex; flex-direction: column; justify-content: space-between; height: calc(100% - var(--img-between-txt) - var(--img-height)); letter-spacing: 0;}
+.gallery_G06 .content-group .slick-slide a .txt .tit {display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis; line-height: 1.1rem; height: 2.2rem; color: #000;}
+.gallery_G06 .content-group .slick-slide a .txt .date {color: #555; font-size: 0.75rem;}
+
+/* No Data */
+.gallery_G06 .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; border-radius: 1rem; background-color: var(--color-no-data); font-size: var(--font-size-no-data);}
+
+/* No Auth */
+.gallery_G06 .no-auth {box-shadow: unset; border: 1px solid #ccc; background-color: #fff;}
+
+/* Active */
+.gallery_G06 .control-group button:hover,
+.gallery_G06 .control-group button:focus-visible {background: #555C77; border-color: #555C77; color: #fff;}
+
+/* isType2 */
+.gallery_G06.isType2 {flex-direction: column;
+
+  /* size */
+  --title-height: 1.75rem;
+  --title-between-content: 0.5rem;
+  --img-height: 6.25rem;
+}
+.gallery_G06.isType2 .title-group {flex-direction: row; align-items: center; justify-content: space-between; width: 100%; height: var(--title-height); line-height: var(--title-height); padding: 0; margin-bottom: var(--title-between-content);}
+.gallery_G06.isType2 .title-group p {display: none;}
+.gallery_G06.isType2 .title-group h2 {flex: 1;}
+.gallery_G06.isType2 .control-group {margin-top: 0; margin-left: 1rem;}
+.gallery_G06.isType2 .control-group [class^="btn-"] {width: var(--title-height); height: var(--title-height);}
+.gallery_G06.isType2 .content-group {width: 100%; height: calc(100% - var(--title-height) - var(--title-between-content)); margin: 0; padding: 0;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* isType2 */
+  .gallery_G06.isType2 {
+  
+    /* size */
+    --title-height: 1.6rem;
+    --title-between-content: 0.85rem;
+    --img-height: 6.25rem;
+
+    --item-radius: 1rem;
+    --item-gap: 0.85rem;
+    --img-radius: 0.5rem;
+    --img-height: 5.3rem;
+    --img-between-txt: 0.5rem;
+ }
+  .gallery_G06.isType2 .title-group h2 {font-size: 1.1rem;}
+  .gallery_G06.isType2 .control-group {gap: 0.25rem;}
+  .gallery_G06.isType2 .control-group button {font-size: 1rem;}
+  .gallery_G06.isType2 .content-group .slick-slide a {padding: 1rem 1.25rem;}
+  .gallery_G06.isType2 .content-group .slick-slide a .txt .tit {-webkit-line-clamp: 1; line-height: normal; height: auto; font-size: 0.75rem;}
+  .gallery_G06.isType2 .content-group .slick-slide a .txt .date {font-size: 0.7rem;}
+
+  /* No Auth */
+  .gallery_G06.isType2 .no-auth {padding: 1rem 1.25rem;}
+}
+
+
+
+@media (max-width: 768px) {
+
+  /* isType2 */
+  .gallery_G06.isType2 {
+
+    /* size */
+    --title-height: 1.25rem;
+    --title-between-content: 0.75rem;
+    --img-height: 4.5rem;
+
+    --item-radius: 0.75rem;
+    --item-gap: 0.5rem;
+    --img-radius: 0.4rem;
+    --img-height: 4.5rem;
+    --img-between-txt: 0.4rem;
+ }
+  .gallery_G06.isType2 .title-group h2 {font-size: 0.8rem;}
+  .gallery_G06.isType2 .control-group {gap: 0.1rem;}
+  .gallery_G06.isType2 .control-group button {font-size: 0.7rem;}
+  .gallery_G06.isType2 .content-group {height: 8.25rem;}
+  .gallery_G06.isType2 .content-group .slick-slide a {padding: 0.65rem 0.65rem 0.9rem;}
+  .gallery_G06.isType2 .content-group .slick-slide a .txt .tit {font-size: 0.6rem;}
+  .gallery_G06.isType2 .content-group .slick-slide a .txt .date {font-size: 0.5rem;}
+  
+  /* No Auth */
+  .gallery_G06.isType2 .no-auth {height: calc(8.25rem + var(--title-height) + var(--title-between-content)); padding: 0.65rem 0.65rem 0.9rem;}
+}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

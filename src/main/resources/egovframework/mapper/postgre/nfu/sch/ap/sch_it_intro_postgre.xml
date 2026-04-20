@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_it_intro">
+	
+	<select id="selectIntroInfo" parameterType="map" resultType="egovMap">
+		SELECT  
+			 IT.SYS_ID
+			,IT.LINK_TITLE1
+			,IT.LINK1
+			,IT.LINK_TITLE2
+			,IT.LINK2
+			,IT.LINK_TITLE3
+			,IT.LINK3
+			,IT.LINK_TITLE4
+			,IT.LINK4
+			,IT.LINK_TITLE5
+			,IT.LINK5
+			,IT.LINK_TITLE6
+			,IT.LINK6
+			,IT.IMG_ID
+			,IT.NOTICE_BBS_ID
+			,IT.NOTICE_MENU_ID
+			,TF.FILE_STRE_COURS AS IMG_PATH
+            ,TF.ORIGNL_FILE_NM AS FILE_NM
+		FROM TAP_SM_SYS_MOBILE_INTRO_MANAGE IT
+		LEFT JOIN TSA_ATCH_FILE_DETAIL TF ON TF.FILE_ID = IT.IMG_ID
+		WHERE IT.SYS_ID = #{sysId}
+	</select>
+	
+	<update id="updateIntroAt" parameterType="map">
+		UPDATE TAP_SM_SYS_MANAGE SET INTRO_AT = #{introAt} WHERE SYS_ID = #{sysId}
+	</update>
+	
+	<update id="updateIntroInfo" parameterType="map">
+		UPDATE TAP_SM_SYS_MOBILE_INTRO_MANAGE SET
+			 LINK_TITLE1  =#{linkTitle1} 
+			,LINK1  	  =#{link1}
+			,LINK_TITLE2  =#{linkTitle2}  
+			,LINK2        =#{link2}      
+			,LINK_TITLE3  =#{linkTitle3}  
+			,LINK3        =#{link3}      
+			,LINK_TITLE4  =#{linkTitle4}  
+			,LINK4        =#{link4}      
+			,LINK_TITLE5  =#{linkTitle5}  
+			,LINK5        =#{link5}      
+			,LINK_TITLE6  =#{linkTitle6}  
+			,LINK6        =#{link6}     
+			<if test="@MybatisUtils@isNotEmpty(fileId)">
+				,IMG_ID   = #{fileId}     
+			</if> 
+
+		 WHERE SYS_ID = #{sysId}
+	</update>
+	
+	<select id="selectColctMenuId" parameterType="map" resultType="String">
+		SELECT MENU_ID FROM TAP_MN_MENU_MANAGE WHERE SYS_ID =#{sysId} AND MENU_TY = 'NEWESTCOLCT' LIMIT 1
+	</select>
+	
+	<select id="selectMainImg" parameterType="map" resultType="String">
+		SELECT SYS_WIDG_DETAIL_FLPTH AS IMG_PATH
+			FROM   (SELECT WD.*
+		        FROM   TAP_TM_SYS_WIDG_MANAGE WM,
+		               TAP_TM_SYS_WIDG_GROUP WG,
+		               TAP_TM_SYS_WIDG_DETAIL WD
+		        WHERE  WG.SYS_ID=#{sysId}
+		        AND    WG.SYS_WIDG_GROUP_STTUS ='Y'
+		        AND    WM.SYS_WIDG_GROUP_SN = WG.SYS_WIDG_GROUP_SN
+		        AND    WM.SYS_WIDG_SN = WD.SYS_WIDG_SN
+		        AND    SYS_WIDG_TY = 'IMG'
+		        ORDER BY SYS_WIDG_DETAIL_ORDR ) SUB
+		LIMIT 1
+ 
+	
+	</select>
+	
+</mapper>

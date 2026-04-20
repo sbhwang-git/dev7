@@ -1,0 +1,90 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "라벤더 퍼플",
+          "labelColor": "rgba(198, 129, 219, 1)",
+          "colors": {
+            "colorActive": "rgba(198, 129, 219, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "브라이트 오렌지",
+          "labelColor": "rgba(255, 166, 0, 1)",
+          "colors": {
+            "colorActive": "rgba(255, 166, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "스틸 그레이",
+          "labelColor": "rgba(72, 97, 120, 1)",
+          "colors": {
+            "colorActive": "rgba(72, 97, 120, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "딥 블루",
+          "labelColor": "rgba(31, 81, 192, 1)",
+          "colors": {
+            "colorActive": "rgba(31, 81, 192, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "네이비 블루",
+          "labelColor": "rgba(70, 113, 181, 1)",
+          "colors": {
+            "colorActive": "rgba(70, 113, 181, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "비비드 레드",
+          "labelColor": "rgba(203, 47, 85, 1)",
+          "colors": {
+            "colorActive": "rgba(203, 47, 85, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "일렉트릭 블루",
+          "labelColor": "rgba(10, 81, 196, 1)",
+          "colors": {
+            "colorActive": "rgba(10, 81, 196, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "코랄 오렌지",
+          "labelColor": "rgba(255, 131, 78, 1)",
+          "colors": {
+            "colorActive": "rgba(255, 131, 78, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "탭 / 강조 색상"
+    }
+  ]
+}

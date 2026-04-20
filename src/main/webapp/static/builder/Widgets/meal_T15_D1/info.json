@@ -1,0 +1,114 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "식단",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "라임 그린",
+          "labelColor": "rgba(30, 81, 51, 1)",
+          "colors": {
+            "colorPoint": "rgba(30, 81, 51, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "비비드 핑크",
+          "labelColor": "rgba(212, 33, 119, 1)",
+          "colors": {
+            "colorPoint": "rgba(212, 33, 119, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "브라이트 오렌지",
+          "labelColor": "rgba(201, 60, 0, 1)",
+          "colors": {
+            "colorPoint": "rgba(201, 60, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "라일락 블루",
+          "labelColor": "rgba(75, 77, 208, 1)",
+          "colors": {
+            "colorPoint": "rgba(75, 77, 208, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "아쿠아 블루",
+          "labelColor": "rgba(0, 122, 150, 1)",
+          "colors": {
+            "colorPoint": "rgba(0, 122, 150, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(40, 95, 233, 1)",
+          "colors": {
+            "colorPoint": "rgba(40, 95, 233, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "코랄 레드",
+          "labelColor": "rgba(115, 12, 3, 1)",
+          "colors": {
+            "colorPoint": "rgba(115, 12, 3, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "페일 블루",
+          "labelColor": "rgba(3, 25, 115, 1)",
+          "colors": {
+            "colorPoint": "rgba(3, 25, 115, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "Meal Plan"
+    },
+    {
+      "type": "text",
+      "name": "description",
+      "label": "설명",
+      "default": "오늘의 급식을 확인할 수 있습니다."
+    },
+    {
+      "type": "textarea",
+      "name": "info",
+      "label": "알레르기 정보",
+      "default": "01.난류, 02.우유, 03.메밀, 04.땅콩, 05.대두, 06.밀, 07.고등어, 08.게, 09.새우, 10.돼지고기, 11.복숭아, 12.토마토, 13.아황산류, 14.호두, 15.닭고기, 16.쇠고기, 17.오징어, 18.조개류(굴, 전복, 홍합 포함), 19.잣"
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "더보기 버튼 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorPointText",
+      "label": "더보기 버튼 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorKcalText",
+      "label": "칼로리 텍스트 색상",
+      "default": "rgba(242, 57, 39, 1)"
+    }
+  ]
+}

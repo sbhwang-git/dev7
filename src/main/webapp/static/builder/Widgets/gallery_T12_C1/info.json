@@ -1,0 +1,121 @@
+{
+  "target": "중학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "갤러리",
+  "width": "75%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "코랄 핑크",
+          "labelColor": "rgba(242, 103, 165, 1)",
+          "colors": {
+            "colorActive": "rgba(242, 103, 165, 1)",
+            "colorMoreBackground": "rgba(92, 92, 92, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "샌드 베이지",
+          "labelColor": "rgba(125, 191, 109, 1)",
+          "colors": {
+            "colorActive": "rgba(125, 191, 109, 1)",
+            "colorMoreBackground": "rgba(87, 68, 53, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "미드나잇 블루",
+          "labelColor": "rgba(49, 63, 145, 1)",
+          "colors": {
+            "colorActive": "rgba(49, 63, 145, 1)",
+            "colorMoreBackground": "rgba(92, 92, 92, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "라임 그린",
+          "labelColor": "rgba(0, 143, 115, 1)",
+          "colors": {
+            "colorActive": "rgba(0, 143, 115, 1)",
+            "colorMoreBackground": "rgba(255, 255, 255, 1)",
+            "colorMoreText": "rgba(87, 87, 87, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "초콜릿 브라운",
+          "labelColor": "rgba(87, 68, 53, 1)",
+          "colors": {
+            "colorActive": "rgba(87, 68, 53, 1)",
+            "colorMoreBackground": "rgba(87, 68, 53, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "페일 옐로우",
+          "labelColor": "rgba(45, 86, 147, 1)",
+          "colors": {
+            "colorActive": "rgba(45, 86, 147, 1)",
+            "colorMoreBackground": "rgba(92, 92, 92, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "차콜 그레이",
+          "labelColor": "rgba(103, 72, 201, 1)",
+          "colors": {
+            "colorActive": "rgba(103, 72, 201, 1)",
+            "colorMoreBackground": "rgba(240, 240, 240, 1)",
+            "colorMoreText": "rgba(85, 85, 85, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "라벤더 퍼플",
+          "labelColor": "rgba(244, 219, 198, 1)",
+          "colors": {
+            "colorActive": "rgba(244, 219, 198, 1)",
+            "colorMoreBackground": "rgba(244, 219, 198, 1)",
+            "colorMoreText": "rgba(85, 85, 85, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "포토갤러리"
+    },
+    {
+      "type": "form-list-gallery",
+      "name": "target",
+      "label": "게시판"
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "강조 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorMoreText",
+      "label": "더보기 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorMoreBackground",
+      "label": "더보기 배경 색상"
+    }
+  ]
+}

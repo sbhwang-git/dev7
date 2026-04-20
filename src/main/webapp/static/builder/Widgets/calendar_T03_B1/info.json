@@ -1,0 +1,103 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "비비드 핑크",
+          "labelColor": "rgba(226, 8, 99, 1)",
+          "colors": {
+            "colorToday": "rgba(226, 8, 99, 1)",
+            "colorEvent": "rgba(255, 185, 34, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "딥 그린",
+          "labelColor": "rgba(10, 127, 63, 1)",
+          "colors": {
+            "colorToday": "rgba(10, 127, 63, 1)",
+            "colorEvent": "rgba(255, 185, 34, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(17, 135, 245, 1)",
+          "colors": {
+            "colorToday": "rgba(17, 135, 245, 1)",
+            "colorEvent": "rgba(255, 185, 34, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "에메랄드 그린",
+          "labelColor": "rgba(14, 134, 90, 1)",
+          "colors": {
+            "colorToday": "rgba(14, 134, 90, 1)",
+            "colorEvent": "rgba(255, 75, 143, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "로열 블루",
+          "labelColor": "rgba(59, 67, 217, 1)",
+          "colors": {
+            "colorToday": "rgba(59, 67, 217, 1)",
+            "colorEvent": "rgba(255, 216, 59, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "다크 브라운",
+          "labelColor": "rgba(92, 64, 51, 1)",
+          "colors": {
+            "colorToday": "rgba(92, 64, 51, 1)",
+            "colorEvent": "rgba(255, 185, 34, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "포레스트 그린",
+          "labelColor": "rgba(7, 159, 93, 1)",
+          "colors": {
+            "colorToday": "rgba(7, 159, 93, 1)",
+            "colorEvent": "rgba(255, 185, 34, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "미드나이트 네이비",
+          "labelColor": "rgba(26, 62, 129, 1)",
+          "colors": {
+            "colorToday": "rgba(26, 62, 129, 1)",
+            "colorEvent": "rgba(19, 121, 118, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "행사일정"
+    },
+    {
+      "type": "color",
+      "name": "colorToday",
+      "label": "오늘 날짜 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorEvent",
+      "label": "이벤트 날짜 색상"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "기타",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "form-link",
+      "name": "target",
+      "label": "링크",
+      "options": []
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "학생교육원 남해분원"
+    },
+    {
+      "type": "text",
+      "name": "description",
+      "label": "설명",
+      "default": "경상남도교육청 학생교육원 남해분원으로 이동합니다."
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상",
+      "default": "rgba(255, 227, 135, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상",
+      "default": "rgba(0, 0, 0, 1)"
+    }
+  ]
+}

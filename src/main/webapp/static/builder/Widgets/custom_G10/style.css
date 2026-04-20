@@ -1,0 +1,125 @@
+/* Basic */
+.custom_G10 {
+
+  /* size */
+  --item-padding: 1.5rem;
+  --item-radius: 1rem;
+  --icon-size: 8rem;
+
+  /* color */
+  --colorBackground: #ea5405;
+  --colorText: #fff;
+}
+.custom_G10 .box-wrap {display: flex; flex-direction: column; width: 100%; height: 100%; border-top-left-radius: var(--item-radius); border-top-right-radius: calc(var(--item-radius) * 6); border-bottom-left-radius: var(--item-radius); border-bottom-right-radius: var(--item-radius); background-color: var(--colorBackground); padding-right: var(--icon-size); padding-left: var(--item-padding); position: relative; z-index: 0; overflow: hidden;}
+.custom_G10 .box-wrap::before {content: ''; display: block; width: 12.5rem; height: 12.5rem; border-radius: 50%; background-color: #fff; opacity: 0.1; position: absolute; bottom: 0; right: 0; transform: translate(22%, 25%);}
+.custom_G10 .txt-group {display: flex; flex-direction: column; gap: 1.5rem; justify-content: center; width: 100%; height: 100%;}
+.custom_G10 .txt-group .top {width: 100%; letter-spacing: 0.5px; color: var(--colorText); line-height: 1.2;}
+.custom_G10 .txt-group .top .subTitle {font-family: 'Montserrat'; font-size: 0.7rem;  white-space: nowrap; overflow: hidden;}
+.custom_G10 .txt-group .top .title {font-size: 1.3rem; font-weight: 700; white-space: nowrap; overflow: hidden; margin-top: 0.6rem;}
+.custom_G10 .txt-group .top .description {font-size: 0.8rem; font-weight: 500; margin-top: 0.6rem;}
+.custom_G10 .txt-group .top .description span {display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 3em; line-height: 1.5; overflow: hidden;}
+.custom_G10 .txt-group .more-wrap {display: flex; align-items: center; justify-content: space-between; width: 10rem; padding: 0.5rem 1.2rem; border-top-left-radius: calc(var(--item-radius) * 0.5); border-top-right-radius: 1rem; border-bottom-left-radius: calc(var(--item-radius) * 0.5); border-bottom-right-radius: 1rem; box-shadow: 2px 3px 3px rgba(80, 33, 27, 0.3); background-color: #fff;}
+.custom_G10 .txt-group .more-wrap .more {font-size: 0.85rem; font-weight: 600; color: #222; line-height: 1.2;}
+.custom_G10 .txt-group .more-wrap i {color: #888; transition: 0.3s;}
+.custom_G10 .img {display: block; width: var(--icon-size); position: absolute; bottom: 0; right: 0; font-size: 0; line-height: 0; z-index: -1;}
+.custom_G10 .img img {max-width: 100%; max-height: 100%; object-fit: contain;}
+
+/* Active */
+.custom_G10 .box-wrap:hover .more-wrap i,
+.custom_G10 .box-wrap:focus-visible .more-wrap i {color: var(--colorBackground);}
+
+/* isType2 */
+.custom_G10.isType2 .box-wrap {padding-right: var(--item-padding);}
+
+
+
+@media (max-width: 1480px) and (min-width: 1281px) {
+
+  /* Basic */
+  .custom_G10.w-33 .img {display: none;}
+}
+
+
+
+@media (min-width: 1281px) {
+
+  /* Basic */
+  .custom_G10.w-25 .img {display: none;}
+}
+
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .custom_G10 {
+
+    /* size */
+    --item-padding: 2rem;
+    --item-radius: 0.8rem;
+    --icon-size: 7.3rem;
+  }
+  .custom_G10 .box-wrap {border-top-right-radius: calc(var(--item-radius) * 6.5);}
+  .custom_G10 .box-wrap::before {width: 11.5rem; height: 11.5rem;}
+  .custom_G10 .txt-group {gap: 1rem;}
+  .custom_G10 .txt-group .top .subTitle {display: none;}
+  .custom_G10 .txt-group .top .title {font-size: 1.1rem; margin-top: 0;}
+  .custom_G10 .txt-group .top .description {font-size: 0.7rem;}
+  .custom_G10 .txt-group .more-wrap {width: 9.75rem; padding: 0.425rem 1rem; border-top-right-radius: 0.875rem; border-bottom-right-radius: 0.875rem;}
+  .custom_G10 .txt-group .more-wrap .more {font-size: 0.75rem;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+    /* Basic */
+    .custom_G10 {
+
+      /* size */
+      --item-padding: 1rem;
+      --item-radius: 0.6rem;
+      --icon-size: 5.4rem;
+    }
+    .custom_G10 .box-wrap {border-top-right-radius: calc(var(--item-radius) * 6.25); padding-top: calc(var(--item-padding) * 1.6); padding-bottom: calc(var(--item-padding) * 1.6);}
+    .custom_G10 .box-wrap::before {width: 7.5rem; height: 7.5rem;}
+    .custom_G10 .txt-group {gap: 1.25rem;}
+    .custom_G10 .txt-group .top .title {font-size: 0.95rem;}
+    .custom_G10 .txt-group .top .description {display: none;}
+    .custom_G10 .txt-group .more-wrap {width: 7.2rem; padding: 0.35rem 0.75rem; border-top-right-radius: 0.75rem; border-bottom-right-radius: 0.75rem;}
+    .custom_G10 .txt-group .more-wrap .more {font-size: 0.65rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {
+
+  /* Basic */
+  .custom_G10 {
+
+    /* size */
+    --icon-size: 4rem;
+  }
+}
+
+
+
+@media (max-width: 380px) {
+  
+  /* Basic */
+  .custom_G10 .box-wrap::before {width: 6rem; height: 6rem;}
+  .custom_G10 .txt-group .more-wrap {width: 6rem}
+}

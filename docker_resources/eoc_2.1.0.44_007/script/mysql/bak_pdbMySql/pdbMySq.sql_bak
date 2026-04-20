@@ -1,0 +1,109 @@
+
+/* EOC의 함수 정의 */
+/* pdbo.crypto.dll의 위치 : SHOW VARIABLES LIKE 'plugin_dir'의 value */
+
+show variables like 'have_dynamic_loading';
+
+drop function if exists TestMsgByMySQL;
+drop function if exists InitByMySQL;
+drop function if exists GetMsgByMySQL;
+drop function if exists EncryptByMySQL;
+drop function if exists DecryptByMySQL;
+drop function if exists GetSysStatusByMySQL;
+drop function if exists WriteDataToFileByMySQL;
+
+delete from mysql.func where name='TestMsgByMySQL' and dl ='libpdbMySql.so';
+delete from mysql.func where name='InitByMySQL' and dl ='libpdbMySql.so';
+delete from mysql.func where name='GetMsgByMySQL' and dl ='libpdbMySql.so';
+delete from mysql.func where name='EncryptByMySQL' and dl ='libpdbMySql.so';
+delete from mysql.func where name='DecryptByMySQL' and dl ='libpdbMySql.so';
+delete from mysql.func where name='GetSysStatusByMySQL' and dl ='libpdbMySql.so';
+delete from mysql.func where name='WriteDataToFileByMySQL' and dl ='libpdbMySql.so';
+
+create function TestMsgByMySQL returns string soname "libpdbMySql.so";
+create function InitByMySQL returns integer soname "libpdbMySql.so";
+create function GetMsgByMySQL returns string soname "libpdbMySql.so";
+create function EncryptByMySQL returns string soname "libpdbMySql.so";
+create function DecryptByMySQL returns string soname "libpdbMySql.so";
+
+delimiter //
+
+drop function if exists Test //
+create function Test(strPlainText text)
+	returns text
+begin
+	declare sOutput text;
+	set sOutput = TestMsgByMySQL(strPlainText);
+	return sOutput;
+end
+//
+
+delimiter //
+
+drop function if exists Initial //
+create function Initial()
+	returns integer
+begin
+	declare nRes integer;
+	set nRes = InitByMySQL();
+	return nRes;
+end
+//
+
+delimiter //
+drop function if exists pdbError //
+create function pdbError()
+	returns text
+deterministic
+begin
+	declare sOutput text;
+	set sOutput = GetMsgByMySQL();
+	return sOutput;
+end
+//
+
+delimiter //
+drop function if exists pdbEnc //
+create function pdbEnc(strPolicy varchar(255), strPlainText text, strUser varchar(255))
+	returns text
+deterministic
+begin
+	declare sOutput text;
+	set sOutput = EncryptByMySQL(strPolicy, strPlainText, strUser);
+	if strPlainText is null then
+		set sOutput = NULL;
+	end if;
+
+	return sOutput;
+end
+//
+
+delimiter //
+drop function if exists pdbDec //
+create function pdbDec(strPolicy varchar(255), strPlainText text, strUser varchar(255), nMasking integer)
+	returns text
+deterministic
+begin
+	declare sOutput text;
+	set sOutput = DecryptByMySQL(strPolicy, strPlainText, strUser, nMasking);
+	if strPlainText is null then
+		set sOutput = NULL;
+	end if;
+	return sOutput;
+end
+//
+
+delimiter ;
+
+select Test('1234567890123456asdjl한글$%^&');
+
+select pdbError();
+
+select Initial();
+
+select pdbEnc('normal', '12345671234556345678sdfghjkkjhgfghjjh90123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890', '');
+
+select pdbDec('normal', '^`mtC840q5dt2YSyDkPy51XBCd>ZYwI3z5H9KeriojAeaKhbpVmGWTqDdvdSS3zJlEQEC2ObviJNt0olNnGqweZBNMMxUrUmPmCXUPADT>rtHBCAOGGJFfYhWlIW0viByuKaBUldsBe<85nJ<N1o23BwJKQI4w2QUod4I1EU<FpeOyRNMiFOYAnTpZVhSSBtOBPTjE4j4rwco0JeBMXw9N>5dljHBZNsMmCq8TV6DsphUkeP8fMb6n8oapiCYeym9n3Lk1EFxchU3GZbiaD7CS2TfD2w71oa87VrSz8n3zGzDegfLyK3WuH30AFM6pzKCBiteryzuKbG2423UVXO>Dbnbm2Lf11IAWV96l37uKUD2ak2I0EVlsa7KjojRTlaPW', '', 0);
+
+
+select pdbenc('normal','123AB가나!@#','');

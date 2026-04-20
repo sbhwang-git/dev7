@@ -1,0 +1,26 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "66%",
+  "traits": [
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "강조/New 배경 색상",
+      "default": "rgba(0, 122, 188, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveText",
+      "label": "New 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    }
+  ]
+}

@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_lo_login">
+	<!--사용자 정보 조회  (아이디, 비밀번호, 시스템 아이디)-->
+    <select id="selectMberInfo" parameterType="map" resultType="egovMap">
+       	  SELECT MM.MBER_SEQ
+		      	,MT.INSTT_NM
+		      	,MT.INSTT_CODE
+		      	,MM.MBER_ID
+		      	,MM.MBER_NM
+		      	,MM.MBER_PASSWORD
+		      	,MM.MBTLNUM
+		      	,MM.TELNO
+		      	,MM.EMAIL
+		      	,MM.CI_KEY
+		      	,MM.CERTI_KEY
+		      	,TO_CHAR(MM.CREAT_DT, 'YYYY/MM/DD') AS CREAT_DT
+		      	,MM.CREAT_USIP
+		     	,MT.MBER_TY_SEQ
+		      	,MT.MBER_TY      
+		      	,MT.CLSF         
+		      	,MT.DEPT         
+		      	,MT.PRTCTOR_NM   
+		      	,MT.STDNT_NO     
+		      	,MT.CONFM_YN     
+		      	,MT.CONFM_MBER_NM
+		      	,MT.CONFM_MBER_ID
+		      	,MT.CONFM_DATE   
+		      	,MT.INSTT_TY
+				,MT.INSTT_NM
+				,MT.INSTT_CODE
+		      	,MT.SKLSTF_TY
+		      	,SM.SYS_ID
+		      	,SM.SYS_NM
+		      	,MT.BOOKMRK_YN
+		   FROM TAP_MM_MBER_MANAGE MM, TAP_MM_MBER_TY MT, TAP_SM_SYS_MANAGE SM
+		  WHERE MT.INSTT_CODE = SM.INSTT_CODE
+		    AND MM.MBER_ID = MT.MBER_ID
+		    AND MM.MBER_ID = #{mberId}
+		    <if test='@MybatisUtils@isNotEmpty(mberPassword)'>
+		  	AND MM.MBER_PASSWORD = #{mberPassword}
+		  	</if>
+		  	<if test='@MybatisUtils@isEmpty(author) and author != "apple" and sysId != "dreameon"'>
+		  	 	AND SM.SYS_ID = #{sysId}
+		  	</if>
+		  	<if test='@MybatisUtils@isNotEmpty(author) || author == "apple"'>
+			AND SM.INSTT_CODE = ( 	 
+									 SELECT MIN( SM.INSTT_CODE )
+									   FROM TAP_MM_MBER_TY MT, TAP_SM_SYS_MANAGE SM
+									  WHERE MT.INSTT_CODE = SM.INSTT_CODE
+									    AND MT.MBER_ID = #{mberId}  
+							     )
+		  	</if>
+    </select>
+    
+	<!--사용자 정보 조회 (아이디, 비밀번호) -->
+    <select id="selectMberBaseInfo" parameterType="map" resultType="egovMap">
+       	  SELECT  MM.MBER_SEQ
+		      	 ,MM.MBER_ID
+		      	 ,MM.MBER_NM
+		      	 ,MM.MBER_PASSWORD
+		      	 ,MM.MBTLNUM
+		      	 ,MM.TELNO
+		      	 ,MM.EMAIL
+		      	 ,MM.CI_KEY
+		      	 ,MM.CERTI_KEY
+		      	 ,TO_CHAR(MM.CREAT_DT, 'YYYY/MM/DD') AS CREAT_DT
+		      	 ,MM.CREAT_USIP
+		    FROM  TAP_MM_MBER_MANAGE MM
+		   WHERE  
+		    	MM.MBER_ID = #{mberId}
+		    <if test='@MybatisUtils@isNotEmpty(mberPassword)'>
+		  	AND  MM.MBER_PASSWORD = #{mberPassword}
+		  	</if>
+    </select>
+    
+    <!-- 비밀번호 변경 여부 조회 -->
+    <select id="selectCpmInfo" parameterType="map" resultType="egovMap">
+	  <![CDATA[
+		    SELECT COUNT(*) AS CHANGE_CNT
+			  FROM TAP_MM_PASSWORD_HIST
+			WHERE MBER_ID = #{mberId}
+			  AND UPDT_DT >= (CURRENT_TIMESTAMP - INTERVAL '#{changeCycle} month')
+			  AND UPDT_DT <= CURRENT_TIMESTAMP;
+	  ]]>
+    </select>
+    
+    <!-- 개인정보 제공 동의 재동의 여부 조회 -->
+    <select id="selectMberAgreAt" parameterType="map" resultType="int">
+	  <![CDATA[
+		SELECT COUNT(*) 
+		  FROM TAP_MM_AGRE_HIST 
+         WHERE HIST_TY IN ('U','I')
+           AND INSTT_CODE = #{insttCode}
+           AND MBER_ID = #{mberId}
+           AND HIST_DT <= CURRENT_TIMESTAMP
+           AND HIST_DT >= CURRENT_TIMESTAMP - INTERVAL '1 year' * #{agreCnt} 
+	  ]]>
+    </select>
+    
+    
+     <!--사용자가 가지고 있는 권한  -->
+	 <select id="selectAllAuthList" parameterType="map" resultType="egovMap">
+			<!--사용자가 가지고 있는 권한 조회 -->
+			SELECT 
+				A.AUTHOR_CODE
+				,A.AUTHOR_NM
+				,A.SYS_ID
+			FROM 
+				TAP_AU_AUTHOR_MANAGE A
+				,TAP_AU_AUTHOR_MBER B
+			WHERE
+				A.AUTHOR_CODE = B.AUTHOR_CODE
+				AND A.SYS_ID = B.SYS_ID
+				AND B.MBER_ID = #{mberId}
+			
+			UNION
+			
+			<!--사용자가 속한 그룹이 가지고 있는 권한 조회  -->
+			SELECT 
+				A.AUTHOR_CODE
+				,C.AUTHOR_NM
+				,C.SYS_ID
+			FROM 
+				TAP_GR_GROUP_AUTHOR A
+				,TAP_GR_GROUP_MBER B
+				,TAP_AU_AUTHOR_MANAGE C
+			WHERE 
+				A.GROUP_CODE = B.GROUP_CODE 
+				AND A.AUTHOR_CODE = C.AUTHOR_CODE
+				AND A.SYS_ID = B.SYS_ID
+				AND A.SYS_ID = C.SYS_ID
+				AND B.MBER_ID = #{mberId}
+			    <if test='@MybatisUtils@isNotEmpty(sysId)'>
+     			AND A.SYS_ID = #{sysId}		
+     			</if>
+     			<if test='@MybatisUtils@isEmpty(sysId)'>
+				AND A.SYS_ID IN (
+					SELECT 
+						SYS_ID 
+					FROM 
+						TAP_GR_GROUP_MBER 
+					WHERE MBER_ID = #{mberId}
+				)
+				</if>
+				
+    </select>
+    
+	<!-- 사용자 그룹 조회 -->
+    <select id="selectMberGrpList" parameterType="map" resultType="egovMap">
+		SELECT  A.MBERGRP_SEQ
+		        ,A.GROUP_CODE
+                ,B.GROUP_NM
+                ,B.SYS_ID
+	    FROM  TAP_GR_GROUP_MBER A, TAP_GR_GROUP_MANAGE B 
+	    WHERE MBER_ID = #{mberId}
+        AND A.GROUP_CODE = B.GROUP_CODE
+        AND A.SYS_ID = B.SYS_ID
+      	<if test='@MybatisUtils@isNotEmpty(sysId)'>
+ 		AND A.SYS_ID = #{sysId}		
+   		</if>
+   		<if test='@MybatisUtils@isEmpty(sysId)'>
+		AND A.SYS_ID IN (
+			SELECT 
+				SYS_ID 
+			FROM 
+				TAP_GR_GROUP_MBER 
+			WHERE MBER_ID = #{mberId}
+		)
+		</if>
+    </select>
+
+    <!-- 아이디찾기 -->
+    <select id="searchMberIdList" parameterType="map" resultType="egovMap">
+		    SELECT MBER_ID
+		    FROM  TAP_MM_MBER_MANAGE
+		    WHERE  CI_KEY = #{ciKey}
+    </select>
+    
+    <!-- 비밀번호찾기 본인확인 -->
+    <select id="searchMberPwCheck" parameterType="map" resultType="int">
+	    SELECT COUNT(*)
+	    FROM  TAP_MM_MBER_MANAGE
+	    WHERE  CI_KEY = #{ciKey}
+	    	AND MBER_ID = #{mberId}
+    </select>
+    
+    <!-- 승인대기 회원 카운트 -->
+    <select id="selectConfmCount" parameterType="map" resultType="egovMap">
+	   SELECT COUNT(*) AS CONFM_CNT
+ 		 FROM TAP_MM_MBER_TY MT, TAP_SM_SYS_MANAGE SM
+ 		WHERE MT.INSTT_CODE = SM.INSTT_CODE
+ 		  AND MT.CONFM_YN = 'N'
+ 		  AND SM.SYS_ID = #{sysId} 
+    </select>
+    
+    
+    <!-- 승인대기 회원 카운트 -->
+    <select id="selectSttNttCount" parameterType="map" resultType="egovMap">
+	   SELECT	MN.MENU_NM, COUNT(*) AS CNT
+		FROM	TAP_BM_BBS_MANAGE BM,
+       			TCO_NA_NTT_MANAGE NA
+       			,TAP_MN_MENU_MANAGE MN
+		WHERE  BM.BBS_ID=NA.BBS_ID
+		AND    BM.SYS_ID= #{sysId}
+		AND BM.BBS_TY = 'STTEMNT'
+		AND MN.CNTNTS_ID = BM.BBS_ID
+		AND NTT_STTUS = 'W'
+		AND NTT_USE_AT = 'Y'
+		AND BBS_USE_AT='Y'
+		AND USE_AT='Y'
+		AND	   BM.BBS_ID IN 
+		<foreach collection="bbsList" item="item"  open="(" close=")" separator=",">
+			     	CAST(#{item} AS NUMERIC)
+		</foreach>
+		GROUP BY MN.MENU_NM
+    </select>
+    
+     <select id="selectSttNttBbs" parameterType="map" resultType="egovMap">
+	   SELECT  BA.*
+      		  ,BM.BBS_PRPOS
+		FROM   TAP_BM_BBS_MANAGE BM,
+		       TAP_MN_MENU_MANAGE MN,
+		       TAP_BM_BBS_AUTHOR BA
+		WHERE  BM.SYS_ID= #{sysId}
+		AND    BM.BBS_TY = 'STTEMNT'
+		AND    MN.CNTNTS_ID = BM.BBS_ID
+		AND    BA.BBS_ID = BM.BBS_ID
+		AND    BBS_USE_AT='Y'
+		AND 	USE_AT='Y'
+		
+		
+    </select>
+    
+    <!--비밀번호변경 -->
+    <update id="updateMberPwInfo" parameterType ="map">
+	<![CDATA[
+		UPDATE 
+			TAP_MM_MBER_MANAGE	
+		SET 
+		    MBER_PASSWORD = #{mberPassword}
+		WHERE 
+			MBER_ID = #{mberId}
+	]]>	
+	</update>
+	
+ 	<!--회원이름변경 -->
+    <update id="updateMberNmInfo" parameterType ="map">
+	<![CDATA[
+		UPDATE 
+			TAP_MM_MBER_MANAGE	
+		SET 
+		    MBER_NM = #{mberNm}
+		WHERE 
+			MBER_ID = #{mberId}
+	]]>	
+	</update>
+	
+	<!-- 학급홈페이지 승인대기자 조회 시작  -->
+	<select id="selectConfClasCnt" parameterType="map" resultType="egovMap">
+	  SELECT  M.CLAS_HMPG_ID
+			 ,COALESCE((SELECT CLAS_GRADE_CODE FROM TAP_CL_CLAS_MANAGE WHERE CLAS_CODE = CH.CLAS_CODE), '99') AS CLAS_GRADE_CODE
+			 ,CH.CLAS_HMPG_NM
+			 ,(SELECT COUNT(*) FROM TAP_CL_CLAS_MBER WHERE CLAS_HMPG_ID= M.CLAS_HMPG_ID AND CLAS_CONFM_AT = 'N') AS CLAS_CNT
+		FROM  TAP_CL_CLAS_MBER M, TAP_CL_CLAS_HMPG CH
+	   WHERE  M.CLAS_HMPG_ID = CH.CLAS_HMPG_ID
+		 AND  M.CLAS_AUTHOR_TY = '0' 
+		 AND  CH.SYS_ID = #{sysId}
+		 <if test="@MybatisUtils@isNotEmpty(mberId)">
+		 AND  M.CLAS_MBER_ID = #{mberId}
+		 </if>
+		 <if test="@MybatisUtils@isNotEmpty(clasHmpgId)">
+		 AND  CH.CLAS_HMPG_ID::TEXT = #{clasHmpgId}
+		 </if>
+	</select>
+	
+	<!-- 동아리 승인대기자 조회 시작  -->
+	<select id="selectConfClubCnt" parameterType="map" resultType="egovMap">
+	  SELECT  M.CLUB_HMPG_ID
+			 ,CH.CLUB_HMPG_NM
+			 ,(SELECT COUNT(*) FROM TAP_CB_CLUB_MBER WHERE CLUB_HMPG_ID= M.CLUB_HMPG_ID AND CLUB_CONFM_AT = 'N') AS CLUB_CNT
+		FROM  TAP_CB_CLUB_MBER M, TAP_CB_CLUB_HMPG CH
+	   WHERE  M.CLUB_HMPG_ID = CH.CLUB_HMPG_ID
+		 AND  M.CLUB_AUTHOR_TY = '0' 
+		 AND  CH.SYS_ID = #{sysId}
+		 <if test="@MybatisUtils@isNotEmpty(mberId)">
+		 AND  M.CLUB_MBER_ID = #{mberId}
+		 </if>
+		 <if test="@MybatisUtils@isNotEmpty(clubHmpgId)">
+		 AND  CH.CLUB_HMPG_ID = #{clubHmpgId}::numeric
+		 </if>
+	</select>
+	
+	<select id="selectPsitnInfo" parameterType="map" resultType="egovMap">
+		SELECT 
+			*
+		FROM ZXP_SCHOOL_INFO
+		WHERE INFO8 = #{mberId}
+	</select>
+	
+	<!--  m_회원 지원센터 기관 그룹 여부 조회 -->
+	<select id="selectHelpGroup" parameterType="map" resultType="int">
+	SELECT COUNT(*)
+		FROM TAP_GR_GROUP_MBER
+		WHERE MBER_ID = #{mberId}
+  		AND GROUP_CODE = '15754';
+	</select>
+	
+	<!--  t_회원 학교관리자 권한 여부 조회 -->
+	<select id="selectSchoolManageAuthor" parameterType="map" resultType="int">
+	SELECT COUNT(*)
+		FROM TAP_AU_AUTHOR_MBER
+		WHERE MBER_ID = #{mberId}
+  		AND AUTHOR_CODE = '1'
+  		AND SYS_ID != 'help';
+	</select>
+	
+	<!--  t_회원 지원센터 학교관리자 그룹 여부 조회 -->
+	<select id="selectSchoolManageGroup" parameterType="map" resultType="int">
+	SELECT COUNT(*)
+		FROM TAP_GR_GROUP_MBER
+		WHERE MBER_ID = #{mberId}
+  		AND GROUP_CODE = '12443';
+	</select>
+	
+	<!-- m_회원 및 행정관리자 지원센터 기관 그룹 추가 -->
+	<insert id="insertHelpGroup" parameterType="map">
+	  INSERT INTO TAP_GR_GROUP_MBER
+	  (
+         MBERGRP_SEQ
+        ,GROUP_CODE
+        ,MBER_ID
+        ,SYS_ID
+      )
+      VALUES
+      (
+         nextval('SEQ_GROUP_MBER_SN')
+        ,'15754'
+        ,#{mberId}
+        ,'help'
+      ) 
+     </insert>
+     
+     <!-- t_회원 지원센터 학교관리자 그룹 추가 -->
+	<insert id="insertSchoolManageGroup" parameterType="map">
+	  INSERT INTO TAP_GR_GROUP_MBER
+	  (
+         MBERGRP_SEQ
+        ,GROUP_CODE
+        ,MBER_ID
+        ,SYS_ID
+      )
+      VALUES
+      (
+         nextval('SEQ_GROUP_MBER_SN')
+        ,'12443'
+        ,#{mberId}
+        ,'help'
+      ) 
+     </insert>
+     
+     <!-- 기관관리자 그룹 제거 -->
+	<delete id="deleteHelpGroup" parameterType="egovMap">
+		DELETE FROM TAP_GR_GROUP_MBER
+		 WHERE GROUP_CODE = '15754'
+		 AND MBER_ID = #{mberId}
+	</delete>
+</mapper>

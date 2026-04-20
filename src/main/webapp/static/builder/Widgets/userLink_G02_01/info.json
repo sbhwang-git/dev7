@@ -1,0 +1,44 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "사용자별 메뉴",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "color",
+      "name": "colorTabBackground",
+      "label": "탭 배경 색상",
+      "default": "rgba(229, 243, 235, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorTabText",
+      "label": "탭 텍스트 색상",
+      "default": "rgba(68, 68, 68, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveTabBackground",
+      "label": "활성화 탭 배경 색상",
+      "default": "rgba(9, 144, 75, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveTabText",
+      "label": "활성화 탭 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorIconBackground",
+      "label": "아이콘 배경 색상",
+      "default": "rgba(255, 244, 191, 1)"
+    },
+    {
+      "type": "form-list-userLink-noText",
+      "name": "target",
+      "label": "사용자별 메뉴",
+      "options": []
+    }
+  ]
+}

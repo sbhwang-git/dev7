@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_zc_pattern_oracle">
+
+	<!-- URL 패턴 조회 -->
+	<select id="getZCheckPatternSearch" parameterType="map" resultType="egovMap">
+		SELECT 
+			CHECK_TYPE,
+			CHECK_PATTERN 
+		FROM Z_CHECK_PATTERN
+	</select>
+	    	
+	<!-- URL 패턴검사대상 조회 -->
+	<select id="getZCheckPatternTargetSearch" parameterType="map" resultType="egovMap">
+		SELECT S.* FROM(
+			SELECT     
+				CHECK_SN,
+				CHECK_GROUP,
+				CHECK_ID,
+				CHECK_URL,
+				CHECK_AT,
+				CHECK_TYPE,
+				CHECK_RESULT,
+				CHECK_RESULT_ETC,
+	            ROW_NUMBER() OVER(ORDER BY CHECK_SN ASC) AS RNUM
+	        FROM 
+	        	Z_CHECK_PATTERN_RESULT 
+          	WHERE 
+          		   CHECK_AT != 'Y' 
+         		OR CHECK_AT IS NULL
+		) S 
+		<![CDATA[
+		WHERE RNUM > #{searchStart} AND RNUM <= #{searchEnd}
+		]]>
+	</select>
+
+    <!-- URL 패턴검사결과 저장  -->
+    <update id="updateZCheckPattern" parameterType="map" >
+		UPDATE Z_CHECK_PATTERN_RESULT
+		SET 
+			CHECK_AT = #{checkAt},
+			CHECK_TYPE = #{checkType},
+			CHECK_RESULT = #{checkResult},
+			CHECK_RESULT_ETC = #{checkResultEtc}
+		WHERE CHECK_SN = #{checkSn} AND ( CHECK_AT != 'Y' OR CHECK_AT IS NULL )
+    </update>
+</mapper>
+

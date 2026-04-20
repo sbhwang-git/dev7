@@ -1,0 +1,124 @@
+/* Animation */
+@keyframes progress {
+  0% {transform: scaleX(0);}
+  100% {transform: scaleX(1);}
+}
+
+/* Basic */
+.visual_T03_B1 {height: 100%; position: relative; z-index: 0;
+
+  /* size */
+  --control-width: 16.5rem;
+  --contorl-height: 3.5rem;
+  --radius-big: 2rem;
+  --radius-small: 1.75rem;
+
+  /* color */
+  --colorBar: #1187f5;
+}
+.visual_T03_B1 .slider-wrap {width: 100%; height: 100%; font-size: 0; line-height: 0;
+  -webkit-filter: drop-shadow(0.25rem 0.25rem 0.5rem rgba(0, 77, 178, 0.15));
+  -moz-filter: drop-shadow(0.25rem 0.25rem 0.5rem rgba(0, 77, 178, 0.15));
+  -ms-filter: drop-shadow(0.25rem 0.25rem 0.5rem rgba(0, 77, 178, 0.15));
+  -o-filter: drop-shadow(0.25rem 0.25rem 0.5rem rgba(0, 77, 178, 0.15));
+}
+.visual_T03_B1 .slider-wrap * {height: 100%; line-height: inherit;}
+.visual_T03_B1 .slick-slider {border-top-left-radius: var(--radius-big); border-top-right-radius: var(--radius-big); border-bottom-right-radius: var(--radius-big); border-bottom-left-radius: var(--radius-big); background-color: #f4f5f9; overflow: hidden;
+  mask-image:
+    conic-gradient(from 180deg at var(--radius-small) calc(100% - var(--radius-small)), #0000 25%, #000 0),
+    conic-gradient(from 180deg at var(--radius-small) calc(100% - var(--radius-small)), #0000 25%, #000 0),
+    radial-gradient(var(--radius-small) at 0 100%, #0000 99%, #000 101%),
+    radial-gradient(#000 69.71%, #0000 71.71%),
+    radial-gradient(#000 69.71%, #0000 71.71%);
+  -webkit-mask-position-x:
+    0,
+    var(--control-width),
+    calc(var(--control-width) - var(--radius-small)),
+    0,
+    var(--control-width);
+  -webkit-mask-position-y:
+    calc(var(--contorl-height) * -1),
+    0,
+    calc(var(--radius-small) - var(--contorl-height)),
+    calc(100% - var(--contorl-height)),
+    100%;
+  mask-size:
+    auto,
+    auto,
+    auto,
+    calc(var(--radius-small) * 2) calc(var(--radius-small) * 2),
+    calc(var(--radius-small) * 2) calc(var(--radius-small) * 2);
+  mask-repeat: no-repeat;
+}
+.visual_T03_B1 .slick-slide div:has(> img) {display: inline-flex !important; justify-content: center; align-items: center;}
+.visual_T03_B1 .slick-slide img {max-width: 100%; object-fit: cover; object-position: right bottom;}
+.visual_T03_B1 .control-group {display: flex; justify-content: center; align-items: center; column-gap: 2em; width: calc(var(--control-width) * 0.97); height: 3.33em; font-size: 0.75rem; position: absolute; left: 0; bottom: 0;}
+.visual_T03_B1 .control-group .page-wrap {display: flex; align-items: center; column-gap: 1em; color: #111;}
+.visual_T03_B1 .control-group .page-wrap .bar {width: 3.47em; height: 2px; background-color: #c2c2c2;}
+.visual_T03_B1 .control-group .page-wrap .bar span {display: block; width: 100%; height: 100%; background-color: var(--colorBar); transform: scaleX(0); transform-origin: left center; animation: none;}
+.visual_T03_B1 .control-group .button-wrap {display: flex; align-items: center; column-gap: 1em; font-size: 1.67em;}
+.visual_T03_B1 .control-group .button-wrap button {transition: 0.3s;}
+.visual_T03_B1 .control-group .button-wrap button.btn-pause-play {font-size: 0.72em;}
+
+/* No Controls */
+.visual_T03_B1 .slider-wrap.no-controls .slick-slider {mask-image: none;}
+
+/* No Data */
+.visual_T03_B1 .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; border-top-left-radius: var(--radius-big); border-top-right-radius: var(--radius-big); border-bottom-right-radius: var(--radius-big); border-bottom-left-radius: var(--radius-big); background-color: var(--color-no-data); box-shadow: 0.25rem 0.25rem 0.5rem rgba(0, 77, 178, 0.15); overflow: hidden;}
+
+/* Active */
+.visual_T03_B1 .control-group .button-wrap button:hover,
+.visual_T03_B1 .control-group .button-wrap button:focus-visible {color: var(--colorBar);}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .visual_T03_B1 {height: calc((100vw - (var(--container-gap) / 3 * 4)) / 100 * 59.615) !important;
+
+    /* size */
+    --control-width: 16.375rem;
+    --contorl-height: 2.875rem;
+    --radius-big: 1.5rem;
+    --radius-small: 1rem;
+  }
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .visual_T03_B1 {height: calc((100vw - var(--container-gap)) / 100 * 59.615) !important;
+
+    /* size */
+    --control-width: 10rem;
+    --contorl-height: 2rem;
+    --radius-big: 1rem;
+    --radius-small: 0.75rem;
+  }
+  .visual_T03_B1 .control-group {height: var(--contorl-height); column-gap: 1.5em; font-size: 0.65rem;}
+  .visual_T03_B1 .control-group .page-wrap .bar {width: 2em;}
+  .visual_T03_B1 .control-group .button-wrap {font-size: 1.25em;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

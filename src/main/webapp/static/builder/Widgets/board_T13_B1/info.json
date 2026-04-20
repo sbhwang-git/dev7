@@ -1,0 +1,149 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "베이비 핑크",
+          "labelColor": "rgba(255, 224, 238, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 224, 238, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorTabBackground": "rgba(248, 104, 156, 1)",
+            "colorTabText": "rgba(255, 255, 255, 1)",
+            "colorActiveBackground": "rgba(245, 70, 134, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "스노우 화이트",
+          "labelColor": "rgba(255, 255, 255, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorTabBackground": "rgba(250, 145, 51, 1)",
+            "colorTabText": "rgba(255, 255, 255, 1)",
+            "colorActiveBackground": "rgba(118, 75, 65, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "로열 블루",
+          "labelColor": "rgba(74, 115, 204, 1)",
+          "colors": {
+            "colorBackground": "rgba(74, 115, 204, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorTabBackground": "rgba(26, 66, 154, 1)",
+            "colorTabText": "rgba(255, 255, 255, 1)",
+            "colorActiveBackground": "rgba(251, 186, 67, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "네이비 블루",
+          "labelColor": "rgba(9, 81, 148, 1)",
+          "colors": {
+            "colorBackground": "rgba(9, 81, 148, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorTabBackground": "rgba(62, 143, 218, 1)",
+            "colorTabText": "rgba(255, 255, 255, 1)",
+            "colorActiveBackground": "rgba(62, 143, 218, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(23, 141, 237, 1)",
+          "colors": {
+            "colorBackground": "rgba(23, 141, 237, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorTabBackground": "rgba(74, 155, 255, 1)",
+            "colorTabText": "rgba(255, 255, 255, 1)",
+            "colorActiveBackground": "rgba(67, 168, 251, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "라이트 그레이",
+          "labelColor": "rgba(244, 244, 244, 1)",
+          "colors": {
+            "colorBackground": "rgba(244, 244, 244, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorTabBackground": "rgba(255, 255, 255, 1)",
+            "colorTabText": "rgba(98, 98, 98, 1)",
+            "colorActiveBackground": "rgba(72, 73, 126, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "아쿠아 블루",
+          "labelColor": "rgba(120, 216, 255, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(0, 182, 255, 1)",
+            "colorTabBackground": "rgba(120, 216, 255, 1)",
+            "colorTabText": "rgba(0, 0, 0, 1)",
+            "colorActiveBackground": "rgba(51, 197, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "로즈 브라운",
+          "labelColor": "rgba(255, 246, 242, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 246, 242, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorTabBackground": "rgba(255, 255, 255, 1)",
+            "colorTabText": "rgba(66, 66, 66, 1)",
+            "colorActiveBackground": "rgba(159, 74, 81, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "알립니다",
+      "maxLength": 5
+    },
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "제목 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorTabBackground",
+      "label": "탭 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorTabText",
+      "label": "탭 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveBackground",
+      "label": "탭 데코 배경 색상"
+    }
+  ]
+}

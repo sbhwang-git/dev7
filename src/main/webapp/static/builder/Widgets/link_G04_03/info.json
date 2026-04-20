@@ -1,0 +1,33 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "자주찾는서비스"
+    },
+    {
+      "type": "text",
+      "name": "description",
+      "label": "내용",
+      "default": "자주 이용하는 주요 서비스를 한곳에서 쉽게 확인하세요."
+    },
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 10
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "아이콘 배경 색상",
+      "default": "rgba(240, 244, 255, 1)"
+    }
+  ]
+}

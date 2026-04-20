@@ -1,0 +1,21 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 6
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "활성화 색상",
+      "default": "rgba(26, 150, 181, 1)"
+    }
+  ]
+}

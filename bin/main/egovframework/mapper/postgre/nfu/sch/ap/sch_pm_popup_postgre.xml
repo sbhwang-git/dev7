@@ -1,0 +1,932 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_pm_popup">
+
+    <resultMap id="clobMap" type="egovMap">
+        <result property="POPUP_CN" column="POPUP_CN" jdbcType="VARCHAR" javaType="java.lang.String"/>
+    </resultMap>
+    
+    
+	<!-- 팝업관리 시스템  리스트 sql-->
+	<sql id ="selectPopupSmList">
+	  SELECT   IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+	          ,SM.SYS_NM
+	          ,SM.SYS_TY
+              
+	    FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	   WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+         AND   SM.SYS_STTUS = 'O'
+	   <include refid="srchPopupSmList" /> 
+	ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!--  팝업관리 시스템  리스트 팝업 통계 sql-->
+	<sql id ="selectPopupStats">
+		SELECT COUNT(*)
+          FROM TAP_PM_POPUP_MANAGE PM, TAP_PM_POPUP_INSTT PT
+         WHERE PM.POPUP_SN = PT.POPUP_SN
+           AND PT.SYS_ID = PL.SYS_ID
+	</sql>
+	
+	<!--  팝업관리 시스템  리스트 검색조건 sql-->
+	<sql id ="srchPopupSmList">
+        <include refid="sch_sm_sys.selectInsttInQry_SM" />
+	     <if test="@MybatisUtils@isNotEmpty(srchSmTxt)">
+	       AND  (  		 
+	       				 SM.SYS_NM like '%'||#{srchSmTxt}||'%'
+	              	  OR SM.SYS_TY like '%'||#{srchSmTxt}||'%' 
+	              	 
+	            )
+	    </if>
+	    
+	</sql>
+	
+	<!--  팝업관리 시스템  리스트  -->
+    <select id="selectPopupSmList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectPopupSmList" /> 
+	 </select>
+	 	
+	<!-- 팝업관리 시스템  리스트(페이징) -->
+    <select id="selectPopupSmListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    		,( <include refid="selectPopupStats" />  ) AS TOTAL_CNT
+              ,( <include refid="selectPopupStats" />  AND PM.ALL_AT  = 'Y' ) AS ALL_POPUP_CNT 
+              ,( <include refid="selectPopupStats" />  AND PM.ALL_AT  = 'N' ) AS INDVDLZ_POPUP_CNT
+              ,( 
+              	 <include refid="selectPopupStats" />
+					<![CDATA[
+						AND PT.BGNDE <= CURRENT_TIMESTAMP
+					    AND PT.ENDDE >= CURRENT_TIMESTAMP
+					 ]]>            	
+        			       
+               ) AS NOW_POPUP_CNT
+             ,( 
+              	  ( <include refid="selectPopupStats" /> ) 
+              	  	- ( <include refid="selectPopupStats" />
+              	  		<![CDATA[
+						AND PT.BGNDE <= CURRENT_TIMESTAMP
+					    AND PT.ENDDE >= CURRENT_TIMESTAMP
+					 	]]>
+              	      )
+              	      
+              ) AS NOT_POPUP_CNT
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectPopupSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 팝업관리 시스템  리스트 (페이징 전체 카운트) -->
+    <select id="selectPopupSmListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	     WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+           AND   SM.SYS_STTUS = 'O'
+	   <include refid="srchPopupSmList" /> 
+    </select>
+
+	<!-- 팝업 시퀀스 획득 -->
+	<select id="selectPopupSnInfo" resultType="string">
+        SELECT NEXTVAL('SEQ_POPUP_SN')
+    </select>
+    
+	<!--팝업리스트 -->
+     <sql id="selectPopupList">
+         SELECT   A.POPUP_SN,     
+           		  A.POPUP_TITLE, 
+          		  A.POPUP_TY,
+          		  A.ATCHMNFL_ID,
+          		  A.IMAGE_ID,      
+          		  A.ALL_AT,
+           		  B.SYS_ID,
+           		  B.SYS_NM,
+           		  B.BGNDE,
+           		  B.ENDDE,
+           		  B.USE_AT,
+           		  B.POPUP_CALL 
+           FROM   TAP_PM_POPUP_MANAGE A, TAP_PM_POPUP_INSTT B 
+          WHERE   A.POPUP_SN = B.POPUP_SN
+            AND   A.ALL_AT = 'N'
+            <if test="@MybatisUtils@isNotEmpty(bgnde)">
+	   		AND (BGNDE between to_date(#{bgnde}, 'yyyy/mm/dd') AND to_date(#{endde}, 'yyyy/mm/dd')
+           		OR ENDDE between to_date(#{bgnde}, 'yyyy/mm/dd') and to_date(#{endde}, 'yyyy/mm/dd')
+	           	OR to_date(#{bgnde}, 'yyyy/mm/dd') between BGNDE and ENDDE
+	           	OR to_date(#{endde}, 'yyyy/mm/dd') between BGNDE and ENDDE)
+	         </if>
+		  <if test="@MybatisUtils@isNotEmpty(popupTy)">
+            AND   A.POPUP_TY = #{popupTy}
+       	  </if>
+          <if test="@MybatisUtils@isNotEmpty(sysId)">
+            AND   B.SYS_ID = #{sysId}
+       	  </if>
+       	  <choose >
+       	  <when test='useAt == "N"'> AND   B.USE_AT = 'N' </when>
+       	  <when test='useAt == "Y"'> AND   B.USE_AT = 'Y' AND <![CDATA[ TO_DATE(TO_CHAR(CURRENT_TIMESTAMP, 'YYYY/MM/DD'), 'yyyy/mm/dd') < ENDDE]]> </when>
+       	  <when test='useAt == "E"'> AND  <![CDATA[ TO_DATE(TO_CHAR(CURRENT_TIMESTAMP, 'YYYY/MM/DD'), 'yyyy/mm/dd') > ENDDE]]> AND   B.USE_AT = 'Y' </when>
+       	  </choose>
+       	  <if test="@MybatisUtils@isNotEmpty(srchPopTxt)">
+            AND   (B.SYS_NM like '%'||#{srchPopTxt}||'%' or A.POPUP_TITLE like '%'||#{srchPopTxt}||'%' or A.POPUP_TY like '%'||#{srchPopTxt}||'%')   
+          </if>
+       ORDER BY   A.POPUP_SN DESC 
+     </sql>
+     
+     <!--팝업리스트조회 -->
+    <select id="selectPopupList" parameterType="map" resultType="egovMap">
+	    <include refid="selectPopupList" /> 
+    </select>
+    
+    <!-- 팝업리스트조회(페이징) -->
+    <select id="selectPopupListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectPopupList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 팝업리스트조회 (페이징 전체 카운트) -->
+    <select id="selectPopupListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM   TAP_PM_POPUP_MANAGE A, TAP_PM_POPUP_INSTT B
+	     WHERE   A.POPUP_SN = B.POPUP_SN
+	       AND   A.ALL_AT = 'N'
+	 	 <![CDATA[
+  			AND (B.BGNDE between to_date(#{bgnde}, 'yyyy/mm/dd') AND to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR B.ENDDE between to_date(#{bgnde}, 'yyyy/mm/dd') and to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR to_date(#{bgnde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE
+		           	OR to_date(#{endde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE)
+	   		]]>
+		   		
+	      <if test="@MybatisUtils@isNotEmpty(popupTy)">
+            AND   A.POPUP_TY = #{popupTy}
+       	  </if>
+          <if test="@MybatisUtils@isNotEmpty(sysId)">
+            AND   B.SYS_ID = #{sysId}
+       	   </if>
+       	  <if test="@MybatisUtils@isNotEmpty(srchPopTxt)">
+            AND   (B.SYS_NM like '%'||#{srchPopTxt}||'%' or A.POPUP_TITLE like '%'||#{srchPopTxt}||'%' or A.POPUP_TY like '%'||#{srchPopTxt}||'%')   
+          </if>
+    </select>
+    
+    <!--공통팝업리스트 -->
+     <sql id="selectAllPopupList">
+         SELECT   DISTINCT
+         		  A.POPUP_SN,     
+           		  A.POPUP_TITLE, 
+          		  A.POPUP_TY,
+          		  A.ATCHMNFL_ID,
+          		  A.IMAGE_ID,      
+          		  A.ALL_AT,
+           		  B.BGNDE,
+           		  B.ENDDE, 
+          		  B.USE_AT,
+          		  A.POPUP_CALL
+          		  <if test="@MybatisUtils@isEmpty(srchComTy)">
+          		  ,B.POPUP_CALL as popCall
+          		  </if>
+           FROM   TAP_PM_POPUP_MANAGE A, TAP_PM_POPUP_INSTT B 
+          WHERE   A.POPUP_SN = B.POPUP_SN
+            AND   A.ALL_AT = 'Y'
+            <if test="@MybatisUtils@isNotEmpty(schl)">
+            AND   B.USE_AT = 'Y'
+            <![CDATA[
+            AND B.ENDDE >= CURRENT_TIMESTAMP
+            ]]>
+            </if>
+            <if test="@MybatisUtils@isNotEmpty(bgnde)">
+             <![CDATA[
+  			AND (B.BGNDE between to_date(#{bgnde}, 'yyyy/mm/dd') AND to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR B.ENDDE between to_date(#{bgnde}, 'yyyy/mm/dd') and to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR to_date(#{bgnde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE
+		           	OR to_date(#{endde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE)
+		   		]]>		   		
+		   	</if>
+
+       	   <if test="@MybatisUtils@isNotEmpty(popupTy)">
+            AND   A.POPUP_TY = #{popupTy}
+       	  </if>
+       	  <choose >
+       	  <when test='useAt == "N"'> AND   B.USE_AT = 'N' </when>
+       	  <when test='useAt == "Y"'> AND   B.USE_AT = 'Y'  AND <![CDATA[ TO_DATE(TO_CHAR(CURRENT_TIMESTAMP, 'YYYY/MM/DD'), 'yyyy/mm/dd') < ENDDE]]></when>
+       	  <when test='useAt == "E"'> AND  <![CDATA[ TO_DATE(TO_CHAR(CURRENT_TIMESTAMP, 'YYYY/MM/DD'), 'yyyy/mm/dd') > ENDDE]]> AND   B.USE_AT = 'Y' </when>
+       	  </choose>
+       	  
+       	  <if test="@MybatisUtils@isNotEmpty(srchAllTxt)">
+            AND  ( A.POPUP_TITLE like '%'||#{srchAllTxt}||'%' or A.POPUP_TY like '%'||#{srchAllTxt}||'%')   
+          </if>
+          <if test="@MybatisUtils@isEmpty(srchComTy)">
+          	AND B.SYS_ID = #{sysId}
+          </if>
+       ORDER BY   A.POPUP_SN DESC 
+     </sql>
+     
+    <!--공통팝업리스트조회 -->
+    <select id="selectAllPopupList" parameterType="map" resultType="egovMap">
+	    <include refid="selectAllPopupList" /> 
+    </select>
+    
+    <!-- 공통팝업리스트조회(페이징) -->
+    <select id="selectAllPopupListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectAllPopupList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 공통팝업리스트조회 (페이징 전체 카운트) -->
+    <select id="selectAllPopupListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(DISTINCT A.POPUP_SN)
+	      FROM   TAP_PM_POPUP_MANAGE A, TAP_PM_POPUP_INSTT B
+	     WHERE   A.POPUP_SN = B.POPUP_SN
+	      AND    A.ALL_AT = 'Y'
+	      <![CDATA[
+   			AND (B.BGNDE between to_date(#{bgnde}, 'yyyy/mm/dd') AND to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR B.ENDDE between to_date(#{bgnde}, 'yyyy/mm/dd') and to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR to_date(#{bgnde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE
+		           	OR to_date(#{endde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE)
+		   		]]>
+       	   <if test="@MybatisUtils@isNotEmpty(popupTy)">
+          AND   A.POPUP_TY = #{popupTy}
+       	  </if>
+       	  
+	      <if test="@MybatisUtils@isNotEmpty(srchAllTxt)">
+          AND  ( A.POPUP_TITLE like '%'||#{srchAllTxt}||'%' or A.POPUP_TY like '%'||#{srchAllTxt}||'%')   
+         </if>
+    </select>
+    
+     <!--공통팝업 상세 조회 -->
+     <select id="selectAllPopupInfo" parameterType="map" resultMap="clobMap">
+           SELECT 
+           		   A.POPUP_SN,
+           		   A.POPUP_TITLE,
+           		   A.POPUP_TEMP, 
+           		   A.POPUP_TY,
+           		   A.BCRN_TY,       
+			       A.CNRS_AT,
+			       A.POPUP_CN AS POPUP_CN,
+			       A.URL,
+			       A.NEW_WIN_AT,
+           	       A.HEIGHT_LC, 
+           	       A.WIDTH_LC, 
+				   A.POPUP_WIDTH,
+				   A.POPUP_HEIGHT,
+				   A.ATCHMNFL_ID,
+          		   A.IMAGE_ID,
+          		   A.ALL_AT,
+          		   A.INSTT_GROUP,
+				   A.AREA_CODE,
+				   A.CNRS_TARGET_SYS_ID,
+				   A.CNRS_TARGET_POPUP_SN,
+				   A.POPUP_FOND,
+                   TO_CHAR(B.BGNDE, 'YYYY/MM/DD') as BGNDE,
+                   TO_CHAR(B.ENDDE, 'YYYY/MM/DD') as ENDDE,
+           		   B.BEGIN_TIME,
+           		   B.END_TIME,
+           		   B.USE_AT
+            FROM  TAP_PM_POPUP_MANAGE A, TAP_PM_POPUP_INSTT B 
+           WHERE  A.POPUP_SN = B.POPUP_SN
+           	 AND  A.ALL_AT = 'Y'
+             AND  A.POPUP_SN = #{popupSn}::NUMERIC
+             AND  B.POPUP_INSTT_SN IN (SELECT MAX(POPUP_INSTT_SN) FROM TAP_PM_POPUP_INSTT WHERE POPUP_SN = #{popupSn}::NUMERIC GROUP BY POPUP_SN)
+     </select>
+    
+    <!--공유팝업리스트 -->
+     <sql id="selectPopupCnrsList">
+         SELECT   A.POPUP_SN,     
+           		  A.POPUP_TITLE, 
+          		  A.POPUP_TY,
+          		  A.ATCHMNFL_ID,
+          		  A.IMAGE_ID,
+          		  A.CNRS_AT,
+          		  A.ALL_AT,      
+           		  B.SYS_ID,
+           		  B.SYS_NM,
+           		  B.BGNDE,
+           		  B.ENDDE 
+           FROM   TAP_PM_POPUP_MANAGE A, TAP_PM_POPUP_INSTT B 
+          WHERE   A.POPUP_SN = B.POPUP_SN
+          	AND   A.CNRS_AT = 'Y'
+          	AND   B.USE_AT = 'Y'
+          	AND   A.ALL_AT = 'N'
+       	  <if test="@MybatisUtils@isNotEmpty(srchCnrsTxt)">
+            AND   (B.SYS_NM like '%'||#{srchCnrsTxt}||'%' or A.POPUP_TITLE like '%'||#{srchCnrsTxt}||'%' or A.POPUP_TY like '%'||#{srchCnrsTxt}||'%')   
+          </if>
+       	   <![CDATA[
+   			AND (B.BGNDE between to_date(#{bgnde}, 'yyyy/mm/dd') AND to_date(#{endde}, 'yyyy/mm/dd')
+            OR B.ENDDE between to_date(#{bgnde}, 'yyyy/mm/dd') and to_date(#{endde}, 'yyyy/mm/dd'))
+		   		]]>
+       	   <if test="@MybatisUtils@isNotEmpty(popupTy)">
+            AND   A.POPUP_TY = #{popupTy}
+       	  </if>
+       ORDER BY   A.POPUP_SN DESC 
+     </sql>
+     
+     <!--공유팝업리스트조회 -->
+    <select id="selectPopupCnrsList" parameterType="map" resultType="egovMap">
+	    <include refid="selectPopupCnrsList" /> 
+    </select>
+    
+    <!-- 공유팝업리스트조회(페이징) -->
+    <select id="selectPopupCnrsListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectPopupCnrsList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 공유팝업리스트조회 (페이징 전체 카운트) -->
+    <select id="selectPopupCnrsListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM   TAP_PM_POPUP_MANAGE A, TAP_PM_POPUP_INSTT B
+	     WHERE   A.POPUP_SN = B.POPUP_SN
+	       AND   A.CNRS_AT = 'Y'
+	       AND   B.USE_AT = 'Y'
+	       AND   A.ALL_AT = 'N'
+	    <if test="@MybatisUtils@isNotEmpty(srchCnrsTxt)">
+	       AND  (B.SYS_NM like '%'||#{srchCnrsTxt}||'%' or A.POPUP_TITLE like '%'||#{srchCnrsTxt}||'%' or A.POPUP_TY like '%'||#{srchCnrsTxt}||'%')
+	    </if>
+       	   <![CDATA[
+   			AND (B.BGNDE between to_date(#{bgnde}, 'yyyy/mm/dd') AND to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR B.ENDDE between to_date(#{bgnde}, 'yyyy/mm/dd') and to_date(#{endde}, 'yyyy/mm/dd')
+		           	OR to_date(#{bgnde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE
+		           	OR to_date(#{endde}, 'yyyy/mm/dd') between B.BGNDE and B.ENDDE)
+		   		]]>
+       	 <if test="@MybatisUtils@isNotEmpty(popupTy)">
+            AND   A.POPUP_TY = #{popupTy}
+       	  </if>
+    </select>
+    
+    <!--팝업정보조회 -->
+     <select id="selectPopupInfo" parameterType="map" resultMap="clobMap">
+           SELECT  B.SYS_ID, 
+           		   B.SYS_NM, 
+           		   A.POPUP_SN,
+           		   A.POPUP_TITLE,
+           		   A.POPUP_TEMP, 
+           		   A.POPUP_TY,
+           		   A.BCRN_TY,       
+			       A.CNRS_AT,
+			       A.POPUP_CN AS POPUP_CN,
+			       A.URL,
+			       A.NEW_WIN_AT,
+           	       A.HEIGHT_LC, 
+           	       A.WIDTH_LC, 
+				   A.POPUP_WIDTH,
+				   A.POPUP_HEIGHT,
+				   A.ATCHMNFL_ID,
+          		   A.IMAGE_ID,
+          		   A.ALL_AT,
+          		   B.POPUP_INSTT_SN,
+          		   A.CNRS_TARGET_SYS_ID,
+           		   A.CNRS_TARGET_POPUP_SN,
+           		   A.POPUP_FOND,
+                   TO_CHAR(B.BGNDE, 'YYYY/MM/DD') as BGNDE,
+                   TO_CHAR(B.ENDDE, 'YYYY/MM/DD') as ENDDE,
+           		   B.BEGIN_TIME,
+           		   B.END_TIME,
+           		   B.USE_AT,
+           		   A.BCRN_IMAGE_PATH
+            FROM  TAP_PM_POPUP_MANAGE A, TAP_PM_POPUP_INSTT B 
+           WHERE  A.POPUP_SN = B.POPUP_SN
+             AND  A.POPUP_SN = #{popupSn}::NUMERIC
+           LIMIT 1
+     </select>
+     
+	<!--팝업 수정 -->
+     <update id="updatePopupInfo" parameterType ="map">
+			UPDATE TAP_PM_POPUP_MANAGE	
+			   SET POPUP_TITLE	   = #{popupTitle},  
+				   POPUP_CN        = #{popupCn},    				   
+				   POPUP_TY        = #{popupTy},
+				   POPUP_TEMP      = #{popupTemp},
+				   BCRN_TY		   = #{bcrnTy},
+				   CNRS_AT	       = #{cnrsAt},    
+				   URL		       = #{url},  
+				   POPUP_WIDTH	   = #{popupWidth}::NUMERIC,         
+			       POPUP_HEIGHT    = #{popupHeight}::NUMERIC,
+			       WIDTH_LC		   = #{widthLc}::NUMERIC,
+                   HEIGHT_LC	   = #{heightLc}::NUMERIC,
+			       NEW_WIN_AT      = #{newWinAt},
+			       ATCHMNFL_ID     = #{atchmnflId},
+          		   IMAGE_ID        = #{imageId},
+          		   BCRN_IMAGE_PATH = #{bcrnImagePath},
+           		   BCRN_IMAGE_NM   = #{bcrnImageNm},
+           		   ALL_AT		   = #{allAt},
+           		   INSTT_GROUP     = #{trgetInstt},
+           		   AREA_CODE       = #{popAreaCode},
+           		   CNRS_TARGET_SYS_ID = #{cnrsTargetSysId},
+           		   CNRS_TARGET_POPUP_SN = #{cnrsTargetPopupSn},
+           		   POPUP_FOND = #{popupFond}
+			 WHERE POPUP_SN = #{popupSn}::NUMERIC
+	</update>	
+	
+	<!--팝업등록 -->
+      <insert id="insertPopupInfo" parameterType="map">
+          INSERT INTO TAP_PM_POPUP_MANAGE (
+            POPUP_SN  
+           ,POPUP_TITLE
+           ,POPUP_TY
+           ,BCRN_TY
+           ,BCRN_IMAGE_PATH
+           ,BCRN_IMAGE_NM
+           ,POPUP_WIDTH
+           ,POPUP_HEIGHT 
+           ,WIDTH_LC
+           ,HEIGHT_LC
+           ,URL
+           ,NEW_WIN_AT
+           ,POPUP_TEMP
+           ,POPUP_CN
+           ,CNRS_AT
+           ,ATCHMNFL_ID      
+           ,IMAGE_ID
+           ,ALL_AT
+           ,INSTT_GROUP
+           ,AREA_CODE        
+           ,CNRS_TARGET_SYS_ID
+           ,CNRS_TARGET_POPUP_SN
+           ,POPUP_FOND
+           ,POPUP_CALL
+        ) VALUES (
+        	#{popupSn}::NUMERIC
+           ,#{popupTitle}
+           ,#{popupTy}
+           ,#{bcrnTy}
+           ,#{bcrnImagePath}
+           ,#{bcrnImageNm}
+           ,#{popupWidth}::NUMERIC
+           ,#{popupHeight}::NUMERIC
+           ,#{widthLc}::NUMERIC
+           ,#{heightLc}::NUMERIC
+           ,#{url}
+           ,#{newWinAt}
+           ,#{popupTemp}
+           ,#{popupCn}
+           ,#{cnrsAt} 
+           ,#{atchmnflId}
+           ,#{imageId}
+           ,#{allAt}
+           ,#{trgetInstt}
+		   ,#{popAreaCode}
+		   ,#{cnrsTargetSysId}
+           ,#{cnrsTargetPopupSn}
+           ,#{popupFond}
+           <choose>
+           <when test='popupTy == "N"' >
+           ,'L'
+           </when>
+           <otherwise>
+           ,''
+           </otherwise>
+           </choose>
+           
+         )
+     </insert>
+     
+     <!--팝업 사용여부 업데이트   -->
+     <update id="updatePopupUseAt" parameterType ="map">
+		<![CDATA[
+	     UPDATE  TAP_PM_POPUP_INSTT
+			SET  USE_AT = #{useAt}
+	      WHERE  POPUP_SN = #{popupSn}::NUMERIC 
+		]]>
+	</update>	
+     
+     <!--팝업삭제-->
+   <delete id="deletePopupInfo" parameterType="map" >
+       DELETE    
+         FROM  TAP_PM_POPUP_MANAGE 
+        WHERE  POPUP_SN = #{popupSn}::NUMERIC
+   </delete>   
+   
+   <!--팝업 기관 등록 -->
+   <insert id="insertPopupInsttInfo" parameterType="map">
+     <![CDATA[
+          INSERT INTO TAP_PM_POPUP_INSTT (
+            POPUP_INSTT_SN  
+           ,POPUP_SN
+           ,BGNDE
+           ,ENDDE
+           ,BEGIN_TIME
+           ,END_TIME
+           ,SYS_ID
+           ,SYS_NM
+           ,USE_AT
+           ,POPUP_CALL
+           
+        ) VALUES (
+            NEXTVAL('SEQ_POPUP_INSTT_SN')
+           ,#{popupSn}::NUMERIC
+           ,TO_TIMESTAMP(#{bgnde}||' '||#{beginTime},'YYYY/MM/DD HH24:MI:SS')
+           ,TO_TIMESTAMP(#{endde}||' '||#{endTime},'YYYY/MM/DD HH24:MI:SS')
+           ,#{beginTime}
+           ,#{endTime}
+           ,#{sysId}
+           ,#{sysNm}
+           ,#{useAt}
+           ]]> 
+           <choose>
+           <when test='popupTy == "N"' >
+           ,'L'
+           </when>
+           <otherwise>
+           ,''
+           </otherwise>
+           </choose>
+           )
+          	    
+     </insert>
+     
+   <!--팝업 이력 등록 -->
+   <insert id="insertPopupHist" parameterType="map">
+     <![CDATA[
+          INSERT INTO TAP_PM_POPUP_HIST (
+           	 HIST_SN
+			,HIST_GROUP_SN
+			,POPUP_SN
+			,HIST_MBER_ID
+			,HIST_MBER_NM
+			,HIST_MBER_IP
+			,HIST_DATE
+			,HIST_TY
+           
+        ) VALUES (
+            NEXTVAL('SEQ_POPUP_HIST_SN')
+           ,NEXTVAL('SEQ_HIST_GROUP_SEQ')
+           ,#{popupSn}::NUMERIC
+           ,#{histMberId}
+           ,#{histMberNm}
+           ,#{histMberIp}
+           ,CURRENT_TIMESTAMP
+           ,#{histTy}
+           )
+    ]]>       	    
+     </insert>
+     
+     <!--팝업기관정보수정 -->
+     <update id="updatePopupInsttInfo" parameterType ="map">
+		<![CDATA[
+	     UPDATE  TAP_PM_POPUP_INSTT	
+			SET  BGNDE = TO_TIMESTAMP(#{bgnde}||' '||#{beginTime},'YYYY/MM/DD HH24:MI:SS')
+           		,ENDDE = TO_TIMESTAMP(#{endde}||' '||#{endTime},'YYYY/MM/DD HH24:MI:SS')
+				,BEGIN_TIME = #{beginTime}
+				,END_TIME = #{endTime}
+			    ,USE_AT = #{useAt}
+	      WHERE  POPUP_SN = #{popupSn}::NUMERIC
+	      ]]>	  
+	</update>	
+	
+	 <!--팝업 순서 저장 -->
+     <update id="updatePopupOrdr" parameterType ="map">
+		<![CDATA[
+			UPDATE  TAP_PM_POPUP_INSTT	
+			   SET  POPUP_ORDR = #{popupOrdr}::NUMERIC
+			 WHERE  POPUP_INSTT_SN = #{insttSeq} ::NUMERIC
+		]]>	
+	 </update>	
+	
+	<!--팝업기관정보삭제 -->
+	 <delete id="deletePopupInsttInfo" parameterType="map" >
+          DELETE 
+            FROM TAP_PM_POPUP_INSTT 
+           WHERE POPUP_SN = #{popupSn}::NUMERIC
+     </delete>
+     
+     <!-- 시스템별 팝업리스트 조회 -->
+    <select id="selectPopupListBySysId" parameterType="map" resultMap="clobMap">
+		SELECT 
+        	A.*,      
+           	B.SYS_ID,
+           	B.SYS_NM,
+           	B.BGNDE,
+           	B.ENDDE,
+           	B.POPUP_INSTT_SN,
+           	C.FILE_STRE_COURS,
+           	C.ORIGNL_FILE_NM, 	
+           	B.POPUP_CALL as popCall
+       	FROM 
+           	TAP_PM_POPUP_MANAGE A 
+           	LEFT OUTER JOIN 
+           		TSA_ATCH_FILE_DETAIL C 
+           	ON 
+           		A.IMAGE_ID = C.FILE_ID 
+            ,TAP_PM_POPUP_INSTT B
+        WHERE
+           	A.POPUP_SN = B.POPUP_SN 
+        	AND B.SYS_ID = #{sysId}
+        	AND B.USE_AT = 'Y'
+        <if test="@MybatisUtils@isNotEmpty(popupTy)">
+        	AND POPUP_TY = #{popupTy}
+        </if>	
+        <![CDATA[
+        	AND B.BGNDE <= CURRENT_TIMESTAMP
+        	AND B.ENDDE >= CURRENT_TIMESTAMP
+        ]]> 
+    ORDER BY
+      <if test="@MybatisUtils@isNotEmpty(popupOrdr)">
+      		ALL_AT, B.POPUP_SN DESC
+	  </if>
+	  <if test="@MybatisUtils@isEmpty(popupOrdr)">
+      		B.POPUP_ORDR, B.POPUP_SN DESC
+	  </if>
+      		
+
+    </select>
+    <!--팝업별 호출 방법 변경 리스트 -->
+    <select id="popupCallTypeList" parameterType="map" resultType="egovMap">
+		SELECT POPUP_SN,     
+           		POPUP_TITLE, 
+          		POPUP_TY,
+          		ATCHMNFL_ID,
+          		IMAGE_ID,      
+          		ALL_AT,
+          		POPUP_CALL
+    	FROM   TAP_PM_POPUP_MANAGE 
+    	WHERE  POPUP_SN IN
+       	  	<foreach collection="popupSnCheck" item="POPUP_SN" index="index" open="(" close=")" separator=",">
+       		#{POPUP_SN}
+			</foreach>
+    	
+		
+	</select>
+	 <select id="popupCallTypeList2" parameterType="map" resultType="egovMap">
+		SELECT 	A.POPUP_SN,     
+           		A.POPUP_TITLE, 
+          		A.POPUP_TY,
+          		A.ATCHMNFL_ID,
+          		A.IMAGE_ID,      
+          		A.ALL_AT,
+          		B.POPUP_CALL
+			FROM   TAP_PM_POPUP_MANAGE A,TAP_PM_POPUP_INSTT B
+    	WHERE  A.POPUP_SN = B.POPUP_SN
+    	AND    A.POPUP_SN IN
+       	  	<foreach collection="popupSnCheck" item="POPUP_SN" index="index" open="(" close=")" separator=",">
+       		#{POPUP_SN}
+			</foreach>
+		AND SYS_ID =#{sysId}
+		
+    	
+		
+	</select>
+	
+	<!--팝업별 호출 방법 변경 리스트 -->
+    <select id="popupCallTypeListAdmin" parameterType="map" resultType="egovMap">
+    	SELECT POPUP_SN,     
+           		POPUP_TITLE, 
+          		POPUP_TY,
+          		ATCHMNFL_ID,
+          		IMAGE_ID,      
+          		ALL_AT
+    	FROM   TAP_PM_POPUP_MANAGE 
+    	WHERE  POPUP_SN IN
+       	  	<foreach collection="popupSnCheck" item="POPUP_SN" index="index" open="(" close=")" separator=",">
+       		#{POPUP_SN}
+			</foreach>
+    	
+	</select>
+	
+	
+	
+    <!--팝업별 호출 방식 설정= -->
+ 	<update id="updatePopCallInfo" parameterType="map" >
+		
+    	UPDATE TAP_PM_POPUP_INSTT
+		SET POPUP_CALL = #{popupCall}
+		WHERE POPUP_SN = #{popupSn}::NUMERIC
+		 <if test="@MybatisUtils@isEmpty(srchComTy)">
+		AND SYS_ID =#{sysId}
+		</if>
+		
+		
+	</update>
+    
+    <update id="updatePopCallInfo2" parameterType="map" >
+		
+    	UPDATE TAP_PM_POPUP_MANAGE
+		SET POPUP_CALL = #{popupCall}
+		WHERE POPUP_SN = #{popupSn}::NUMERIC
+		
+	</update>
+	
+<!--      팝업 호출 방식 조회 --> 
+    <select id="selectPopCallInfo" parameterType="map" resultType="egovMap">
+	    SELECT SYS_ID
+	      FROM TAP_PM_POPUP_CALL
+	     WHERE SYS_ID = #{sysId}
+    </select> 
+    
+   <!--팝업 호출 등록 -->
+   <insert id="insertPopCallInfo" parameterType="map">
+     <![CDATA[
+          INSERT INTO TAP_PM_POPUP_CALL (
+           	 SYS_ID
+			,CREAT_USID
+			,CREAT_USNM
+			,CREAT_USIP
+			,CREAT_DT
+           
+        ) VALUES (
+            #{sysId}
+           ,#{creatUsid}
+           ,#{creatUsnm}
+           ,#{creatUsip}
+           ,CURRENT_TIMESTAMP
+        )
+    ]]>       	    
+    </insert>
+    
+    <!--팝업 호출 방식 삭제 -->
+	 <delete id="deletePopCallInfo" parameterType="map" >
+          DELETE FROM TAP_PM_POPUP_CALL 
+           WHERE SYS_ID = #{sysId}
+     </delete>
+    
+    <!--공통팝업 제외학교 조회 -->
+    <select id="selectPopExclSchlList" parameterType="map" resultType="egovMap">
+		SELECT * FROM TAP_IM_INSTT_MANAGE IT,TAP_SM_SYS_MANAGE SM 
+		WHERE 
+		IT.INSTT_CODE = SM.INSTT_CODE
+	   <if test="@MybatisUtils@isNotEmpty(bsisInsttCodeList)">
+       AND IT.BSIS_INSTT_CODE IN
+       <foreach collection="bsisInsttCodeList" item="bsisInsttCodeList" index="index" open="(" close=")" separator=",">
+       		#{bsisInsttCodeList}
+       </foreach>
+       </if>
+		AND SM.SYS_ID NOT IN (
+		SELECT  SM.SYS_ID
+		      FROM  TAP_SM_SYS_MANAGE SM, TAP_PM_POPUP_INSTT PI
+		      WHERE SM.SYS_ID = PI.SYS_ID
+		      AND PI.POPUP_SN = #{popupSn}::NUMERIC
+		      )
+	   <if test="@MybatisUtils@isNotEmpty(insttGradList)">
+	   AND IT.INSTT_GRAD IN
+	   <foreach collection="insttGradList" item="insttGradList" index="index" open="(" close=")" separator=",">
+	   		#{insttGradList}
+	   </foreach>
+	   </if>
+	   ORDER BY SM.SYS_NM      
+    </select>
+    
+    <!--공통팝업 추가학교 조회 -->
+    <select id="selectPopAddSchlList" parameterType="map" resultType="egovMap">
+    SELECT  IT.INSTT_CODE
+           ,IT.INSTT_NM
+           ,IT.INSTT_TY
+           ,IT.INSTT_GRAD
+           ,IT.INSTT_LEVEL
+           ,IT.UPPER_INSTT_CODE
+           ,IT.UPPER_INSTT_NM
+           ,IT.BSIS_INSTT_CODE
+           ,IT.BSIS_INSTT_NM
+           ,SM.SYS_ID
+           ,SM.SYS_NM
+           ,SM.SYS_TY
+           ,SM.SYS_STTUS
+           ,SM.TMPLAT_ID
+           ,SM.TMPLAT_TY
+           ,SM.INTRO_AT
+           ,SM.SYS_PRPOS
+           ,SM.REG_ID
+           ,SM.REG_NM
+           ,SM.REG_IP
+           ,SM.REG_DT
+           ,SM.ESTBLDE
+      FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM, TAP_PM_POPUP_INSTT PI
+      WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+      AND SM.SYS_ID = PI.SYS_ID
+      AND PI.POPUP_SN = #{popupSn}::NUMERIC
+      <if test="@MybatisUtils@isNotEmpty(insttGradList) and @MybatisUtils@isNotEmpty(bsisInsttCodeList)">
+		AND (IT.BSIS_INSTT_CODE NOT IN
+       <foreach collection="bsisInsttCodeList" item="bsisInsttCodeList" index="index" open="(" close=")" separator=",">
+       		#{bsisInsttCodeList}
+       </foreach>
+        OR
+		IT.INSTT_GRAD NOT IN
+		<foreach collection="insttGradList" item="insttGradList" index="index" open="(" close=")" separator=",">
+	       		#{insttGradList}
+	     </foreach>
+	     )
+	  </if>
+	  ORDER BY SM.SYS_NM      
+    </select>
+    
+     <!--일반팝업전체조회 -->
+     <select id="selectPopupNAllList" parameterType="map" resultMap="clobMap">
+           SELECT  B.SYS_ID, 
+           		   B.SYS_NM, 
+           		   A.POPUP_SN,
+           		   A.POPUP_TITLE,
+           		   A.POPUP_TEMP, 
+           		   A.POPUP_TY,
+           		   A.BCRN_TY,       
+			       A.CNRS_AT,
+			       A.POPUP_CN AS POPUP_CN,
+			       A.URL,
+			       A.NEW_WIN_AT,
+           	       A.HEIGHT_LC, 
+           	       A.WIDTH_LC, 
+				   A.POPUP_WIDTH,
+				   A.POPUP_HEIGHT,
+				   A.ATCHMNFL_ID,
+          		   A.IMAGE_ID,
+          		   A.ALL_AT,
+                   TO_CHAR(B.BGNDE, 'YYYY/MM/DD') as BGNDE,
+                   TO_CHAR(B.ENDDE, 'YYYY/MM/DD') as ENDDE,
+           		   B.BEGIN_TIME,
+           		   B.END_TIME,
+           		   B.USE_AT		   
+            FROM  TAP_PM_POPUP_MANAGE A, TAP_PM_POPUP_INSTT B 
+           WHERE  A.POPUP_SN = B.POPUP_SN
+             AND  A.POPUP_TY = 'N'
+             AND  B.SYS_ID = #{sysId}
+     </select>
+     
+      <select id="cnrsTargetPopupList"  parameterType="map" resultType="egovMap">
+        SELECT 	        DISTINCT
+                   A.POPUP_SN,
+       			   A.POPUP_TITLE,
+           		   A.POPUP_TEMP, 
+           		   A.POPUP_TY,
+           		   A.BCRN_TY,       
+			       A.CNRS_AT,
+			       A.URL,
+			       A.NEW_WIN_AT,
+           	       A.HEIGHT_LC, 
+           	       A.WIDTH_LC, 
+				   A.POPUP_WIDTH,
+				   A.POPUP_HEIGHT,
+				   A.ATCHMNFL_ID,
+          		   A.IMAGE_ID,
+          		   A.ALL_AT,
+                   TO_CHAR(B.BGNDE, 'YYYY/MM/DD') as BGNDE,
+                   TO_CHAR(B.ENDDE, 'YYYY/MM/DD') as ENDDE,
+           		   B.BEGIN_TIME,
+           		   B.END_TIME,
+           		   B.USE_AT		   
+            FROM  TAP_PM_POPUP_MANAGE A, TAP_PM_POPUP_INSTT B 
+           WHERE  A.POPUP_SN = B.POPUP_SN
+             AND  A.POPUP_TY = 'N'
+             <choose>
+             <when test="@MybatisUtils@isEmpty(srchComTy)">
+             	AND B.SYS_ID = #{sysId}
+             	AND  A.ALL_AT = 'N'
+             </when>
+             <otherwise>
+             AND  A.ALL_AT = 'Y'
+             </otherwise>
+             </choose>  
+       </select>
+</mapper>
+
+

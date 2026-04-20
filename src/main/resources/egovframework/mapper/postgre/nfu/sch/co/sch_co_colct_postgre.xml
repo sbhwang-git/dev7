@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_co_colct">
+
+<resultMap id="clobMap" type="egovMap">
+        <result property="NTT_CN" column="NTT_CN" jdbcType="LONGVARCHAR" javaType="java.lang.String"/>
+</resultMap>
+    
+<!-- 	모아보기 관리 시퀀스 -->
+	<select id="selectSeqColctSn" resultType="string">
+        SELECT nextval('colct_sn')
+    </select>
+
+<!-- 모아보기 시스템 리스트 -->
+<sql id ="selectColctSmList">
+	  SELECT   IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+	          ,SM.SYS_NM
+	          ,SM.SYS_TY
+	    FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	   WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+         AND   SM.SYS_STTUS = 'O'
+	   <include refid="srchColctSmList" /> 
+	ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<sql id ="srchColctSmList">
+        <include refid="sch_sm_sys.selectInsttInQry_SM" />
+	     <if test="@MybatisUtils@isNotEmpty(srchSmTxt)">
+	       AND  (  		 
+	       				 SM.SYS_NM like '%'||#{srchSmTxt}||'%'
+	              	  OR SM.SYS_TY like '%'||#{srchSmTxt}||'%' 
+	            )
+	    </if>
+	</sql>
+	
+	
+	<select id="selectColctSmList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectColctSmList" /> 
+	 </select>
+	 	
+	<!-- 모아보기 시스템  리스트(페이징) -->
+    <select id="selectColctSmListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS rsn
+        		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectColctSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+	
+<!-- 	모아보기 관리 리스트 -->
+	<sql id ="selectColctManageList">
+	  SELECT  CL.COLCT_SN,
+	  		  CL.SYS_ID,
+	  		  CL.BBS_ID,
+	  		  CL.USE_AT,
+	  		  CL.COLCT_TY,
+	  		  BM.BBS_SJ
+	    FROM   TAP_CO_COLCT_MANAGE CL
+        LEFT JOIN TAP_BM_BBS_MANAGE BM
+               ON CL.BBS_ID = BM.BBS_ID
+	   WHERE   CL.SYS_ID = #{sysId}
+	</sql>
+	
+	<select id="selectColctManageList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectColctManageList" /> 
+	 	 <if test="@MybatisUtils@isNotEmpty(useAt)">
+	 	 	AND USE_AT = 'Y'
+	     </if>
+	      <if test="@MybatisUtils@isNotEmpty(selColctTy)">
+	      AND COLCT_TY = #{selColctTy}
+	      </if>
+	 	ORDER BY BBS_ID
+	 </select>
+	 	
+	 	
+	<select id="selectColctGroupList" parameterType="egovMap" resultType="egovMap">
+		SELECT COLCT_TY  FROM TAP_CO_COLCT_MANAGE
+		WHERE SYS_ID = #{sysId}
+		GROUP BY COLCT_TY 
+	</select>
+	
+	<!-- 모아보기 관리 리스트(페이징) -->
+    <select id="selectColctManageListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS rsn
+        		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectColctManageList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+<!--     모아보기 게시판 추가 리스트 -->
+    <select id="selectColctBbsList" parameterType="egovMap" resultType="egovMap">
+	 	 SELECT 
+	 	  		BBS_ID,
+	 	 	 	MENU_COURS,
+	 	 		BBS_SJ,
+	 	 		BBS_TY 
+	 	  FROM TAP_BM_BBS_MANAGE
+	 	  WHERE SYS_ID = #{sysId} 
+	 	  AND BBS_PRPOS='HOMEPAGE' 
+	 	  AND MENU_COURS IS NOT NULL
+	 	  AND BBS_USE_AT = 'Y'
+	 	  AND BBS_ID NOT IN (SELECT BBS_ID FROM TAP_CO_COLCT_MANAGE WHERE SYS_ID = #{sysId}  AND COLCT_TY = 'BBS')
+	 </select>
+	 
+	 
+<!-- 	 모아보기 게시판 수정 -->
+	  <select id="selecColctManage" parameterType="egovMap" resultType="egovMap">
+	 	 SELECT CL.COLCT_SN,
+	 	  		CL.SYS_ID,
+	 	 		CL.BBS_ID,
+	 	 		CL.USE_AT,
+	 	 		CL.COLCT_TY,
+	 	 		BM.BBS_SJ,
+	 	 		BM.MENU_COURS,
+	 	 		MN.MENU_ID,
+	 	 		MN.MENU_NM
+	 	   FROM TAP_CO_COLCT_MANAGE CL
+		   LEFT JOIN TAP_BM_BBS_MANAGE BM ON CL.BBS_ID = BM.BBS_ID
+		   LEFT JOIN TAP_MN_MENU_MANAGE MN ON CL.MENU_ID = CAST(MN.MENU_ID as VARCHAR)
+	 	  WHERE CL.SYS_ID = #{sysId} 
+	 	    AND COLCT_SN = #{colctSn}::numeric
+	 </select>
+	 
+	 <!--일정 식단 타입 추가시 중복체크-->
+	  <select id="selectColctTyCount" parameterType="egovMap" resultType="int">
+	 	SELECT COUNT(*) FROM TAP_CO_COLCT_MANAGE
+	 	WHERE COLCT_TY = #{colctTy}
+	 	AND SYS_ID =#{sysId}
+	 </select>
+	 
+<!-- 	 모아보기 게시판/일정/식단 추가 -->
+  <insert id="insertColctMange" parameterType="egovMap" >
+	 	 INSERT INTO  TAP_CO_COLCT_MANAGE 
+	 	 (
+	 	 	COLCT_SN,
+	 	 	SYS_ID,
+	 	 	BBS_ID,
+	 	 	USE_AT,
+	 	 	COLCT_TY,
+	 	 	MENU_ID
+	 	 ) VALUES (
+	 	    cast(#{colctSn} as numeric),
+	 	 	#{sysId},
+	 	 	cast(#{bbsId} as numeric),
+	 	 	'Y',
+	 	 	#{colctTy},
+	 	 	#{menuId}
+	 	 )
+	</insert>
+<!-- 	모아보기 관리 수정 -->
+	<update id="updateColctManage" parameterType="egovMap">
+		UPDATE TAP_CO_COLCT_MANAGE SET
+		USE_AT = #{useAt}
+		WHERE COLCT_SN = #{colctSn}::numeric
+	</update>
+<!-- 	모아보기 관리 삭제 -->
+	<delete id="deleteColctManage" parameterType="egovMap">
+	DELETE FROM TAP_CO_COLCT_MANAGE WHERE COLCT_SN = #{colctSn}::numeric
+	</delete>
+	
+<!-- 	수집기간 조회 -->
+	<select id="selectColctPdInfo" parameterType="egovMap" resultType="egovMap">
+		SELECT SYS_ID
+			   ,BBS_COLCT_PD
+			   ,SCHDUL_COLCT_PD
+			   ,DIET_COLCT_PD
+		FROM TAP_CO_COLCT_PD_MANAGE
+		WHERE SYS_ID=#{sysId}
+	</select>
+<!-- 	수집기간 등록 -->
+	<insert id="insertColctPdInfo" parameterType="egovMap">
+		INSERT INTO TAP_CO_COLCT_PD_MANAGE 
+		(
+			SYS_ID,
+			BBS_COLCT_PD,
+			SCHDUL_COLCT_PD,
+			DIET_COLCT_PD
+		)VALUES(
+			#{sysId},
+			#{bbsColctPd},
+			#{schdulColctPd},
+			#{dietColctPd}
+		)
+		
+	</insert>
+<!-- 	수집기간 수정 -->
+	<update id="updateColctPdInfo" parameterType="egovMap">
+		UPDATE TAP_CO_COLCT_PD_MANAGE SET  
+			BBS_COLCT_PD = #{bbsColctPd},
+			SCHDUL_COLCT_PD = #{schdulColctPd},
+			DIET_COLCT_PD = #{dietColctPd}
+		WHERE SYS_ID=#{sysId}
+	</update>
+	
+<!-- 	모아보기 게시물 리스트  -->
+	<sql id="selectColctList" >
+		SELECT A.BBS_ID,
+		       A.NTT_SN,
+		       A.NTT_SJ,
+		       A.REG_ID,
+		       A.BBS_SJ,
+		       COALESCE(A.REG_DT, B.DIET_DATE, C.BGNDE) AS REG_DT,
+		       COALESCE(A.COLCT_TY, B.COLCT_TY, C.COLCT_TY) AS COLCT_TY,
+		       COALESCE(CAST(DIET_SEQ as VARCHAR), CAST(SCHDUL_SEQ as VARCHAR)) AS SEQ,
+		       COALESCE(A.MENU_ID, B.MENU_ID, C.MENU_ID) AS MENU_ID,
+		       COALESCE(B.TITLE, C.TITLE) AS TITLE,
+		       B.DIET_TY
+       FROM 
+			(SELECT 'BBS' AS COLCT_TY ,CO.MENU_ID,BBS_SJ,CAST(NT.BBS_ID AS VARCHAR),NTT_SN,NTT_SJ,NT.REG_ID,TO_CHAR(NT.REG_DT,'YYYY/MM/DD') AS REG_DT 
+			 FROM  TCO_NA_NTT_MANAGE NT,TAP_BM_BBS_MANAGE BM,TAP_CO_COLCT_MANAGE CO
+	       	 WHERE BM.SYS_ID = #{bbsSysId}
+	       	<if test="@MybatisUtils@isNotEmpty(bbsSysId)">
+		       	 AND NT.BBS_ID IN  
+		       	 <foreach collection="bbsList" item="bbsList" index="index" open="(" close=")" separator=",">
+					#{bbsList}
+				 </foreach>
+			 </if>
+	       	 AND NT.REG_DT >= CURRENT_TIMESTAMP - make_interval(days => CAST(#{bbsColctPd} AS INT) )
+	       	 AND NTT_USE_AT ='Y'
+	       	 AND NT.BBS_ID = BM.BBS_ID
+	       	 AND NT.BBS_ID = CO.BBS_ID
+	       	 ) A
+	       	 
+	   	FULL OUTER JOIN 
+		    (SELECT 'DIET' AS COLCT_TY ,DI.DIET_SEQ,DT.DIET_TY, TO_CHAR(DIET_DATE,'YYYY/MM/DD') AS DIET_DATE, TO_CHAR(DIET_DATE,'YYYY/MM/DD')||'식단' AS TITLE ,DIET_CN, null AS BBS_ID,MENU_ID
+	    	 FROM TAP_DI_DIET_MANAGE DI , TAP_DI_DIET_TY DT ,TAP_CO_COLCT_MANAGE CO 
+	         WHERE DI.SYS_ID=#{dietSysId}
+	         AND DIET_DATE >= CURRENT_TIMESTAMP - make_interval(days => CAST(#{bbsColctPd} AS INT) )
+	         AND CO.COLCT_TY = 'DIET'
+	         <![CDATA[
+	         AND DIET_DATE <= CURRENT_TIMESTAMP
+	         ]]>
+	         AND DI.DIET_TY_SEQ = DT.DIET_TY_SEQ
+	         ) B
+	    ON A.BBS_ID = B.BBS_ID
+	    
+	    FULL OUTER JOIN
+	    	(SELECT 'SCHDUL' AS COLCT_TY, SCHDUL_SEQ, BGNDE, BGNDE ||'일정' AS TITLE, ENDDE, SCHDUL_CN,null AS BBS_ID ,CO.MENU_ID
+			 FROM   TAP_SC_SCHDUL_MANAGE SC ,TAP_CO_COLCT_MANAGE CO 
+			 WHERE  SC.SYS_ID= #{schdulSysId} 
+			 AND CO.COLCT_TY = 'SCHDUL'
+			 AND ( BGNDE::timestamp >= CURRENT_TIMESTAMP - make_interval(days => CAST(#{bbsColctPd} AS INT) ) OR ENDDE::timestamp >= CURRENT_TIMESTAMP - make_interval(days => CAST(#{bbsColctPd} AS INT) ))
+	         <![CDATA[ AND BGNDE::timestamp <= CURRENT_TIMESTAMP ]]>
+			) C
+		ON B.BBS_ID = C.BBS_ID
+		  	<if test="@MybatisUtils@isNotEmpty(searchValue)">
+		  WHERE A.NTT_SJ like '%'||#{searchValue}||'%' OR B.DIET_DATE like '%'||#{searchValue}||'%' OR C.BGNDE like '%'||#{searchValue}||'%'
+		  	</if>
+		
+		ORDER BY REG_DT DESC,COLCT_TY
+	
+	</sql>	
+	
+	
+	<select id="selectColctList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectColctList" /> 
+	 </select>
+	 	
+    <select id="selectColctListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS rsn
+        		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectColctList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+	
+	<select id="selelctMainColctList" parameterType="egovMap" resultMap="clobMap">
+	       	 SELECT
+    		 NTT_SN,
+ 			 NTT_SJ,
+  			 NTT_CN,
+ 			 REG_DT,
+  			 TO_CHAR(REG_DT, 'YYYYMMDDHH24MISS') AS REG_DATE,
+ 			 REG_NM,
+ 			 REG_ID,
+ 			 RSN, 
+ 			 MENU_ID
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+			FROM (
+	    		SELECT NT.NTT_SN
+			    	,NT.NTT_SJ
+	    			,NT.NTT_CN
+			    	,CASE WHEN TRNSFER_UPDT_DT IS NOT NULL THEN NT.TRNSFER_UPDT_DT
+                    ELSE NT.REG_DT END AS REG_DT
+			    	,NT.REG_NM
+			    	,NT.REG_ID
+			    	,CO.MENU_ID
+			    FROM TCO_NA_NTT_MANAGE NT,TAP_BM_BBS_MANAGE BM,TAP_CO_COLCT_MANAGE CO
+			    WHERE NT.BBS_ID IN  
+		       	 <foreach collection="bbsList" item="bbsList" index="index" open="(" close=")" separator=",">
+					CAST(#{bbsList} AS NUMERIC)
+				 </foreach> 
+			    	AND NTT_USE_AT = 'Y'
+			    	AND BM.BBS_ID = NT.BBS_ID
+			    	AND NT.BBS_ID = CO.BBS_ID
+			    	AND NT.REG_DT >= CURRENT_TIMESTAMP - (#{bbsColctPd} || ' days')::interval
+			    ORDER BY REG_DT DESC	
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= CAST(#{rowCo} AS NUMERIC)
+		]]>
+	</select>
+	
+</mapper>

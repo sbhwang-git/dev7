@@ -1,0 +1,147 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "기타",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "웜 베이지",
+          "labelColor": "rgba(255, 246, 223, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 246, 223, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorMoreText": "rgba(0, 0, 0, 1)",
+            "colorMoreBackground": "rgba(255, 231, 172, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "퓨어 화이트",
+          "labelColor": "rgba(255, 255, 255, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorMoreText": "rgba(0, 0, 0, 1)",
+            "colorMoreBackground": "rgba(232, 232, 232, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "라이트 그레이",
+          "labelColor": "rgba(246, 246, 246, 1)",
+          "colors": {
+            "colorBackground": "rgba(246, 246, 246, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorMoreText": "rgba(0, 0, 0, 1)",
+            "colorMoreBackground": "rgba(215, 215, 215, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "딥 인디고",
+          "labelColor": "rgba(58, 59, 145, 1)",
+          "colors": {
+            "colorBackground": "rgba(58, 59, 145, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorMoreText": "rgba(0, 0, 0, 1)",
+            "colorMoreBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "쿨 그레이",
+          "labelColor": "rgba(232, 235, 242, 1)",
+          "colors": {
+            "colorBackground": "rgba(232, 235, 242, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)",
+            "colorMoreBackground": "rgba(99, 105, 114, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "소프트 실버",
+          "labelColor": "rgba(229, 229, 229, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorMoreText": "rgba(0, 0, 0, 1)",
+            "colorMoreBackground": "rgba(229, 229, 229, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "클래식 화이트",
+          "labelColor": "rgba(234, 234, 234, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorMoreText": "rgba(0, 0, 0, 1)",
+            "colorMoreBackground": "rgba(234, 234, 234, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "애쉬 그레이",
+          "labelColor": "rgba(208, 208, 208, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorMoreText": "rgba(0, 0, 0, 1)",
+            "colorMoreBackground": "rgba(208, 208, 208, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-link",
+      "name": "target",
+      "label": "링크",
+      "options": []
+    },
+    {
+      "type": "text",
+      "name": "subTitle",
+      "label": "부제목",
+      "default": "학생의 성장을 함께하는 우리 학교!"
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "학교소개"
+    },
+    {
+      "type": "text",
+      "name": "linkText",
+      "label": "링크 텍스트",
+      "default": "학교소개 바로가기"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorMoreBackground",
+      "label": "더보기 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorMoreText",
+      "label": "더보기 텍스트 색상"
+    }
+  ]
+}

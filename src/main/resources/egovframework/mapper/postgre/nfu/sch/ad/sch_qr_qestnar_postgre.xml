@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_qr_qestnar">
+	
+	<!-- 설문조사서 등록 -->
+	<insert id="insertQestnar" parameterType="map">
+		INSERT INTO TAD_SURVEY(
+	         SUR_SN 
+	         <if test="@MybatisUtils@isNotEmpty(answer1)">
+				 ,ANSWER
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer2)">
+				 ,ANSWER2
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer3)">
+				 ,ANSWER3
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer4)">
+				 ,ANSWER4
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer5)">
+				 ,ANSWER5
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer6)">
+				 ,ANSWER6
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer7)">
+				 ,ANSWER7
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer8)">
+				 ,ANSWER8
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer9)">
+				 ,ANSWER9
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer10)">
+				 ,ANSWER10
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer11)">
+				 ,ANSWER11
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer12)">
+				 ,ANSWER12
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer13)">
+				 ,ANSWER13
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer14)">
+				 ,ANSWER14
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer15)">
+				 ,ANSWER15
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer16)">
+				 ,ANSWER16
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer17)">
+				 ,ANSWER17
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer18)">
+				 ,ANSWER18
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer19)">
+				 ,ANSWER19
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer20)">
+				 ,ANSWER20
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer21)">
+				 ,ANSWER21
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer22)">
+				 ,ANSWER22
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer23)">
+				 ,ANSWER23
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer24)">
+				 ,ANSWER24
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer25)">
+				 ,ANSWER25
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc)">
+				 ,ETC
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc2)">
+				 ,ETC2
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc3)">
+				 ,ETC3
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc4)">
+				 ,ETC4
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc5)">
+				 ,ETC5
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc6)">
+				 ,ETC6
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc7)">
+				 ,ETC7
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc8)">
+				 ,ETC8
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc9)">
+				 ,ETC9
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc10)">
+				 ,ETC10
+			 </if>
+			 ,REG_IP
+			 ,MBER_ID
+			 ,REG_DT
+			 <if test="@MybatisUtils@isNotEmpty(qestTy)">
+			 ,TY
+			 </if>
+      	)VALUES(
+	      	NEXTVAL('SEQ_SUR_SN')
+	         <if test="@MybatisUtils@isNotEmpty(answer1)">
+				 ,#{answer1}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer2)">
+				 ,#{answer2}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer3)">
+				 ,#{answer3}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer4)">
+				 ,#{answer4}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer5)">
+				 ,#{answer5}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer6)">
+				 ,#{answer6}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer7)">
+				 ,#{answer7}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer8)">
+				 ,#{answer8}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer9)">
+				 ,#{answer9}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer10)">
+				 ,#{answer10}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer11)">
+				 ,#{answer11}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer12)">
+				 ,#{answer12}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer13)">
+				 ,#{answer13}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer14)">
+				 ,#{answer14}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer15)">
+				 ,#{answer15}
+			 </if>
+			 
+			 <if test="@MybatisUtils@isNotEmpty(answer16)">
+				 ,#{answer16}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer17)">
+				 ,#{answer17}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer18)">
+				 ,#{answer18}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer19)">
+				 ,#{answer19}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer20)">
+				 ,#{answer20}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer21)">
+				 ,#{answer21}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer22)">
+				 ,#{answer22}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer23)">
+				 ,#{answer23}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer24)">
+				 ,#{answer24}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(answer25)">
+				 ,#{answer25}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc)">
+				 ,#{etc}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc2)">
+				 ,#{etc2}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc3)">
+				 ,#{etc3}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc4)">
+				 ,#{etc4}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc5)">
+				 ,#{etc5}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc6)">
+				 ,#{etc6}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc7)">
+				 ,#{etc7}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc8)">
+				 ,#{etc8}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc9)">
+				 ,#{etc9}
+			 </if>
+	         <if test="@MybatisUtils@isNotEmpty(etc10)">
+				 ,#{etc10}
+			 </if>
+			 ,#{regIp}
+			 ,#{mberId}
+			 ,CURRENT_TIMESTAMP
+			 <if test="@MybatisUtils@isNotEmpty(qestTy)">
+			 ,#{qestTy}
+			</if>
+			
+      	)
+	</insert>
+	
+	<select id="selectQestnarCnt" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		FROM TAD_SURVEY
+		WHERE MBER_ID = #{mberId}
+		AND TO_CHAR(REG_DT, 'YYYY') = #{year} 
+	</select>
+	
+	<select id="selectQestnarCntByPN" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		FROM TAD_SURVEY
+		WHERE ETC10 = #{phoneNum} 
+	</select>
+	
+</mapper>
+

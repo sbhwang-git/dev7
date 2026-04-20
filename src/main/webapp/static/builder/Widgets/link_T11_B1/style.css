@@ -1,0 +1,181 @@
+/* Basic */
+.link_T11_B1 {
+
+  /* size */
+  --title-height: 1.45rem;
+  --between-title-content: 1rem;
+  --between-column-item: 1.25rem;
+  --between-row-item: calc(var(--between-column-item) * 0.6);
+  --icon-size: 4.75rem;
+  --item-radius: 1.5rem;
+
+  /* color */
+  --colorBackground: #fff;
+}
+.link_T11_B1 h2 {display: flex; align-items: center; gap: 0.625em; height: var(--title-height); font-size: 1.2rem; line-height: var(--title-height);}
+.link_T11_B1 h2 img {flex-shrink: 0;}
+.link_T11_B1 h2 span {flex: 1; display: block; height: 100%; color: #000; font-weight: 800; line-height: inherit; white-space: nowrap; overflow: hidden;}
+.link_T11_B1 .content-wrap {height: calc(100% - var(--title-height) - var(--between-title-content)); text-align: center; margin-top: var(--between-title-content);}
+.link_T11_B1 .content-wrap ul {display: flex; row-gap: var(--between-column-item); column-gap: var(--between-column-item); height: 100%;}
+.link_T11_B1 .content-wrap ul li {width: calc((100% - (var(--between-column-item) * 2)) / 3);}
+.link_T11_B1 .content-wrap ul li .link-wrap {display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.25rem; height: 100%; border-radius: var(--item-radius); background-color: var(--colorBackground); box-shadow: 0.05rem 0.1rem 0.5rem rgba(210, 212, 216, 0.7); padding: 0 1rem;}
+.link_T11_B1 .content-wrap ul li .link-wrap .img {display: flex; justify-content: center; align-items: center; width: var(--icon-size); height: var(--icon-size);}
+.link_T11_B1 .content-wrap ul li .link-wrap .img img {width: 100%; height: 100%; object-fit: contain;}
+.link_T11_B1 .content-wrap ul li .link-wrap .txt {max-height: 2.4em; font-size: 1.1rem; color: #000; font-weight: 600; line-height: 1.2; word-break: break-all; overflow: hidden;}
+
+
+
+/* Basic - type2 */
+.link_T11_B1.type2 .content-wrap ul {flex-direction: column; row-gap: var(--between-row-item); column-gap: var(--between-row-item); text-align: left;}
+.link_T11_B1.type2 .content-wrap ul li {width: 100%; height: calc((100% - (var(--between-row-item) * 2)) / 3);}
+.link_T11_B1.type2 .content-wrap ul li .link-wrap {flex-direction: row; justify-content: flex-start; gap: 0; border-radius: 0.75rem; padding-left: 0;}
+.link_T11_B1.type2 .content-wrap ul li .link-wrap .img {width: 4.5rem; height: 100%;}
+.link_T11_B1.type2 .content-wrap ul li .link-wrap .img img {width: 50%; height: auto;}
+.link_T11_B1.type2 .content-wrap ul li .link-wrap .txt {flex: 1; font-size: 1rem;}
+
+
+
+/* No Data */
+.link_T11_B1 .no-data {display: flex; justify-content: center; align-items: center; height: 100%; border-radius: 1.5rem; background-color: #fff; box-shadow: 0.05rem 0.1rem 0.5rem rgba(210, 212, 216, 0.7); font-size: var(--font-size-no-data);}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .link_T11_B1 {
+
+    /* size */
+    --title-height: 1.3rem;
+    --between-title-content: 1.2rem;
+    --between-column-item: 1.75rem;
+    --between-row-item: 0.5rem;
+    --icon-size: 4.5rem;
+  }
+  .link_T11_B1 h2 {gap: 0.54em; font-size: 1.1rem;}
+  .link_T11_B1 h2 img {width: 1.15rem; height: auto;}
+  .link_T11_B1 .content-wrap ul li .link-wrap {gap: 1rem; border-radius: 1.25rem;}
+  .link_T11_B1 .content-wrap ul li .link-wrap .txt {font-size: 1rem;}
+
+  /* Basic - type2 */
+  .link_T11_B1.type2 .content-wrap ul li .link-wrap {border-radius: 0.5rem;}
+  .link_T11_B1.type2 .content-wrap ul li .link-wrap .txt {font-size: 0.9rem;}
+
+  /* No Data */
+  .link_T11_B1 .content-wrap ul li .link-wrap {border-radius: 1.25rem;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .link_T11_B1 {
+
+    /* size */
+    --title-height: var(--mobile-height-title);
+    --between-title-content: var(--mobile-between-title-content);
+    --between-column-item: 0.5rem;
+    --between-row-item: var(--between-column-item);
+    --icon-size: 1.75rem;
+    --item-radius: 0.5rem;
+  }
+  .link_T11_B1 h2 {gap: 0.5em; font-size: var(--mobile-font-size-title);}
+  .link_T11_B1 h2 img {width: 1rem;}
+  .link_T11_B1 .content-wrap ul li .link-wrap {flex-direction: row; gap: 0.5rem; padding: 0.5rem 0.75rem;}
+  .link_T11_B1 .content-wrap ul li .link-wrap .txt {flex: 1; font-size: var(--mobile-font-size-subTitle);}
+
+  /* No Data */
+  .link_T11_B1 .no-data {height: 2.75rem; border-radius: 0.5rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {
+
+  /* Basic */
+  .link_T11_B1 .content-wrap ul li .link-wrap {flex-direction: column;}
+
+  /* No Data */
+  .link_T11_B1 .no-data {height: 4.2rem;}
+}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {
+
+  /* Basic */
+  .link_T11_B1 .content-wrap ul {flex-direction: column;}
+  .link_T11_B1 .content-wrap ul li {width: 100%;}
+  .link_T11_B1 .content-wrap ul li .link-wrap {flex-direction: row;}
+
+  /* No Data */
+  .link_T11_B1 .no-data {height: 9.25rem;}
+}
+
+
+
+/* theme-01 */
+[theme="theme-01"] .link_T11_B1 .content-wrap ul li .link-wrap {box-shadow: none; border: 2px solid #DADADA;}
+
+
+
+/* theme-02 */
+[theme="theme-02"] .link_T11_B1 .content-wrap ul li .link-wrap {box-shadow: none;}
+[theme="theme-02"] .link_T11_B1 .content-wrap ul li:nth-child(2) .link-wrap {background-color: #F4EFFF;}
+[theme="theme-02"] .link_T11_B1 .content-wrap ul li:nth-child(3) .link-wrap {background-color: #E9EDFF;}
+
+
+/* theme-04 */
+[theme="theme-04"] .link_T11_B1 .content-wrap ul li .link-wrap {box-shadow: none; background-color: #fff; border: 2px solid var(--colorBackground);}
+
+
+/* theme-05 */
+[theme="theme-05"] .link_T11_B1 {
+
+  /* size */
+  --item-radius: 0.75rem;
+}
+[theme="theme-05"] .link_T11_B1 .content-wrap ul li .link-wrap {box-shadow: none;}
+
+
+/* theme-06 */
+[theme="theme-06"] .link_T11_B1 .content-wrap ul li .link-wrap {box-shadow: none; border-radius: 0;}
+
+
+/* theme-07 */
+[theme="theme-07"] .link_T11_B1 .content-wrap ul li .link-wrap {box-shadow: none; border: 1px solid #ADADAD;}
+
+
+/* theme-08 */
+[theme="theme-08"] .link_T11_B1 {
+
+  /* size */
+  --item-radius: 1rem;
+}
+[theme="theme-08"] .link_T11_B1 .content-wrap ul li .link-wrap {box-shadow: none; border: 3px solid #D9D9D9;}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  [theme="theme"] .link_T11_B1 {
+
+    /* size */
+    --item-radius: 0.5rem;
+  }
+  [theme="theme-08"] .link_T11_B1 .content-wrap ul li .link-wrap {border-width: 2px;}
+}

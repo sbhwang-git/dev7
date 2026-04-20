@@ -1,0 +1,25 @@
+설치 방법 (환경변수 설정 필요 없음)
+==================================================================================================
+
+
+1. Library 파일 복사
+
+   - libpdbo.Crypto.so, libpdbCTS.so, libpdbFileLog.so, libKeySharpCrypto.so 파일을 /lib64 에 복사
+
+   - libpdbpsql.so 파일을 /usr/local/pgsql/lib/ 에 복사
+
+2. psql 실행해서 pdbpsql.sql 파일의 SQL 명령을 차례로 실행해서 plugin 생성
+
+   - 아래 명령 실행 후 결과 확인 (일반적으로 /usr/local/pgsql/data)
+
+     SELECT pdb.GetCWD();
+
+3. 위의 2번 명령의 실행결과(SELECT pdb.GetCWD())로 나온 경로 아래에 Eoc 환경 구성
+
+   - 만약, SELECT pdb.GetCWD() 의 수행결과로 /usr/local/pgsql/data 가 리턴되었으면
+
+     /usr/local/pgsql/data/Eoc 경로 아래에 cfg, EocPolicy, EocLog 디렉토리 생성 및 .cfg 파일 편집
+
+4. 테스트
+
+   - test.sql 파일의 SQL 명령을 차례로 실행해서 테스트

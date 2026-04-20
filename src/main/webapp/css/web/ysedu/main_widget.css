@@ -1,0 +1,309 @@
+﻿@charset "utf-8"; 
+
+/* 메인비주얼 180927 수정 */
+.main_visual {position:relative; }
+.main_visual ul li {position:relative; width:100%; height:440px; }
+.main_visual ul li .img {position:relative; width:100%; height:100%; background-size:cover; }
+.main_visual ul li .img.visual1 {background:url('/images/org/web/ysedu/main/M_visual.png') no-repeat center center}
+.main_visual ul li .img.visual2 {background:url('/images/org/web/ysedu/main/M_visual02.png') no-repeat center center}
+.main_visual ul li .mv_slogan {position:absolute; top:25px; left:50%; width:1200px; text-align:left; margin-left:-600px;}
+
+.main_visual .bx-controls {position:absolute; width:1200px; left:50%; top:140px; margin-left:-600px; }
+.main_visual .bx-controls-direction {display:none;}
+.main_visual .bx-controls-auto {position:absolute; top:0; left:0}
+.main_visual .bx-controls-auto::after {content:''; display:block; clear:both; height:0; }
+.main_visual .bx-controls-auto .bx-controls-auto-item {display:block; float:left; width:auto; }
+.main_visual .bx-controls-auto .bx-controls-auto-item a {text-indent:-999em; width:24px; height:24px; }
+.main_visual .bx-controls-auto .bx-controls-auto-item a.bx-start {display:none; background:url('/images/org/web/ysedu/main/btn_play.png') no-repeat center center; }
+.main_visual .bx-controls-auto .bx-controls-auto-item a.bx-stop {display:block; background:url('/images/org/web/ysedu/main/btn_stop.png') no-repeat center center; }
+.main_visual .bx-pager.bx-default-pager {position:absolute; top:8px; left:25px; }
+.main_visual .bx-pager.bx-default-pager::after {content:''; display:block; clear:both; height:0; }
+.main_visual .bx-pager.bx-default-pager .bx-pager-item {display:block; float:left; margin-left:10px; }
+.main_visual .bx-pager.bx-default-pager .bx-pager-item a {display:block; text-indent:-999em; width:40px; height:5px; border:1px solid #fff; box-sizing:border-box; }
+.main_visual .bx-pager.bx-default-pager .bx-pager-item a.active {background-color:#fff; }
+
+/* 공지사항 & 팝업존 180927 수정 */
+.MC_conBox {width:1140px; padding:0 30px 20px; background:url('/images/org/web/ysedu/main/pt1.png') repeat-x left 70px; }
+.MC_conBox .conBox {padding:20px 30px; background:#fff; overflow:hidden; border-radius:20px; }
+
+/* 공지사항 */
+.notice {position:relative; height:210px; overflow:hidden; }
+.notice h2 {position:absolute; top:0; width:20%; text-align:center; font-size:16px; z-index:2; }
+.notice h2 a {display:block; color:#666; height:38px; line-height:36px; border:1px solid #9fa9b8; background:#fff; font-weight:bold; border-radius:5px; }
+.notice h2 a:hover {background-color:#eef4f9}
+.notice h2.tit_1 {left:0; }
+.notice h2.tit_2 {left:20%; margin-left:2px; }
+.notice h2.tit_3 {left:40%; margin-left:4px; }
+.notice h2.current a {color:#fff; border:1px solid #d86c00; background:#ff8a15; }
+.notice .list_box.on {display:block; }
+.notice .list_box {display:none; padding:50px 0 0; overflow:hidden; }
+.notice .top_list {height:45px; line-height:45px; margin:0 0 13px; padding-left:50px; background:url('/images/org/web/ysedu/main/icon_noti.png') no-repeat; background-size:39px auto}
+.notice .top_list a {font-size:16px; font-weight:bold; color:#333; display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;}
+.notice .list_box ul.ul_list {padding:12px 20px 0 0; height:90px; background:#eef4f9; overflow:hidden; }
+.notice .list_box ul.ul_list li {position:relative; width:50%; float:left; line-height:26px; font-size:14px; overflow:hidden}
+.notice .list_box ul.ul_list li a {display:block; float:left; background:url('/images/org/web/ysedu/main/bu_noti.png') no-repeat 20px 13px; width:65%; padding-left:30px; color:#444; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.notice .list_box ul.ul_list li a:hover {text-decoration:underline; }
+.notice .list_box ul.ul_list li span.date {display:block; float:right; width:20%; letter-spacing:0; text-align:right; color:#777; }
+.notice .btn_more {position:absolute; width:20px; height:20px; top:11px; right:0; background:url('/images/org/web/ysedu/main/btn_more.png') no-repeat right 50%; text-indent:-10000px; z-index:10}
+
+/* 팝업존 */
+.box_popup {position:relative; height:100%; overflow:hidden}
+.box_popup h2 {height:32px; font-size:16px; letter-spacing:0; font-weight:bold; padding-bottom:9px; background:url('/images/org/web/ysedu/main/bg_pop_tit.png') no-repeat left bottom; }
+.box_popup h2 span {display:inline-block; height:32px; line-height:31px; padding:0 16px; color:#fff; background:#1ac4a4; }
+.box_popup h2 span em {color:#ffe556; font-weight:bold}
+.box_popup .pop {position:relative; overflow:hidden; height:163px; margin:6px 0 0}
+.box_popup .pop li {width:100%; float:left}
+.box_popup .pop li a {display:block}
+.box_popup .pop li a img {width:100%; height:163px}
+.box_popup .control {position:absolute; top:6px; right:0; z-index:10}
+.box_popup .control a {display:block; float:left; text-indent:-10000px; width:20px; height:20px; margin-right:2px; overflow:hidden; }
+.box_popup .control a.prev {background:url('/images/org/web/ysedu/main/btn_pop_prev.png') no-repeat; }
+.box_popup .control a.next {background:url('/images/org/web/ysedu/main/btn_pop_next.png') no-repeat; }
+.box_popup .control a.stop {background:url('/images/org/web/ysedu/main/btn_pop_stop.png') no-repeat; }
+.box_popup .control a.play {background:url('/images/org/web/ysedu/main/btn_pop_play.png') no-repeat; }
+
+/* 사진게시판 */
+.news {position:relative; height:100%; overflow:hidden; }
+.news h2 {position:absolute; top:0; width:100px; font-size:17px; font-weight:bold; color:#a1a1a1; text-align:center}
+.news h2 a {display:block; height:32px; line-height:18px; color:#9e9e9e; border-bottom:5px solid #e5e5e5; }
+.news h2 a:hover {color:#323232; }
+.news h2.tit_1 {left:0; }
+.news h2.tit_2 {left:108px}
+.news h2.current a {color:#323232; border-bottom-color:#1aa4c9}
+.news .news_list.on {display:block; padding:57px 0 0}
+.news .news_list {display:none}
+.news .news_list ul {overflow:hidden; }
+.news .news_list ul li {float:left; width:22.75%; margin-left:3%; overflow:hidden}
+.news .news_list ul li:first-child {margin-left:0}
+.news .news_list ul li a {display:block; overflow:hidden; color:#9e9e9e}
+.news .news_list ul li a:hover {text-decoration:underline}
+.news .news_list ul li a .img {width:100%; height:105px; display:block}
+.news .news_list ul li a .img img {width:100%; height:100%; }
+.news .news_list ul li a .tit {margin-top:7px; display:block; color:#323232; font-size:14px; line-height:24px; overflow-x:hidden; text-overflow:ellipsis; white-space:nowrap}
+.news .news_list a.btn_more {position:absolute; width:20px; height:20px; top:2px; right:0; background:url('/images/org/web/ysedu/main/btn_more.png') no-repeat right 50%; text-indent:-10000px; z-index:10}
+
+/* 바로가기 2 181221 */
+.M_link_02 {position:relative; height:100%; overflow:hidden; border:1px solid #ccc;}
+.M_link_02 ul {font-size:14px; font-weight:bold; overflow:hidden; background:#fff ; }
+.M_link_02 ul li { float:left; width:50%}
+.M_link_02 ul li:hover{background:#bbdefb;}
+.M_link_02 ul li a {display:block; line-height:63px; padding:0 0 0 10px; color:#3c4234; border-top:1px solid #ccc; border-left:1px solid #ccc;}
+.M_link_02 ul li.lk_01 a, .M_link_02 ul li.lk_02 a {border-top:0}
+.M_link_02 ul li.lk_01 a, .M_link_02 ul li.lk_03 a, .M_link_02 ul li.lk_05 a {border-left:0}
+.M_link_02 ul li a:hover {text-decoration:underline;}
+.M_link_02 ul li a img { vertical-align:middle; margin:-4px 10px 0 0}
+
+/* 바로가기 180927 수정 */
+.M_link {position:relative; height:113px; padding:10px 10px 7px; overflow:hidden; border:1px solid #b3c4ce; }
+.M_link ul li {width:9%; float:left; text-align:center}
+.M_link ul li a {display:block; line-height:15px; font-size:13px; font-weight:bold; color:#555; }
+.M_link ul li a:hover {color:#1aa4c9; }
+.M_link ul li a img {display:block; width:67px; height:67px; margin:0 auto 10px; border-radius:34px; background:url('/images/org/web/ysedu/main/m_link1_bg.png') no-repeat center 0; -webkit-transition:all 0.3s ease; -moz-transition:all 0.3s ease; -ms-transition:all 0.3s ease; transition:all 0.3s ease; }
+.M_link ul li a:hover img {background:url('/images/org/web/ysedu/main/m_link1_bg.png') no-repeat center -67px; }
+
+/* 부서홈페이지 */
+.depart_link {position:relative; height:100%; overflow:hidden;}
+.depart_link h2 { height:44px; line-height:42px; font-size:17px; font-weight:bold; background:url('/images/org/web/jjedu/main/bu_h2_tit.png') no-repeat left top;}
+.depart_link > ul {overflow:hidden;}
+.depart_link > ul > li a {width:50%;line-height: 57px;float:left;text-align:center;color:#fff;font-size:15px;font-weight:bold;background:#43cfb4 url('../../../images/org/template/00003/main/pt2.png') repeat;}
+.depart_link > ul > li:last-child a {width: 100%;line-height: 57px;float:left;text-align:center;color:#fff;font-size:15px;font-weight:bold;background: #6d9ceb url(../../../images/org/template/00003/main/pt2.png) repeat;}
+.depart_link > ul > li.link02 a {background-color:#6c78b8}
+.depart_link > ul > li.link03 a {background-color:#ff8064;}
+.depart_link > ul > li:first-child a {background-color:#A566FF;}
+
+/* 관내교육기관안내 */
+.edu_inst {position:relative; height:100%; }
+.edu_inst h2 {height:44px; line-height:42px; font-size:17px; font-weight:bold; background:url('/images/org/web/ysedu/main/bu_h2_tit.png') no-repeat left top; }
+.edu_inst ul {height:174px; border-left:1px solid #c4c4c4; border-top:1px solid #c4c4c4; overflow:hidden; }
+.edu_inst ul li {width:50%; *width:49.9%; float:left; text-align:center; color:#fff; font-size:13px; line-height:0; }
+.edu_inst ul li a {position:relative; display:block; padding-left:45px; line-height:57px; color:#555; text-align:left; border-right:1px solid #c4c4c4; border-bottom:1px solid #c4c4c4; }
+.edu_inst ul li a:hover {background-color:#eef4f9; }
+.edu_inst ul li a img {display:block; position:absolute; left:10px; top:14px; height:34px; }
+
+/* 사용자별링크 181001 수정 */
+.user_link {position:relative; width:100%; height:100%; overflow:hidden}
+.user_link h2 {position:absolute; top:0; width:166px; border-left:1px solid #fff;  padding-left:60px; font-size:16px; font-weight:bold; color:#fff; background-color:#adb9c9; background-repeat:no-repeat; background-position:5px center}
+.user_link h2:first-child {border-left:0}
+.user_link h2 a {display:block; height:44px; line-height:42px;}
+.user_link h2.current {background-color:#2263a3;}
+.user_link h2.current a, .user_link h2 a:hover { background:url('/images/org/web/ysedu/main/m_link3_arr.png') no-repeat 87% 50%;}
+.user_link h2.us_link1 {left:0; background-image:url('/images/org/web/ysedu/main/m_link3_1.png');}
+.user_link h2.us_link2 {left:226px; background-image:url('/images/org/web/ysedu/main/m_link3_2.png');}
+.user_link h2.us_link3 {left:453px; background-image:url('/images/org/web/ysedu/main/m_link3_3.png');}
+.user_link h2.us_link1:hover {left:0; background-image:url('/images/org/web/hyedu/main/m_link3_1.png'); background-color:#2263a3;}/* 181010 수정  hover기능 추가*/
+.user_link h2.us_link2:hover {left:226px; background-image:url('/images/org/web/hyedu/main/m_link3_2.png'); background-color:#2263a3;}/* 181010 수정  hover기능 추가*/
+.user_link h2.us_link3:hover {left:453px; background-image:url('/images/org/web/hyedu/main/m_link3_3.png'); background-color:#2263a3;}/* 181010 수정  hover기능 추가*/
+.user_link .user_list.on {display:block; padding:44px 0 0 }
+.user_link .user_list {display:none}
+.user_link .user_list ul {height:158px; padding:14px 18px 0; border-left:1px solid #ddd; border-right:1px solid #ddd; border-bottom:3px solid #2263a3; background:#fff; overflow:hidden}
+.user_link .user_list ul li { width:31%; padding-left:2.3%; font-size:13px; line-height:35px; background:url('/images/org/web/ysedu/main/bu_m_link3_1.png') no-repeat left center; float:left}
+.user_link .user_list ul li a { display:block; color:#555;}
+.user_link .user_list ul li a:hover { text-decoration:underline}
+
+/* 하단 배너 부분 */
+.MC_conBox2 {position:relative; width:100%; height:80px; margin-top:35px; border-top:1px solid #ccc; }
+
+/* 배너존 */
+.bannerZone {position:relative; height:80px; margin:0 auto; }
+.bannerZone h2 {position:absolute; left:-1000em; top:-1000em; }
+.bannerZone .control {position:absolute; left:0; top:27px; }
+.bannerZone .control a {display:block; width:25px; height:26px; float:left; text-indent:-10000em; }
+.bannerZone .control a.prev {width:26px; background:url('/images/org/web/ysedu/main/btn_bn_prev.png') no-repeat; }
+.bannerZone .control a.next {background:url('/images/org/web/ysedu/main/btn_bn_next.png') no-repeat; }
+.bannerZone .control a.stop {background:url('/images/org/web/ysedu/main/btn_bn_stop.png') no-repeat; }
+.bannerZone .control a.play {background:url('/images/org/web/ysedu/main/btn_bn_play.png') no-repeat; }
+.bannerZone .control a.list {background:url('/images/org/web/ysedu/main/btn_bn_list.png') no-repeat; }
+.bannerZone .obj {margin-left:145px; overflow:hidden; height:60px !important}
+.bannerZone .obj li { width:16.6%; text-align:center; height:34px; padding:23px 0;  float:left;}
+/* 배너 이미지크기 조절 */
+.bannerZone img{width:160px !important;height:34px !important}
+
+
+@media screen and (max-width:1019px) {
+	
+	.main_visual, .main_visual ul li .mv_slogan,  .MC_conBox {-webkit-box-sizing:border-box; -moz-box-sizing:border-box; box-sizing:border-box; }
+
+	/* 메인비주얼 180927 수정 */
+	.main_visual ul li {height:380px; }
+	.main_visual ul li .img.visual1{background-position:50% top}
+	.main_visual ul li .img.visual2 {background-position:35% top}
+	.main_visual ul li .mv_slogan {top:70px; left:0; margin-left:calc(3% + 20px); width:94%;}
+	.main_visual .bx-controls { display:none}
+	
+	/* 공지사항 & 팝업존 */
+	.MC_conBox {width:100%; padding:0 20px 20px; }
+	.MC_conBox .conBox {padding:20px}
+	/* 공지사항 */
+	.notice .list_box ul.ul_list li span.date {display:none; }
+	.notice .list_box ul.ul_list li a {width:85%; }
+	
+	/* 사진게시판 */
+	.news {height:auto}
+	/* 바로가기 */
+	.M_link {height:auto; padding:20px 10px 10px; }
+	.M_link ul li {width:25%; height:100px; margin-bottom:20px; }
+	.M_link ul li a {word-break:keep-all; }
+	
+	/* 하단 배너 부분 */	
+	.MC_conBox2 {margin-top:3%}
+	
+	/* 배너존 */
+	.bannerZone {width:95%; }
+	.bannerZone .obj {margin-left:110px; }
+	.bannerZone .obj li {width:25%; margin-left:0; }
+	
+	/* 사용자별링크 181001 수정 */
+	.user_link h2 { width:33.3%; box-sizing:border-box}
+	.user_link h2:first-child { width:33.4%}
+	.user_link h2.us_link2 {left:33.4%;}
+	.user_link h2.us_link3 {left:66.7%;}
+	.user_link h2:first-child:hover {width:33.4%; background-color:#2263a3;}/* 181010 수정  hover기능 추가*/
+	.user_link h2.us_link2:hover {left:33.4%; background-color:#2263a3;}/* 181010 수정  hover기능 추가*/
+	.user_link h2.us_link3:hover {left:66.7%; background-color:#2263a3;}/* 181010 수정  hover기능 추가*/
+		
+}
+
+@media screen and (max-width:960px) {
+	
+	/* 바로가기 */
+	.M_link ul li {width:33.3%;}
+		
+	/* 배너존 */
+	.bannerZone .obj li {width:33.3%}
+
+}
+
+@media screen and (max-width:680px) {
+	
+	/* 메인비주얼 */ /* 180927 수정 */
+	.main_visual ul li {height:300px;}
+	.main_visual ul li .img.visual2 {background-position:50% top}
+	.main_visual ul li .mv_slogan {top:18%}
+	.main_visual ul li .mv_slogan img {max-width:80%}
+	
+	/* 사용자별링크 181001 수정 */
+	.user_link .user_list ul {height:160px; padding:12px 18px 0}
+	.user_link .user_list ul li { width:47%; padding-left:3%; line-height:24px;}
+	
+	/* 사진게시판 */
+	.news .news_list ul li {width:48.5%}
+	.news .news_list ul li:first-child, .news .news_list ul li:nth-child(3) {margin-left:0}
+	.news .news_list ul li:first-child, .news .news_list ul li:nth-child(2) {margin-bottom:3%}
+	.news .news_list ul li a .tit {font-size:14px; }
+	/* 하단 배너 부분 */
+	.MC_conBox2 {margin-top:5%}
+	/* 배너존 */
+	.bannerZone .obj li {width:50%; }
+
+}
+
+@media screen and (max-width:580px) {
+	
+	/* 메인비주얼 */ /* 180927 수정 */
+	.main_visual ul li .img.visual1 {background-position:60% top}
+	.main_visual ul li .mv_slogan { top:10%; margin-left:0; width:100%; text-align:center}
+	
+	/* 공지사항 */
+	.notice {height:auto}
+	.notice h2 {width:30%; }
+	.notice h2.tit_1 {left:0; }
+	.notice h2.tit_2 {left:30%; }
+	.notice h2.tit_3 {left:60%; }
+	.notice .list_box ul.ul_list {height:auto; padding:16px 20px 20px 0; }
+	.notice .list_box ul.ul_list li {width:100%; line-height:25px; }
+	.notice .list_box ul.ul_list li a {background-position:20px 10px}
+	
+	/* 바로가기 */
+	.M_link ul li {width:50%;}
+	
+	/* 사진게시판 */
+	.news .news_list ul li a .img {height:120px}
+	/* 바로가기 2 181221 */
+	.M_link_02 ul li {width:100%}
+	.M_link_02 ul li a {line-height:63px; border-top:1px solid #ccc; border-left:0; }
+	.M_link_02 ul li.lk_02 a {border-top:1px solid #ccc; }
+	.M_link_02 ul li.lk_01 a, .M_link_02 ul li.lk_03 a, .M_link_02 ul li.lk_05 a {border-left:0}
+
+	/* 사용자별링크 181001 수정 */
+	.user_link h2 {padding-left:0; text-align:center; font-size:15px}
+	.user_link h2.current a, .user_link h2 a:hover {background-size:10px auto; text-align:left; padding-left:15%}
+	.user_link h2.us_link1, .user_link h2.us_link2, .user_link h2.us_link3 { background-image:none}
+	.user_link h2.us_link1:hover, .user_link h2.us_link2:hover, .user_link h2.us_link3:hover { background-image:none}
+	.user_link h2.us_link1:hover {background-color:#2263a3;}/* 181010 수정  hover기능 추가*/
+	.user_link h2.us_link2:hover {background-color:#2263a3;}/* 181010 수정  hover기능 추가*/
+	.user_link h2.us_link3:hover {background-color:#2263a3;}/* 181010 수정  hover기능 추가*/
+	
+	
+
+}
+
+@media screen and (max-width:480px) {
+	
+	/* 공지사항 & 팝업존 */
+	.MC_conBox {padding:0 3% 3%; }
+	.MC_conBox .conBox {padding:4% 3%; border-radius:10px}
+	/* 공지사항 */
+	.notice h2 {font-size:15px; }
+	/* 사진게시판 */
+	.news .news_list ul li a .img {height:100px}
+	.news .news_list ul li a .tit {font-size:13px; }
+	/* 배너존 */
+	.bannerZone .obj li {width:100%; }
+
+}
+
+@media screen and (max-width:380px) {
+	
+	/* 바로가기 */
+	.M_link {padding:15px 10px 10px; }
+	.M_link ul li {width:50%; margin-bottom:10px; }
+	
+	/* 사진게시판 */
+	.news .news_list ul li {width:100%; margin:0 0 5%}
+	.news .news_list ul li:first-child, .news .news_list ul li:nth-child(2) {margin-bottom:5%}
+	.news .news_list ul li:last-child {margin:0 0 0}
+	.news .news_list ul li a .img {height:136px}
+	
+	/* 하단 배너 부분 */
+	.MC_conBox2 {margin-top:8%}
+}

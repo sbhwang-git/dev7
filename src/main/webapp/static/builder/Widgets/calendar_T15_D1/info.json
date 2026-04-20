@@ -1,0 +1,134 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "포레스트 그린",
+          "labelColor": "rgba(30, 81, 51, 1)",
+          "colors": {
+            "colorToday": "rgba(30, 81, 51, 1)",
+            "colorEvent": "rgba(242, 57, 39, 1)",
+            "colorListBackground": "rgba(224, 246, 187, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "비비드 핑크",
+          "labelColor": "rgba(212, 33, 119, 1)",
+          "colors": {
+            "colorToday": "rgba(212, 33, 119, 1)",
+            "colorEvent": "rgba(18, 139, 238, 1)",
+            "colorListBackground": "rgba(255, 228, 240, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "번트 오렌지",
+          "labelColor": "rgba(201, 60, 0, 1)",
+          "colors": {
+            "colorToday": "rgba(201, 60, 0, 1)",
+            "colorEvent": "rgba(93, 21, 217, 1)",
+            "colorListBackground": "rgba(255, 227, 217, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "인디고 블루",
+          "labelColor": "rgba(75, 77, 208, 1)",
+          "colors": {
+            "colorToday": "rgba(75, 77, 208, 1)",
+            "colorEvent": "rgba(242, 57, 39, 1)",
+            "colorListBackground": "rgba(225, 223, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "딥 시안",
+          "labelColor": "rgba(0, 122, 150, 1)",
+          "colors": {
+            "colorToday": "rgba(0, 122, 150, 1)",
+            "colorEvent": "rgba(242, 57, 39, 1)",
+            "colorListBackground": "rgba(200, 235, 242, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "로열 블루",
+          "labelColor": "rgba(40, 95, 233, 1)",
+          "colors": {
+            "colorToday": "rgba(40, 95, 233, 1)",
+            "colorEvent": "rgba(242, 57, 39, 1)",
+            "colorListBackground": "rgba(206, 239, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "다크 레드",
+          "labelColor": "rgba(115, 12, 3, 1)",
+          "colors": {
+            "colorToday": "rgba(115, 12, 3, 1)",
+            "colorEvent": "rgba(242, 57, 39, 1)",
+            "colorListBackground": "rgba(255, 239, 238, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "네이비 블루",
+          "labelColor": "rgba(3, 25, 115, 1)",
+          "colors": {
+            "colorToday": "rgba(3, 25, 115, 1)",
+            "colorEvent": "rgba(242, 57, 39, 1)",
+            "colorListBackground": "rgba(219, 226, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "Calendar"
+    },
+    {
+      "type": "text",
+      "name": "description",
+      "label": "설명",
+      "default": "우리 체육고등학교 학사일정을 소개합니다."
+    },
+    {
+      "type": "color",
+      "name": "colorToday",
+      "label": "오늘/더보기 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorTodayText",
+      "label": "오늘/더보기 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorEvent",
+      "label": "이벤트 표시 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorListBackground",
+      "label": "리스트 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorListText",
+      "label": "리스트 텍스트 색상",
+      "default": "rgba(34, 34, 34, 1)"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "target": "유치원",
+  "primaryCategory": "공통",
+  "secondaryCategory": "팝업존",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "라이트 핑크",
+          "labelColor": "rgba(255, 100, 130, 1)",
+          "colors": {
+            "colorPoint": "rgba(255, 100, 130, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "체리 레드",
+          "labelColor": "rgba(218, 52, 83, 1)",
+          "colors": {
+            "colorPoint": "rgba(218, 52, 83, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "퍼플",
+          "labelColor": "rgba(81, 46, 211, 1)",
+          "colors": {
+            "colorPoint": "rgba(81, 46, 211, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "딥 그린",
+          "labelColor": "rgba(9, 135, 101, 1)",
+          "colors": {
+            "colorPoint": "rgba(9, 135, 101, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "다크 브라운",
+          "labelColor": "rgba(93, 64, 55, 1)",
+          "colors": {
+            "colorPoint": "rgba(93, 64, 55, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "틸 그린",
+          "labelColor": "rgba(8, 125, 119, 1)",
+          "colors": {
+            "colorPoint": "rgba(8, 125, 119, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "네이비 블루",
+          "labelColor": "rgba(15, 48, 118, 1)",
+          "colors": {
+            "colorPoint": "rgba(15, 48, 118, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "딥 네이비",
+          "labelColor": "rgba(15, 48, 118, 1)",
+          "colors": {
+            "colorPoint": "rgba(15, 48, 118, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "팝업존"
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "현재 페이지 색상"
+    }
+  ]
+}

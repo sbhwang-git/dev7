@@ -1,0 +1,78 @@
+/* Basic */
+.custom_G13_01 {
+
+  /* radius */
+  --radius: 2rem;
+  --btn-size: 3rem;
+
+  /* color */
+  --colorBackground: #f0f4fd;
+  --colorText: #000;
+  --colorBtnBackground: #01143f;
+  --colorBtnText: #fff;
+}
+.custom_G13_01 .box-wrap {display: block; height: 100%; border-radius: var(--radius); background: url('/static/builder/Widgets/custom_G13_01/image/background.png') var(--colorBackground) right bottom no-repeat; padding: 1.5rem 2rem; padding-right: calc(var(--btn-size) * 2); color: var(--colorText); position: relative;}
+.custom_G13_01 .box-wrap .title {max-height: 3em; font-size: 1.2rem; font-weight: 700; word-break: break-all; overflow: hidden;}
+.custom_G13_01 .box-wrap .description {max-height: 4.5em; font-size: 0.9rem; opacity: 0.75; margin-top: 1rem; word-break: break-all; overflow: hidden;}
+.custom_G13_01 .box-wrap .btn-more {display: flex; justify-content: center; align-items: center; width: var(--btn-size); height: var(--btn-size); border-radius: 50%; background-color: var(--colorBtnBackground); font-size: 1.2rem; color: var(--colorBtnText); position: absolute; right: 0; top: 0; z-index: 1;}
+.custom_G13_01 .box-wrap .btn-more::before {content: ""; display: block; width: 200%; height: 200%; background: url('/static/builder/Widgets/custom_G13_01/image/btn_more_background.png') right top / contain no-repeat; position: absolute; right: 0; top: 0; z-index: -2;}
+.custom_G13_01 .box-wrap .btn-more::after {content: ""; display: block; width: 100%; height: 100%; border-radius: 50%; background-color: var(--colorBtnBackground); position: absolute; right: 0; top: 0; z-index: -1;}
+
+
+
+@media (max-width: 1479px) and (min-width: 1281px) {
+
+  /* Responsive */
+  .custom_G13_01.w-25 .box-wrap .description span:not(:last-child)::after {content: "\0020";}
+  .custom_G13_01.w-25 .box-wrap .description br {display: none;}
+}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .custom_G13_01 .box-wrap {background-position: right 1.35rem bottom;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .custom_G13_01 {
+
+    /* radius */
+    --radius: 1rem;
+    --btn-size: 2rem;
+  }
+  .custom_G13_01 .box-wrap {background-position: right 1.25rem bottom; background-size: 6rem auto; padding: 1rem 1.5rem; padding-right: calc(var(--btn-size) * 2);}
+  .custom_G13_01 .box-wrap .title {max-height: 1.5em; font-size: 1rem; white-space: nowrap;}
+  .custom_G13_01 .box-wrap .description {font-size: 0.7rem; margin-top: 0.3rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {
+
+  /* Basic */
+  .custom_G13_01 .box-wrap .title {max-height: 3em; white-space: unset;}
+  .custom_G13_01 .box-wrap .description span:not(:last-child)::after {content: "\0020";}
+  .custom_G13_01 .box-wrap .description br {display: none;}
+}

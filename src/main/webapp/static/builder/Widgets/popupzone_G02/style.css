@@ -1,0 +1,67 @@
+/* Basic */
+.popupzone_G02 {display: flex; flex-direction: column;
+
+  /* size */
+  --title-height: 1.6rem;
+  --title-font-size: 1.3rem;
+  --btw-title-content: 0.85rem;
+  --content-radius: 0.8rem;
+
+  /* color */
+  --colorCurrent: #0085bc;
+  --colorMoreBackground: #D9EDF5;
+  --colorMoreText: #333;
+}
+.popupzone_G02 .titWrap {display: flex; align-items: center;}
+.popupzone_G02 .titWrap h2.heading {flex: 1; font-size: var(--title-font-size); color: #111; font-weight: 700; line-height: 1; white-space: nowrap; margin-right: 0.5rem; overflow: hidden;}
+.popupzone_G02 .control-group {display: flex; align-items: center; gap: 0.5rem;}
+.popupzone_G02 .control-group .page {display: flex; align-items: baseline; gap: 0.4rem; font-size: 0.8rem;}
+.popupzone_G02 .control-group .page strong {font-size: 1.125em; color: var(--colorCurrent); font-weight: 700;}
+.popupzone_G02 .control-group .page span {padding-left: 0.35rem; position: relative;}
+.popupzone_G02 .control-group .page span::before {content: ""; width: 1px; height: 0.5rem; background-color: #ccc; position: absolute; left: 0; top: 50%; transform: translateY(-50%) rotate(15deg);}
+.popupzone_G02 .control-group .control {display: flex; justify-content: center; gap: 0.25rem; font-size: 1rem; color: #333; line-height: 1;}
+.popupzone_G02 .control-group .control button {display: inline-flex; justify-content: center; align-items: center; width: var(--title-height); height: var(--title-height); border-radius: 50%; background-color: #efefef; font-size: 0.9rem; font-weight: 500;}
+.popupzone_G02 .control-group .control button.btn-pause-play {font-size: 0.9rem;}
+.popupzone_G02 .control-group .control button.btn-more {font-size: 0.9rem; background-color: var(--colorMoreBackground); color: var(--colorMoreText);}
+.popupzone_G02 .slick-slider {width: 100%; height: calc(100% - var(--title-height) - var(--btw-title-content)); border-radius: var(--content-radius); background-color: #eee; margin-top: var(--btw-title-content); overflow: hidden;}
+.popupzone_G02 .slick-slider div {height: 100%;}
+.popupzone_G02 .slick-slide {font-size: 0; line-height: 0;}
+.popupzone_G02 .slick-slide a {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; outline: none; position: relative;}
+.popupzone_G02 .slick-slide a:focus-visible::after {content: ""; position: absolute; inset: 0; border: 2px solid #111; border-radius: var(--content-radius); pointer-events: none;}
+.popupzone_G02 .slick-slide a img {width: 100%; height: 100%;}
+
+/* isSmall */
+.popupzone_G02.isSmall .titWrap {display: block; height: auto;}
+.popupzone_G02.isSmall .titWrap h2.heading {width: 100%; margin-right: 0;}
+.popupzone_G02.isSmall .control-group {margin-left: 0; margin-top: calc(var(--btw-title-content) * 0.25);}
+.popupzone_G02.isSmall .slick-slider {height: calc(100% - var(--title-height) - var(--title-font-size) - (var(--btw-title-content) * 0.5)); margin-top: calc(var(--btw-title-content) * 0.25);}
+
+/* No Data */
+.popupzone_G02 .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; border-radius: var(--content-radius); background-color: #eee; font-size: var(--font-size-no-data); text-align: center;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .popupzone_G02 {
+
+    /* size */
+    --title-font-size: 1rem;
+    --btw-title-content: 0.75rem;
+    --content-radius: 1rem;
+  }
+}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .popupzone_G02 {
+
+    /* size */
+    --title-font-size: 0.9rem;
+  }
+  .popupzone_G02 .slick-slide a img {max-height: 10rem;}
+}

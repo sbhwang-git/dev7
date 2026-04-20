@@ -1,0 +1,103 @@
+{
+  "target": "중학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "식단",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "코랄 핑크",
+          "labelColor": "rgba(242, 103, 165, 1)",
+          "colors": {
+            "colorPoint": "rgba(242, 103, 165, 1)",
+            "colorText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "올리브 그린",
+          "labelColor": "rgba(129, 190, 112, 1)",
+          "colors": {
+            "colorPoint": "rgba(129, 190, 112, 1)",
+            "colorText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "미드나잇 블루",
+          "labelColor": "rgba(0, 150, 177, 1)",
+          "colors": {
+            "colorPoint": "rgba(0, 150, 177, 1)",
+            "colorText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "라임 그린",
+          "labelColor": "rgba(0, 143, 115, 1)",
+          "colors": {
+            "colorPoint": "rgba(0, 143, 115, 1)",
+            "colorText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "버니 오렌지",
+          "labelColor": "rgba(255, 119, 0, 1)",
+          "colors": {
+            "colorPoint": "rgba(255, 119, 0, 1)",
+            "colorText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(94, 182, 237, 1)",
+          "colors": {
+            "colorPoint": "rgba(94, 182, 237, 1)",
+            "colorText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "딥 네이비",
+          "labelColor": "rgba(13, 20, 153, 1)",
+          "colors": {
+            "colorPoint": "rgba(13, 20, 153, 1)",
+            "colorText": "rgba(0, 0, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "샌디 베이지",
+          "labelColor": "rgba(228, 208, 191, 1)",
+          "colors": {
+            "colorPoint": "rgba(228, 208, 191, 1)",
+            "colorText": "rgba(0, 0, 0, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "오늘의 식단"
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+/* Animation */
+@keyframes progress {
+  0% {transform: scaleX(0);}
+  100% {transform: scaleX(1);}
+}
+
+/* Basic */
+.visual_G08 {height: 100%; border-bottom-left-radius: var(--radius-big); border-bottom-right-radius: var(--radius-small); position: relative; overflow: hidden; z-index: 0;
+
+  /* size */
+  --radius-big: 5rem;
+  --radius-small: 1.5rem;
+
+  /* color */
+  --colorCtrl: #00a25c;
+  --colorBackground: #00000000;
+}
+.visual_G08 .slider-wrap {height: 100%;}
+.visual_G08 .slick-slider,
+.visual_G08 .slick-slider div {height: 100%;}
+.visual_G08 .slick-slide {font-size: 0; line-height: 0;}
+.visual_G08 .slick-slide div:has(> img) {display: inline-flex !important; justify-content: center; align-items: center; background-color: var(--colorBackground);}
+.visual_G08 .slick-slide img {max-width: 100%; max-height: 100%; object-fit: contain;}
+.visual_G08 .control-group {display: flex; align-items: center; gap: 1.25em; height: 3.75em; border-radius: 1.875em 0 0 1.875em; background-color: rgba(0, 0, 0, 0.5); padding: 0 2.1875em; font-size: 0.8rem; color: #fff; line-height: 1; position: absolute; right: 0; bottom: 0;}
+.visual_G08 .control-group * {line-height: inherit;}
+.visual_G08 .control-group .page-wrap {display: flex; align-items: center; gap: 0.9375em;}
+.visual_G08 .control-group .page-wrap .current {color: var(--colorCtrl); font-weight: 800;}
+.visual_G08 .control-group .page-wrap .bar {width: 3.3125em; height: 2px; background-color: #c2c2c2; position: relative;}
+.visual_G08 .control-group .page-wrap .bar span {display: block; width: 100%; height: 100%; background-color: #fff; position: absolute; left: 0; top: 0; transform-origin: left center;}
+.visual_G08 .control-group .button-wrap {display: flex; align-items: center; gap: 0.625em;}
+.visual_G08 .control-group .button-wrap button {display: inline-flex; justify-content: center; align-items: center; width: 1em; height: 1em; font-size: 1.5625em;}
+.visual_G08 .control-group .button-wrap button.btn-pause-play {font-size: 1.125em;}
+
+/* No Data */
+.visual_G08 .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; border-top-left-radius: var(--radius-small); border-top-right-radius: var(--radius-small); background-color: var(--color-no-data); font-size: var(--font-size-no-data); text-align: center;}
+
+/* Active */
+.visual_G08 .control-group .button-wrap button:hover,
+.visual_G08 .control-group .button-wrap button:focus-visible {color: var(--colorCtrl);}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .visual_G08 {height: calc((100vw - (var(--container-gap) / 3 * 4)) / 100 * 91.176) !important; max-height: 26.5rem !important;
+
+    /* size */
+    --radius-big: 4rem;
+    --radius-small: 1.5rem;
+  }
+  .visual_G08 .control-group {font-size: 0.7rem;}
+}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .visual_G08 {height: calc((100vw - var(--container-gap)) / 100 * 91.176) !important; max-height: 16rem !important;
+
+    /* size */
+    --radius-big: min(2.5rem, 15vw);
+    --radius-small: min(0.75rem, 4.5vw);
+  }
+  .visual_G08 .control-group {font-size: min(0.7rem, 4.2vw);}
+}

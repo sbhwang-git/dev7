@@ -1,0 +1,576 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_cm_cntnts">
+
+	<resultMap type="egovMap" id="cntntsResult">
+		<result property="CNTNTS_ID" column="CNTNTS_ID" />
+		<result property="CNTNTS_NM" column="CNTNTS_NM" />
+		<result property="SYS_ID" column="SYS_ID" />
+		<result property="CNTNTS_CN" column="CNTNTS_CN" javaType="java.lang.String" jdbcType="VARCHAR" />
+	</resultMap>
+
+	<!-- 콘텐츠 리스트 (sql) -->
+	<sql id="selectCntntsList">
+		SELECT CM.CNTNTS_ID
+		      ,CM.CNTNTS_NM
+		      ,CM.CNTNTS_CN
+		      ,CM.SYS_ID
+		      ,CM.USE_AT
+  			  ,CM.CREAT_USID
+			  ,CM.CREAT_USIP
+			  ,TO_CHAR(CM.CREAT_DT, 'YYYY/MM/DD HH24:MI:SS') AS CREAT_DT
+  			  ,CM.UPDT_USID
+			  ,CM.UPDT_USIP
+			  ,TO_CHAR(CM.UPDT_DT, 'YYYY/MM/DD HH24:MI:SS') AS UPDT_DT 			   
+              ,SM.SYS_NM
+		  FROM TAP_CM_CNTNTS_MANAGE CM, TAP_SM_SYS_MANAGE SM
+		 WHERE 1 = 1
+           AND CM.SYS_ID = SM.SYS_ID
+		   AND CM.SYS_ID = #{sysId}
+		<if test="@MybatisUtils@isNotEmpty(srchTxtCntnts)">
+		   AND CM.CNTNTS_NM like '%'||#{srchTxtCntnts}||'%'
+	    </if>
+	    <if test="@MybatisUtils@isNotEmpty(useAt)">
+	       AND CM.USE_AT = #{useAt}
+	    </if>
+	    <if test="@MybatisUtils@isNotEmpty(beginDt)">
+	    <![CDATA[
+		 AND   TO_CHAR(UPDT_DT, 'YYYY/MM/DD') >= #{beginDt}
+		 AND   TO_CHAR(UPDT_DT, 'YYYY/MM/DD') <=  #{endDt}
+		]]>
+	   </if>
+	  	<choose>
+	  		<when test="@MybatisUtils@isNotEmpty(updtDt)">
+	  ORDER BY CM.UPDT_DT DESC	  		
+	  		</when>
+	  		<otherwise>
+	  ORDER BY CM.CREAT_DT DESC	  
+	  		</otherwise>
+	  	</choose>
+	</sql>
+
+	<!-- 콘텐츠 리스트 -->
+    <select id="selectCntntsList" parameterType="map" resultMap="cntntsResult">
+		<include refid="selectCntntsList" />  
+    </select>
+    
+	<!-- 콘텐츠 리스트 (페이징) -->
+    <select id="selectCntntsListPaging" parameterType="map" resultType="egovMap">
+		SELECT PL.*
+		  FROM ( SELECT PO.* 
+		  		 	   ,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS RSN
+		  		 	   ,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+		           FROM ( <include refid="selectCntntsList" /> ) PO ) PL
+		 WHERE 1 = 1 
+		 <![CDATA[ 
+		   AND RSN <= #{maxSn}
+		   AND RSN > #{minSn} 
+		 ]]>		
+    </select>
+    
+    <!-- 콘텐츠 리스트 (페이징 전체 카운트) -->
+    <select id="selectCntntsListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		  FROM TAP_CM_CNTNTS_MANAGE
+		 WHERE 1 = 1
+		   AND SYS_ID = #{sysId}
+		<if test="@MybatisUtils@isNotEmpty(srchTxtCntnts)">
+		   AND CNTNTS_NM like '%'||#{srchTxtCntnts}||'%'
+	    </if>
+	    <if test="@MybatisUtils@isNotEmpty(useAt)">
+	       AND USE_AT = #{useAt}
+	    </if>			
+	    <if test="@MybatisUtils@isNotEmpty(beginDt)">
+	    <![CDATA[
+		 AND   TO_CHAR(UPDT_DT, 'YYYY/MM/DD') >= #{beginDt}
+		 AND   TO_CHAR(UPDT_DT, 'YYYY/MM/DD') <=  #{endDt}
+		]]>
+	   </if>   	  
+    </select>    
+    
+	<!-- 콘텐츠 정보 조회 -->
+    <select id="selectCntntsInfo" parameterType="map" resultMap="cntntsResult">
+		SELECT CNTNTS_ID
+		      ,CNTNTS_NM
+		      ,CNTNTS_CN
+		      ,SYS_ID
+		      ,USE_AT
+   			  ,CNTNTS_IMG_YN
+			  ,FILE_ID
+			  ,CNTNTS_IMG_TITLE
+			  ,(SELECT FILE_STRE_COURS FROM TSA_ATCH_FILE_DETAIL WHERE FILE_ID = (SELECT A.FILE_ID FROM TSA_ATCH_FILE A,TAP_CM_CNTNTS_MANAGE B WHERE A.FILE_ID = CAST(B.FILE_ID as varchar) AND CNTNTS_ID = #{cntntsId}::numeric))  AS CNTNTS_IMG_PATH
+		  FROM TAP_CM_CNTNTS_MANAGE
+		 WHERE CNTNTS_ID = #{cntntsId}::numeric	  
+    </select>
+    
+    <!-- 콘텐츠 정보 추가 -->
+    <insert id="insertCntntsInfo" parameterType="map">
+		<selectKey keyProperty="cntntsId" resultType="java.lang.Integer" order="BEFORE">
+			SELECT nextval('seq_cntnts_id')
+		</selectKey>    
+		INSERT INTO TAP_CM_CNTNTS_MANAGE
+		 (
+			 CNTNTS_ID    
+			,CNTNTS_NM    
+			,CNTNTS_CN    
+			,SYS_ID
+			,USE_AT
+			,CREAT_USID
+			,CREAT_USIP
+			,CREAT_DT    
+			,CNTNTS_IMG_YN
+			,FILE_ID
+			,CNTNTS_IMG_TITLE   
+		 )
+		VALUES
+		 (
+			 cast(#{cntntsId} as numeric)
+			,#{cntntsNm}
+			,#{cntntsCn}
+			,#{sysId}
+			,'Y'
+			,#{creatUsid}
+			,#{creatUsip}
+			,CURRENT_TIMESTAMP
+			,#{cntntsImgYn}
+			,cast(#{fileId} as numeric)
+			,#{cntntsImgTitle}
+		 )    	
+    </insert>    
+    
+    <!-- 콘텐츠 정보 수정 -->
+    <update id="updateCntntsInfo" parameterType="map">
+		UPDATE TAP_CM_CNTNTS_MANAGE  
+		   SET CNTNTS_NM = #{cntntsNm}
+		      ,CNTNTS_CN = #{cntntsCn}
+		      ,UPDT_USID = #{creatUsid}
+		      ,UPDT_USIP = #{creatUsip}
+		      ,UPDT_DT = CURRENT_TIMESTAMP
+			  ,CNTNTS_IMG_YN = #{cntntsImgYn}
+			  <if test="@MybatisUtils@isNotEmpty(fileId)">
+			  ,FILE_ID = #{fileId}::numeric
+			  </if>
+			  ,CNTNTS_IMG_TITLE = #{cntntsImgTitle}
+		 WHERE CNTNTS_ID = #{cntntsId}::numeric
+    </update>
+    
+    <!-- 콘텐츠 정보 삭제 -->
+    <update id="updateCntntsState" parameterType="map">
+		UPDATE TAP_CM_CNTNTS_MANAGE  
+		   SET USE_AT = #{useAt}
+		      ,UPDT_USID = #{creatUsid}
+		      ,UPDT_USIP = #{creatUsip}
+		      ,UPDT_DT = CURRENT_TIMESTAMP		   
+		 WHERE CNTNTS_ID = #{cntntsId}::numeric
+    </update>    
+    <!-- 
+	<delete id="deleteCntntsInfo" parameterType="map">
+		DELETE FROM TAP_CM_CNTNTS_MANAGE WHERE CNTNTS_ID = #{cntntsId}
+	</delete>
+	 -->
+	
+	<!-- 메뉴 콘텐츠 정보 삭제  --> 
+	<update id="updateMenuCntntsInfo" parameterType="map">
+		UPDATE TAP_MN_MENU_MANAGE
+		   SET CNTNTS_ID = null
+		 WHERE CNTNTS_ID IN (SELECT CNTNTS_ID FROM TAP_CM_CNTNTS_MANAGE WHERE CNTNTS_ID = #{cntntsId}::numeric)
+	</update>
+
+	<!-- 콘테츠 총관리자 리스트 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+    <!-- 콘테츠 시스템 리스트 통계 sql -->
+	<sql id="selectCntntsState">
+		SELECT COUNT(*) AS CNT
+		FROM TAP_CM_CNTNTS_MANAGE
+		WHERE SYS_ID= SM.SYS_ID
+		AND USE_AT = 'Y'
+	</sql>
+	
+	<!-- 콘테츠 시스템 리스트 sql -->
+	<sql id="selectCntntsSmList">
+		SELECT IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+			  ,SM.SYS_NM 
+			  FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+			 
+			 ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!-- 콘테츠 시스템 리스트 -->
+	<select id="selectCntntsSmList" parameterType="map" resultType="egovMap">
+		<include refid="selectCntntsSmList"/>
+	</select>
+	
+	<!-- 콘테츠 시스템 페이징 -->
+	<select id="selectCntntsSmListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS rsn
+        		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectCntntsSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	<!-- 콘테츠 시스템 페이징 카운트 -->
+	<select id="selectCntntsSmListPagingCount" parameterType="map" resultType="int">
+		SELECT 
+			COUNT(*)
+			FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+	</select>
+    <!-- 콘테츠 총관리자 리스트 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+    
+    <!-- 콘테츠이력 총관리자 리스트 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+    <!-- 콘테츠이력 시스템 리스트 통계 sql -->
+	<sql id="selectHistState">
+		SELECT COUNT(*) AS CNT
+		FROM TAP_CM_CNTNTS_MANAGE
+		WHERE SYS_ID= PL.SYS_ID
+		AND USE_AT = 'N'
+	</sql>
+	
+	<!-- 콘테츠이력 시스템 리스트 sql -->
+	<sql id="selectHistSmList">
+		SELECT IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.INSTT_TY
+	          ,IT.UPPER_INSTT_NM
+	          ,SM.SYS_ID
+			  ,SM.SYS_NM 
+			  FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+			 
+			 ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!-- 콘테츠이력 시스템 리스트 -->
+	<select id="selectHistSmList" parameterType="map" resultType="egovMap">
+		<include refid="selectHistSmList"/>
+	</select>
+	
+	<!-- 콘테츠이력 시스템 페이징 -->
+	<select id="selectHistSmListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    		  ,( <include refid="selectHistState" /> ) AS TOTAL_CNT    
+			  ,( <include refid="selectHistState" /> AND TO_CHAR(UPDT_DT, 'YYYY/MM/DD') =TO_CHAR(CURRENT_TIMESTAMP, 'YYYY/MM/DD')) AS T_CNT        
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER () as rsn
+        		,CASE WHEN ROW_NUMBER() OVER () = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectHistSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	<!-- 콘테츠이력 시스템 페이징 카운트 -->
+	<select id="selectHistSmListPagingCount" parameterType="map" resultType="int">
+		SELECT 
+			COUNT(*)
+			FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+	</select>
+	
+	<!--   -->
+	<insert id="insertCntntsHist" parameterType="map">
+		INSERT INTO TAP_CM_CNTNTS_HIST
+		 (
+			HIST_SEQ
+		    ,HIST_GROUP_SEQ
+			,CNTNTS_ID
+			,CNTNTS_NM
+			,CNTNTS_CN
+			,SYS_ID
+			,HIST_USID
+			,HIST_USIP
+			,HIST_DT
+			,CNTNTS_IMG_YN
+			,FILE_ID
+			,CNTNTS_IMG_TITLE
+			,HIST_TY
+ 
+		 )
+		VALUES
+		 (
+		 	 nextval('seq_hist_seq')
+		 	 ,nextval('seq_hist_group_seq')
+			 ,cast(#{cntntsId} as numeric)
+			,#{cntntsNm}
+			,#{cntntsCn}
+			,#{sysId}
+			,#{creatUsid}	
+			,#{creatUsip}
+			,CURRENT_TIMESTAMP
+			,#{cntntsImgYn} 
+			,cast(#{fileId} as numeric)
+			,#{cntntsImgTitle}
+			,#{histTy}
+		 )    	
+    </insert>    
+    <!-- 콘테츠이력 총관리자 리스트 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+</mapper>

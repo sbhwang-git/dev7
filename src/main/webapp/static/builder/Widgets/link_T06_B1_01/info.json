@@ -1,0 +1,27 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 4
+    },
+    {
+      "type": "color",
+      "name": "colorDefault",
+      "label": "기본 색상",
+      "default": "rgba(241, 242, 174, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "활성화 색상",
+      "default": "rgba(3, 166, 137, 1)"
+    }
+  ]
+}

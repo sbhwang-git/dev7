@@ -1,0 +1,79 @@
+/* Animation */
+@keyframes progress {
+  0% {transform: scaleX(0);}
+  100% {transform: scaleX(1);}
+}
+
+/* Basic */
+.visual_G15 {height: 100%; max-height: 31rem; position: relative; overflow: hidden; z-index: 0;
+
+  /* size */
+  --slider-radius: 2.5rem;
+  --contorl-height: 2.5rem;
+  --control-radius: 1rem;
+
+  /* color */
+  --colorBackground: #e1f0fd;
+  --colorPoint: #ff6a45;
+}
+.visual_G15 .slick-slider {height: 100%; border-radius: var(--slider-radius); border-bottom-right-radius: 0; background-color: var(--colorBackground); overflow: hidden;}
+.visual_G15 .slick-slider div {height: 100%;}
+.visual_G15 .slick-slide {font-size: 0; line-height: 0;}
+.visual_G15 .slick-slide div:has(> img) {display: inline-flex !important; justify-content: center; align-items: center;}
+.visual_G15 .slick-slide img {max-width: 100%; max-height: 100%; object-fit: contain;}
+.visual_G15 .control-group {display: flex; align-items: center; gap: 1.25em; height: var(--contorl-height); border-top-left-radius: var(--control-radius); background-color: #fff; padding: 0 1.875em; font-size: 0.8rem; color: #000; position: absolute; right: 0; bottom: 0;}
+.visual_G15 .control-group .page {display: flex; align-items: center; gap: 0.9375em;}
+.visual_G15 .control-group .page .current {color: var(--colorPoint); font-weight: 800;}
+.visual_G15 .control-group .page .bar {width: 3.3125em; height: 2px; background-color: #c2c2c2; position: relative;}
+.visual_G15 .control-group .page .bar span {width: 100%; height: 100%; background-color: #000; position: absolute; left: 0; top: 0; transform: scaleX(0); transform-origin: left center; animation: none;}
+.visual_G15 .control-group .button-group {display: flex; align-items: center; gap: 0.2em; font-size: 1.5625em;}
+.visual_G15 .control-group .button-group button {line-height: 1;}
+.visual_G15 .control-group .button-group button.btn-pause-play {font-size: 0.72em;}
+
+/* No Data */
+
+/* Active */
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .visual_G15 {height: calc((100vw - (var(--container-gap) / 3 * 4)) / 100 * 91.176) !important;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .visual_G15 {height: calc((100vw - var(--container-gap)) / 100 * 91.176) !important;
+  
+    /* size */
+    --slider-radius: 1rem;
+  }
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {
+
+  /* Basic */
+  .visual_G15 .control-group {font-size: 0.65rem;}
+}

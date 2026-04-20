@@ -1,0 +1,181 @@
+@charset "utf-8";
+
+
+#sub_container {position:relative; padding-left:214px}
+
+/* 비주얼 */
+.S_visual {width:100%; height:158px; background: #bfe0ec;  margin:0 auto;}
+
+#sub_content{ position:relative; width:940px; padding:10px 0 60px; margin:0 auto;margin-left: 50px;}
+#sub_content:after {content:""; display:block; clear:both;}
+
+/* 서브페이지 */
+#subContent{ position:relative; margin:0 0 100px;}
+.subContent_body{ position:relative}
+
+/* 로케이션 */
+#location { position:relative; display:block; overflow:hidden; font-size:12px; vertical-align:middle; padding-top:20px;}
+#location img {vertical-align:middle; margin-top:-1px}
+#location span,
+#location strong { display:inline-block; padding-left:13px; margin-left:7px; background:url('/images/web/kyungwon-m/sub/bgLocation.gif') no-repeat 0 3px; }
+#location span { color:#666; }
+#location strong { color:#333; }
+
+.box_line_map{ display:none;}
+.box_line_map_1 .sp_home,
+.box_line_map_1 .span_gt {display:block; overflow:hidden; height:0; font-size:0; line-height:100px; text-indent:-10000px;}
+
+/* 페이지 타이틀 */
+#pageTitle { font-size:30px; letter-spacing:-1px; color:#111; font-family:"NotoM"; padding-top:9px;}
+#pageTxt { margin:8px 0 30px 0; color:#666; font-size:13px; line-height:150%; font-family:"NotoR";}
+
+/* etc : sns*/ 
+.snsBox { position:absolute; top:17px; right:0; text-align:right;}
+.snsBox button { display:inline-block; width:26px; height:26px; overflow:hidden; margin-left:3px; background:url("/images/web/kyungwon-m/sub/btnSns.gif") no-repeat 0 0;}
+.snsBox button > span {text-indent:-1000px; font-size:0; line-height:0;}
+.snsBox .btnPrint { background-position:0 0; }
+.snsBox .btnFbook { background-position:-29px 0; }
+.snsBox .btnTwt { background-position:-58px 0; }
+.snsBox .btnBlog { background-position:-87px 0; }
+.snsBox .btnYtb { background-position:-116px 0; }
+.snsBox .btnInstar{ background-position:-145px 0; }
+.snsBox .btnShare{ background-position:-174px 0; }
+.snsBox  .sns_more{display:none; position:absolute; top:30px; right:0; width:165px; *width:145px; border:1px solid #bbb; border-radius:2px; padding:10px 10px 10px 7px; z-index:30; background-color:#fff;}
+
+/* 라인 */
+.hr{ height:10px; border-bottom:1px solid #ddd; margin-bottom:30px}
+
+/* Tab */
+.defaultTab { position:relative; margin-bottom:20px; }
+.defaultTab ul { width:100%; overflow:hidden; } 
+.defaultTab li { width:50%; float:left; }
+.defaultTab a { display:block; padding:12px 16px; margin-left:-1px; color:#222; font-size:14px; font-family:"NotoR"; border:1px solid #ddd; background-color:#f9f9f9; line-height:1.3; text-align:center; word-wrap:break-word;}
+.defaultTab li:first-child a {margin-left:0;}
+.defaultTab li.active a { border-color:#4d8d85; background-color:#07ac60; color:#fff;}
+.defaultTab li a:hover { text-decoration:underline;}
+
+/*타이틀*/
+.tit_01{ font-size:17px; line-height:1.4; font-family:"NotoM";  color:#07ac60;  background:url("/images/web/kyungwon-m/sub/bul_01.png") no-repeat 0 7px; padding-top:17px; padding-bottom:20px;  letter-spacing:-1px;}
+.tit_02{ font-size:17px; line-height:1.4; font-family:"NotoM"; color:#111;  background:url("/images/web/kyungwon-m/sub/bul_03.png") no-repeat 0 5px; padding-left:16px; }
+.tit_03{ font-size:17px; line-height:1.4; font-family:"NotoM";  color:#07ac60; padding-top:17px; padding-bottom:20px; border-bottom:1px dashed #e1e1e1; }
+
+/*블렛*/
+.bu_list_01 li{ font-size:13px; color:#444; line-height:1.4; margin:5px 0; font-family:"NotoR"; background:url("/images/web/kyungwon-m/sub/gray_dot.gif") no-repeat 4px 7px; padding-left:16px;}
+.bu_01{ font-size:13px; color:#444; line-height:1.4; margin:5px 0; font-family:"NotoR"; background:url("/images/web/kyungwon-m/sub/gray_dot.gif") no-repeat 4px 7px; padding-left:16px;}
+.bu_02{ font-size:13px; color:#444; line-height:1.4; margin:5px 0; font-family:"NotoR"; background:url("/images/web/kyungwon-m/sub/bu_dot.gif") no-repeat 4px 7px; padding-left:16px;}
+.bu_03{ font-size:13px; color:#444; line-height:1.4; margin:5px 0; font-family:"NotoR"; background:url("/images/web/kyungwon-m/sub/blue_arrow.png") no-repeat 4px 6px; padding-left:14px;}
+
+/*박스스타일*/
+.BoxTy01{ border:1px solid #dedede; background:#fefefe; padding:15px; box-sizing:border-box; margin:10px 0;}
+.BoxTy02 { border:1px solid #dedede; width:100%; height:480px; }
+
+/* 테이블 */
+.tblTy01{width:100%; overflow:hidden; border-top:2px solid #64b8ae; color:#4c4d4f; position:relative; margin-top:10px; }
+.tblTy01 table{ width:100%; margin-left:-1px;}
+.tblTy01 th, 
+.tblTy01 td { padding:7px 12px; border-left:1px solid #ddd; border-bottom:1px solid #ddd; line-height:18px; text-align:center;}
+.tblTy01 th {background:#f9f9f9; color:#111; font-family:"NotoM"; font-size:13px; }
+.tblTy01 td { background:#fff; word-break:keep-all; font-family:"돋움",Dotum !important; font-size:12px;}
+
+
+@media screen and (max-width :800px) {		
+		
+	#sub_container,
+	#sub_visual_area, #sub_visual_area .visual_cnt,
+	#sub_content,
+	.cntBody{-webkit-box-sizing:border-box; -moz-box-sizing:border-box; -ms-box-sizing:border-box; box-sizing:border-box}
+	
+	#sub_visual_area, #sub_visual_area .visual_cnt{ width:90%}
+	.S_visual {height:auto;}
+	.S_visual img {width:100%; height:auto;}
+		
+	#sub_container {padding:68px 0 0; }
+	#sub_content{ width:100%; padding:30px 16px 100px}
+		
+	.cntBody{ padding:0; min-height:auto}
+	
+	#sub_content{width:100%;  min-height:600px; padding:0; margin:0;}	
+	#subContent{-webkit-box-sizing:border-box; -moz-box-sizing:border-box; -ms-box-sizing:border-box; box-sizing:border-box; width:100%; margin:0 0 50px 0;}
+	.subContent_body{-webkit-box-sizing:border-box; -moz-box-sizing:border-box; -ms-box-sizing:border-box; box-sizing:border-box; padding:0 3% 0}
+	
+	#location { display:none;}
+
+	/* 페이지 타이틀 */
+	#pageTitle { font-size:27px; padding-top:16px;}
+
+	/* etc : sns*/ 
+	.snsBox { position:absolute; top:21px; right:2%;}
+
+	/* 라인 */
+	.hr{ height:10px; border-bottom:1px solid #ddd; margin-bottom:30px}
+	
+	/* linemap */
+	.box_line_map_1 .span_gt,
+	.box_line_map_1 .sp_home,
+	.box_line_map_2 > a .sp_img {background-image:url("/images/web/kyungwon-m/common/sp_sub.png"); background-repeat:no-repeat;}
+	.box_line_map { display:block; width:100%; position:relative; z-index:80; height:39px; padding:0; margin:0; border-bottom:1px solid #eee; background-color:#f3f3f3;}
+	.box_line_map_1 {position:relative; width:800px;}
+	.box_line_map_1 > p,
+	.box_line_map_1 > p > span,
+	.box_line_map_1 .box_line_map_2 {float:left; margin:0 7px;}
+	.box_line_map_1 .box_line_map_2 {margin:0;}
+	.box_line_map_1 > p {height:39px; font-family:"NotoM"; color:#555;}
+	.box_line_map_1 > p > span {font-family:"NotoM";}
+	.box_line_map_1 .txt  {line-height:39px;}
+	.box_line_map_1 .sp_home {width:15px; margin:14px 7px 0 13px; padding-top:13px; background-position:0 0;}
+	.box_line_map_1 .span_gt {width:9px; margin-top:12px; padding-top:17px; background-position:-40px 0;}
+	.box_line_map_2 {position:relative;}
+	.box_line_map_2.on {width:200px;}
+	.box_line_map_2 > a {display:block; float:left; position:relative; padding-right:23px; line-height:39px; font-family:"NotoM"; color:#555;}
+	.box_line_map_2 > a .sp_img {display:block; position:absolute; top:18px; right:5px; width:9px; height:5px; background-position:-20px 0;}
+	.box_line_map_2.on > a .sp_img {background-position:-30px 0;}
+	.box_line_map_2.on > a {color:#151515;}
+	.box_snb_1 {display:none; overflow:hidden; position:absolute; top:35px; left:-5px; z-index:1; max-height:0;}
+	.box_snb_1 ul {border-top:1px solid #d5d5d5; border-left:1px solid #d5d5d5; border-right:1px solid #d5d5d5;}
+	.box_snb_1 a {display:block; font-size:12px; padding:0 20px; border-bottom:1px solid #d5d5d5; background-color:#fff; color:#555; line-height:39px; white-space:nowrap;}
+	.box_snb_1 a:hover,
+	.box_snb_1 li.on a {background-color:#3395d2; color:#fff; text-decoration:underline;}		
+	
+	/* 타이틀 및 로케이션 */
+	.cntTop { margin-bottom:20px; height:40px; background-color:#445363; padding-bottom:0; border-bottom:0}
+	.cntTop > h2 {font-size:17px; float:none; line-height:40px; text-align:center; color:#fff}	
+	.cntTop #location { display:none}	
+
+	/* common */
+	.img_auto { width:100%; height:auto}
+
+	/* Tab */
+	.defaultTab ul{ padding-top:1px; border-left:1px solid #ddd; box-sizing:border-box;}
+	.defaultTab li { width:50%;}
+	.defaultTab a { margin-top:-1px;}
+	.defaultTab li:first-child a { margin-left:-1px; }
+
+}
+
+
+@media screen and (max-width:640px) {
+
+	/*테이블 스크롤*/
+	.tableScroll{overflow-x:auto; }
+	.tableScroll .tblTy01,
+	.tableScroll .tblTy02 {width:700px; }	
+	
+}
+
+
+@media screen and (max-width :560px) {
+
+	/* Tab */
+	.defaultTab a { font-size:14px;}
+	
+	
+}
+	
+
+@media screen and (max-width :380px) {
+
+	/* Tab */
+	.defaultTab a { font-size:13px;}
+	
+
+}

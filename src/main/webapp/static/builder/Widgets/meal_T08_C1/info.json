@@ -1,0 +1,109 @@
+{
+  "target": "중학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "식단",
+  "width": "33%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "딥 틸",
+          "labelColor": "rgba(12, 115, 103, 1)",
+          "colors": {
+            "colorBackground": "rgba(241, 246, 235, 1)",
+            "colorPoint": "rgba(12, 115, 103, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "딥 어스",
+          "labelColor": "rgba(173, 75, 57, 1)",
+          "colors": {
+            "colorBackground": "rgba(248, 237, 235, 1)",
+            "colorPoint": "rgba(173, 75, 57, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "딥 바이올렛",
+          "labelColor": "rgba(101, 78, 207, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 244, 247, 1)",
+            "colorPoint": "rgba(101, 78, 207, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "딥 에메랄드",
+          "labelColor": "rgba(18, 97, 88, 1)",
+          "colors": {
+            "colorBackground": "rgba(239, 251, 237, 1)",
+            "colorPoint": "rgba(18, 97, 88, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "딥 네이비",
+          "labelColor": "rgba(7, 51, 140, 1)",
+          "colors": {
+            "colorBackground": "rgba(242, 242, 242, 1)",
+            "colorPoint": "rgba(7, 51, 140, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "딥 시안",
+          "labelColor": "rgba(7, 92, 92, 1)",
+          "colors": {
+            "colorBackground": "rgba(233, 249, 249, 1)",
+            "colorPoint": "rgba(7, 92, 92, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "브라이트 블루",
+          "labelColor": "rgba(28, 138, 229, 1)",
+          "colors": {
+            "colorBackground": "rgba(240, 243, 250, 1)",
+            "colorPoint": "rgba(28, 138, 229, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "비비드 로즈",
+          "labelColor": "rgba(210, 29, 69, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 241, 244, 1)",
+            "colorPoint": "rgba(210, 29, 69, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "오늘의 식단"
+    },
+    {
+      "type": "textarea",
+      "name": "description",
+      "label": "설명",
+      "default": "정성 가득 담긴 오늘의 메뉴를 소개합니다."
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "강조 색상"
+    }
+  ]
+}

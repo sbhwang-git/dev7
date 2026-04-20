@@ -1,0 +1,148 @@
+{
+  "target": "중학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "베이비 핑크",
+          "labelColor": "rgba(242, 103, 165, 1)",
+          "colors": {
+            "colorActive": "rgba(242, 103, 165, 1)",
+            "colorText": "rgba(51, 51, 51, 1)",
+            "colorNoneActive": "rgba(255, 255, 255, 1)",
+            "colorTextActive": "rgba(255, 255, 255, 1)",
+            "colorTagBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "버건디 레드",
+          "labelColor": "rgba(224, 88, 88, 1)",
+          "colors": {
+            "colorActive": "rgba(224, 88, 88, 1)",
+            "colorText": "rgba(51, 51, 51, 1)",
+            "colorNoneActive": "rgba(255, 255, 255, 1)",
+            "colorTextActive": "rgba(255, 255, 255, 1)",
+            "colorTagBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "아쿠아 블루",
+          "labelColor": "rgba(0, 150, 177, 1)",
+          "colors": {
+            "colorActive": "rgba(0, 150, 177, 1)",
+            "colorText": "rgba(51, 51, 51, 1)",
+            "colorNoneActive": "rgba(255, 255, 255, 1)",
+            "colorTextActive": "rgba(0, 0, 0, 1)",
+            "colorTagBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "에메랄드 그린",
+          "labelColor": "rgba(0, 143, 115, 1)",
+          "colors": {
+            "colorActive": "rgba(0, 143, 115, 1)",
+            "colorText": "rgba(51, 51, 51, 1)",
+            "colorNoneActive": "rgba(238, 238, 238, 1)",
+            "colorTextActive": "rgba(255, 255, 255, 1)",
+            "colorTagBackground": "rgba(206, 246, 238, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "선셋 오렌지",
+          "labelColor": "rgba(255, 140, 39, 1)",
+          "colors": {
+            "colorActive": "rgba(255, 140, 39, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorNoneActive": "rgba(92, 92, 92, 1)",
+            "colorTextActive": "rgba(255, 255, 255, 1)",
+            "colorTagBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "딥 네이비",
+          "labelColor": "rgba(45, 86, 147, 1)",
+          "colors": {
+            "colorActive": "rgba(45, 86, 147, 1)",
+            "colorText": "rgba(51, 51, 51, 1)",
+            "colorNoneActive": "rgba(255, 255, 255, 1)",
+            "colorTextActive": "rgba(255, 255, 255, 1)",
+            "colorTagBackground": "rgba(223, 243, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "로열 퍼플",
+          "labelColor": "rgba(13, 20, 153, 1)",
+          "colors": {
+            "colorActive": "rgba(13, 20, 153, 1)",
+            "colorText": "rgba(51, 51, 51, 1)",
+            "colorNoneActive": "rgba(255, 255, 255, 1)",
+            "colorTextActive": "rgba(255, 255, 255, 1)",
+            "colorTagBackground": "rgba(240, 242, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "포레스트 그린",
+          "labelColor": "rgba(0, 127, 68, 1)",
+          "colors": {
+            "colorActive": "rgba(0, 127, 68, 1)",
+            "colorText": "rgba(51, 51, 51, 1)",
+            "colorNoneActive": "rgba(250, 255, 237, 1)",
+            "colorTextActive": "rgba(255, 255, 255, 1)",
+            "colorTagBackground": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "우리학교 소식"
+    },
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "탭 강조 버튼 배경 / 강조 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorTextActive",
+      "label": "강조 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorNoneActive",
+      "label": "탭 기본 버튼 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "탭 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorTagBackground",
+      "label": "태그 배경 색상"
+    }
+  ]
+}

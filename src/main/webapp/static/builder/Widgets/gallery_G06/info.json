@@ -1,0 +1,26 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "갤러리",
+  "width": "75%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "홍보자료"
+    },
+    {
+      "type": "textarea",
+      "name": "description",
+      "label": "안내글",
+      "default": "과학교육원의 다양한 이야기와 소식을 홍보자료로 만나보세요."
+    },
+    {
+      "type": "form-list-gallery",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    }
+  ]
+}

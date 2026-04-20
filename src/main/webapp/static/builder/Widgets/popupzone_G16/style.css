@@ -1,0 +1,121 @@
+/* Basic */
+.popupzone_G16 {
+
+  /* size */
+  --title-height: 1.3rem;
+  --title-between-content: 0.6rem;
+  --content-radius: 1.25rem;
+
+  /* color */
+  --colorActive: #5864ce;
+}
+.popupzone_G16 .title-group {display: flex; align-items: center; line-height: 1;}
+.popupzone_G16 .title-group h2 {flex: 1; font-size: 1.2rem; color: #000; font-weight: 700; white-space: nowrap; overflow: hidden;}
+.popupzone_G16 .title-group .page {display: flex; font-size: 0.8rem;}
+.popupzone_G16 .title-group .page strong {color: var(--colorActive); font-weight: 700;}
+.popupzone_G16 .title-group .page span {font-weight: 500; position: relative;}
+.popupzone_G16 .title-group .page span::before {content: ""; display: block; width: 0.2rem; height: 0.2rem; border-radius: 50%; background-color: #999; position: absolute;}
+.popupzone_G16 .title-group .control {display: flex; align-items: center; gap: 0.3rem; font-size: 1.2rem; color: #000;}
+.popupzone_G16 .title-group .control button.btn-more {font-size: 0.625em;}
+.popupzone_G16 .content-wrap {font-size: 0; line-height: 0; overflow: hidden;}
+.popupzone_G16 .content-wrap div {height: 100%;}
+.popupzone_G16 .content-wrap .slick-slider {margin: 0 -0.5rem;}
+.popupzone_G16 .content-wrap .slick-slide {padding: 0 0.5rem;}
+.popupzone_G16 .content-wrap .slick-slide a {display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: var(--content-radius); background-color: #f7f7f7; overflow: hidden; outline: none; position: relative;}
+.popupzone_G16 .content-wrap .slick-slide a:focus-visible::after {content: ""; position: absolute; inset: 0; border: 2px solid #111; border-radius: var(--content-radius); pointer-events: none;}
+.popupzone_G16 .content-wrap .slick-slide a img {width: 100%; height: 100%;}
+
+/* Type1 - 가로 */
+.popupzone_G16.type1 {display: flex; flex-direction: row-reverse;
+
+  /* size */
+  --title-width: 2.75rem;
+}
+.popupzone_G16.type1 .title-group {flex-direction: column; width: var(--title-width); padding: 0.25rem 0;}
+.popupzone_G16.type1 .title-group h2 {writing-mode: vertical-lr;}
+.popupzone_G16.type1 .title-group .page {flex-direction: column; line-height: 2rem;}
+.popupzone_G16.type1 .title-group .page span::before {left: 50%; top: 0; transform: translate(-50%, -50%);}
+.popupzone_G16.type1 .title-group .control {flex-direction: column;}
+.popupzone_G16.type1 .content-wrap {width: calc(100% - var(--title-width));}
+
+/* Type2 - 세로 */
+.popupzone_G16.type2 .title-group {gap: 0.5rem; height: var(--title-height);}
+.popupzone_G16.type2 .title-group .page span {padding-left: 1rem;}
+.popupzone_G16.type2 .title-group .page span::before {left: 0.5rem; top: 50%; transform: translate(-50%, -50%);}
+.popupzone_G16.type2 .content-wrap {height: calc(100% - var(--title-height) - var(--title-between-content)); margin-top: var(--title-between-content);}
+
+/* No Data */
+.popupzone_G16 .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; border-radius: var(--content-radius); background-color: var(--color-no-data); font-size: var(--font-size-no-data); text-align: center;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .popupzone_G16 {
+
+    /* size */
+    --content-radius: 0.8rem;
+  }
+  .popupzone_G16 .title-group h2 {font-size: 1.1rem;}
+  .popupzone_G16 .title-group .page span {font-weight: 300;}
+}
+
+
+
+@media (max-width: 1280px) and (min-width: 769px) {
+
+  /* Type2 - responsive */
+  .popupzone_G16.type2.w-25,
+  .popupzone_G16.type2.w-33,
+  .popupzone_G16.type2.w-66,
+  .popupzone_G16.type2.w-75 {padding: 0.75rem 1rem; border: 1px solid #d9d9d9; border-radius: 1rem; background-color: #fff;}
+  .popupzone_G16.type2.w-25 .title-group,
+  .popupzone_G16.type2.w-33 .title-group,
+  .popupzone_G16.type2.w-66 .title-group,
+  .popupzone_G16.type2.w-75 .title-group {padding: 0 0.75rem;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .popupzone_G16 {
+
+    /* size */
+    --title-height: 1.2rem;
+    --title-between-content: 0.4rem;
+    --content-radius: 1.25rem;
+  }
+  .popupzone_G16 .title-group .page {font-size: 0.7rem;}
+  .popupzone_G16 .title-group .control {gap: 0.2rem; font-size: 0.9rem;}
+  .popupzone_G16 .title-group .control button.btn-more {font-size: 0.75em;}
+  .popupzone_G16 .content-wrap .slick-slide a img {max-height: 13.2rem;}
+
+  /* Type2 */
+  .popupzone_G16.type2 .title-group {gap: 0.3rem;}
+
+  /* No Data */
+  .popupzone_G16 .no-data {height: 13.2rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

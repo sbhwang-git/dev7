@@ -1,0 +1,129 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "비비드 오렌지",
+          "labelColor": "rgba(255, 132, 20, 1)",
+          "colors": {
+            "colorBackgroundPoint": "rgba(255, 132, 20, 1)",
+            "colorTextPoint": "rgba(255, 255, 255, 1)",
+            "colorBackground": "rgba(243, 239, 239, 1)",
+            "colorText": "rgba(102, 102, 102, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "코랄 핑크",
+          "labelColor": "rgba(255, 129, 173, 1)",
+          "colors": {
+            "colorBackgroundPoint": "rgba(255, 129, 173, 1)",
+            "colorTextPoint": "rgba(255, 255, 255, 1)",
+            "colorBackground": "rgba(243, 239, 239, 1)",
+            "colorText": "rgba(102, 102, 102, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "포레스트 그린",
+          "labelColor": "rgba(49, 102, 36, 1)",
+          "colors": {
+            "colorBackgroundPoint": "rgba(49, 102, 36, 1)",
+            "colorTextPoint": "rgba(255, 255, 255, 1)",
+            "colorBackground": "rgba(231, 235, 226, 1)",
+            "colorText": "rgba(102, 102, 102, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "로열 퍼플",
+          "labelColor": "rgba(116, 95, 206, 1)",
+          "colors": {
+            "colorBackgroundPoint": "rgba(116, 95, 206, 1)",
+            "colorTextPoint": "rgba(255, 255, 255, 1)",
+            "colorBackground": "rgba(243, 239, 239, 1)",
+            "colorText": "rgba(102, 102, 102, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "딥 퍼플",
+          "labelColor": "rgba(93, 64, 161, 1)",
+          "colors": {
+            "colorBackgroundPoint": "rgba(93, 64, 161, 1)",
+            "colorTextPoint": "rgba(255, 255, 255, 1)",
+            "colorBackground": "rgba(229, 229, 229, 1)",
+            "colorText": "rgba(102, 102, 102, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "미드나이트 네이비",
+          "labelColor": "rgba(46, 52, 82, 1)",
+          "colors": {
+            "colorBackgroundPoint": "rgba(46, 52, 82, 1)",
+            "colorTextPoint": "rgba(255, 255, 255, 1)",
+            "colorBackground": "rgba(229, 229, 229, 1)",
+            "colorText": "rgba(102, 102, 102, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "샤프란 오렌지",
+          "labelColor": "rgba(254, 131, 61, 1)",
+          "colors": {
+            "colorBackgroundPoint": "rgba(254, 131, 61, 1)",
+            "colorTextPoint": "rgba(255, 255, 255, 1)",
+            "colorBackground": "rgba(229, 229, 229, 1)",
+            "colorText": "rgba(102, 102, 102, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "딥 민트",
+          "labelColor": "rgba(66, 124, 89, 1)",
+          "colors": {
+            "colorBackgroundPoint": "rgba(66, 124, 89, 1)",
+            "colorTextPoint": "rgba(255, 255, 255, 1)",
+            "colorBackground": "rgba(229, 229, 229, 1)",
+            "colorText": "rgba(102, 102, 102, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorBackgroundPoint",
+      "label": "탭 버튼 / 포인트 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorTextPoint",
+      "label": "탭 버튼 / 포인트 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "탭 버튼 / 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "탭 버튼 / 텍스트 색상"
+    }
+  ]
+}

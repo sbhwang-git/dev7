@@ -1,0 +1,155 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "코랄 핑크",
+          "labelColor": "rgba(255, 119, 170, 1)",
+          "colors": {
+            "colorCalendar": "rgba(255, 174, 205, 1)",
+            "colorCalendarText": "rgba(255, 255, 255, 1)",
+            "colorList": "rgba(255, 153, 191, 1)",
+            "colorListText": "rgba(255, 255, 255, 1)",
+            "colorActive": "rgba(255, 119, 170, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "티파니 그린",
+          "labelColor": "rgba(57, 157, 146, 1)",
+          "colors": {
+            "colorCalendar": "rgba(116, 199, 172, 1)",
+            "colorCalendarText": "rgba(255, 255, 255, 1)",
+            "colorList": "rgba(75, 183, 148, 1)",
+            "colorListText": "rgba(255, 255, 255, 1)",
+            "colorActive": "rgba(57, 157, 146, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "비비드 오렌지",
+          "labelColor": "rgba(255, 143, 15, 1)",
+          "colors": {
+            "colorCalendar": "rgba(255, 181, 0, 1)",
+            "colorCalendarText": "rgba(255, 255, 255, 1)",
+            "colorList": "rgba(255, 143, 15, 1)",
+            "colorListText": "rgba(255, 255, 255, 1)",
+            "colorActive": "rgba(255, 143, 15, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "로열 퍼플",
+          "labelColor": "rgba(123, 76, 248, 1)",
+          "colors": {
+            "colorCalendar": "rgba(171, 149, 229, 1)",
+            "colorCalendarText": "rgba(255, 255, 255, 1)",
+            "colorList": "rgba(150, 114, 243, 1)",
+            "colorListText": "rgba(255, 255, 255, 1)",
+            "colorActive": "rgba(123, 76, 248, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "미드나이트 네이비",
+          "labelColor": "rgba(34, 49, 80, 1)",
+          "colors": {
+            "colorCalendar": "rgba(92, 109, 146, 1)",
+            "colorCalendarText": "rgba(255, 255, 255, 1)",
+            "colorList": "rgba(64, 81, 118, 1)",
+            "colorListText": "rgba(255, 255, 255, 1)",
+            "colorActive": "rgba(34, 49, 80, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "다크 브라운",
+          "labelColor": "rgba(132, 84, 71, 1)",
+          "colors": {
+            "colorCalendar": "rgba(185, 125, 89, 1)",
+            "colorCalendarText": "rgba(255, 255, 255, 1)",
+            "colorList": "rgba(132, 84, 71, 1)",
+            "colorListText": "rgba(255, 255, 255, 1)",
+            "colorActive": "rgba(132, 84, 71, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "딥 블루",
+          "labelColor": "rgba(10, 81, 196, 1)",
+          "colors": {
+            "colorCalendar": "rgba(69, 140, 255, 1)",
+            "colorCalendarText": "rgba(255, 255, 255, 1)",
+            "colorList": "rgba(136, 181, 255, 1)",
+            "colorListText": "rgba(255, 255, 255, 1)",
+            "colorActive": "rgba(10, 81, 196, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "딥 민트",
+          "labelColor": "rgba(6, 142, 129, 1)",
+          "colors": {
+            "colorCalendar": "rgba(72, 181, 171, 1)",
+            "colorCalendarText": "rgba(255, 255, 255, 1)",
+            "colorList": "rgba(6, 142, 129, 1)",
+            "colorListText": "rgba(255, 255, 255, 1)",
+            "colorActive": "rgba(6, 142, 129, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "행사일정"
+    },
+    {
+      "type": "color",
+      "name": "colorCalendar",
+      "label": "달력 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorCalendarText",
+      "label": "달력 텍스트(연도, 날짜) 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorList",
+      "label": "리스트 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorListText",
+      "label": "리스트 제목 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "강조 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveText",
+      "label": "강조 텍스트 색상"
+    }
+  ]
+}

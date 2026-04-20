@@ -1,0 +1,60 @@
+/* VAR */
+:root {
+
+  /* color : 아래 5개만 사용합니다. 그 이상 넘어갈 경우 디자이너에게 수정 요청해주세요. */
+  --colorUtilBackground: #00B5D5;
+  --colorUtilText: #fff;
+  --colorMenuBackground: #fff;
+  --colorMenuText: #111;
+  --colorMenuTextActive: #263464;
+}
+
+
+
+/* header */
+header.forTemplate .header-top-search {display: flex; gap: 0.5rem; height: 2.5rem;}
+header.forTemplate .header-top-search .insert-group {width: 14.15rem; height: 100%; position: relative; z-index: 0;}
+header.forTemplate .header-top-search .insert-group::before {content: ""; display: block; width: 100%; height: 100%; background-color: #ededed; position: absolute; left: 0; top: 0; z-index: -1;}
+header.forTemplate .header-top-search .insert-group select {width: 4rem;}
+header.forTemplate .header-top-search .insert-group input {width: calc(100% - 4rem);}
+header.forTemplate .header-top-search button {width: 2.5rem; height: 100%; border-radius: 0.5rem; border-top-left-radius: 0; background-color: var(--colorMenuTextActive); font-size: 1rem; color: var(--colorUtilText);}
+header.forTemplate .header-top-util button {background-color: var(--colorUtilBackground); color: var(--colorUtilText); border-radius: 0.25rem;}
+header.forTemplate .header-bottom-menu .depth-01 > li > a {transition: 0.3s;}
+header.forTemplate .header-bottom-menu .depth-01 > li > a span {position: relative; z-index: 0;}
+header.forTemplate .header-bottom-menu .depth-01 > li > a span::before {content: ""; display: block; width: 0; height: 0.45rem; border-radius: 0.225rem; background-color: var(--colorUtilBackground); position: absolute; right: -0.1rem; bottom: 0; z-index: -1; opacity: 0; transition: 0.3s;}
+/* header : active */
+header.forTemplate .header-bottom-menu .depth-01 > li.on > a,
+header.forTemplate .header-bottom-menu .depth-01 > li.active > a {color: var(--colorMenuTextActive);}
+header.forTemplate .header-bottom-menu .depth-01 > li.on > a,
+header.forTemplate .header-bottom-menu .depth-01 > li.active > a span::before {width: calc(100% + 0.2rem); right: unset; left: -0.1rem; opacity: 0.2;}
+
+
+
+/* main */
+main::before {content: ""; display: block; width: calc(50vw + 26.5rem); height: 8.8rem; border-top-right-radius: 10rem; background: #dffaff; position: absolute; left: 0; bottom: 0; z-index: -2;}
+main::after {content: ''; display: block; width: 143px; height: 190px; background: url('/static/builder/Templates/T12_B1/image/background_section03.png') no-repeat; position: absolute; left: calc(50% + 36.3rem); bottom: 2.1rem; z-index: -1;}
+
+
+
+/* section */
+#section01, 
+#section02 {position: relative; z-index: 0;}
+#section01::before {content: ''; display: block; width: 50vw; height: calc(100% + var(--container-gap)); background: #1AD7F9; border-top-right-radius: 15rem; border-bottom-right-radius: 15rem; position: absolute; top: calc(var(--container-gap) * -1); right: calc(50% + var(--container-gap) * 0.5); z-index: -1;}
+#section02::before {content: ''; display: block; width: 50vw; height: 80%; background: #F0F0F0; border-top-right-radius: 5rem; border-bottom-right-radius: 5rem; position: absolute; bottom: 0; right: calc(90.07% - var(--container-gap)); z-index: -2;}
+#section02::after {content: ''; display: block; width: 152px; height: 192px; background: url('/static/builder/Templates/T12_B1/image/background_section02.png') no-repeat; position: absolute; top: 47%; left: 0; transform: translateX(-100%); z-index: -1;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* header */
+  header.forTemplate .header-util .btn-menu {background-color: var(--colorUtilBackground); color: var(--colorUtilText);}
+
+  /* main */
+  main::before {width: 100vw; height: 7rem; border-top-right-radius: 0;}
+  main::after {display: none;}
+
+  /* section */
+  #section01::before, 
+  #section02::after {display: none;}
+}

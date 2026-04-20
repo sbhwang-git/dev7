@@ -1,0 +1,540 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_tm_sys_widg">
+
+	<!-- 시스템 위젯 그룹 시퀀스 조회 -->
+    <select id="selectSeqBySysWidgGroupSn" resultType="string">
+		SELECT nextval('SEQ_SYS_WIDG_GROUP_SN')
+    </select>
+    
+    <!-- 시스템 위젯 시퀀스 조회 -->
+    <select id="selectSeqBySysWidgSn" resultType="string">
+		SELECT nextval('SEQ_SYS_WIDG_SN')
+    </select>
+    
+    <!-- 시스템 위젯 상세 시퀀스 조회 -->
+    <select id="selectSeqBySysWidgDetailSn" resultType="string">
+		SELECT nextval('SEQ_SYS_WIDG_DETAIL_SN')
+    </select>
+    
+    <!-- 홈페이지 목록 조회 쿼리 -->
+    <sql id="selectSysWidgHomepageListSql" >
+        SELECT A.SYS_ID
+		    ,A.SYS_NM
+		    ,A.TMPLAT_ID
+		    ,B.TMPLAT_NM
+		    ,(SELECT COUNT(*) FROM TAP_TM_SYS_WIDG_GROUP WHERE SYS_WIDG_GROUP_STTUS = 'T' AND SYS_ID = A.SYS_ID) AS TMP_CO
+		    ,COALESCE(C.REG_DT, A.REG_DT) AS REG_DT
+		    ,IM.UPPER_INSTT_NM
+		FROM TAP_SM_SYS_MANAGE A
+		    LEFT OUTER JOIN TAP_TM_SYS_WIDG_GROUP C
+		    ON C.SYS_ID = A.SYS_ID AND C.SYS_WIDG_GROUP_STTUS  = 'Y'
+		    ,TAP_TM_TMPLAT_MANAGE B
+		    ,TAP_IM_INSTT_MANAGE IM
+		WHERE A.TMPLAT_ID = B.TMPLAT_ID
+		  AND A.INSTT_CODE = IM.INSTT_CODE
+		  AND COALESCE(A.WEB_USE_AT, 'N') <![CDATA[<>]]> 'Y'
+    		<include refid="sch_sm_sys.selectInsttInQry_A" />
+    		AND A.SYS_NM LIKE '%'||#{srchSysNm}||'%'
+    </sql>
+    
+	<!-- 홈페이지 목록 조회 -->
+    <select id="selectSysWidgHomepageList" parameterType="map" resultType="egovMap">
+    	<include refid="selectSysWidgHomepageListSql" /> 
+        ORDER BY A.SYS_NM
+    </select>
+    
+    <!-- 홈페이지 목록 조회(페이징) -->
+    <select id="selectSysWidgHomepageListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY SYS_NM) as rsn
+        		,CASE WHEN ROW_NUMBER() OVER () = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectSysWidgHomepageListSql" /> 
+	    		ORDER BY A.SYS_NM
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn}
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 게시판 리스트 조회(페이징 전체 카운트) -->
+    <select id="selectSysWidgHomepageListPagingCount" parameterType="map" resultType="int">
+    	SELECT COUNT(*)
+		FROM TAP_SM_SYS_MANAGE A
+		    LEFT OUTER JOIN TAP_TM_SYS_WIDG_GROUP C
+		    ON C.SYS_ID = A.SYS_ID AND C.SYS_WIDG_GROUP_STTUS  = 'Y'
+		    ,TAP_TM_TMPLAT_MANAGE B
+		WHERE A.TMPLAT_ID = B.TMPLAT_ID
+    		<include refid="sch_sm_sys.selectInsttInQry_A" />
+    		AND A.SYS_NM LIKE '%'||#{srchSysNm}||'%'
+    </select>
+    
+    <!-- 시스템 위젯 그룹 다건조회 -->
+    <select id="selectSysWidgGroupList" parameterType="map" resultType="egovMap">
+    	SELECT *
+    	FROM TAP_TM_SYS_WIDG_GROUP
+    	WHERE SYS_ID = #{sysId}
+    	<if test="@MybatisUtils@isNotEmpty(sysWidgGroupSttus)">
+    		AND SYS_WIDG_GROUP_STTUS = #{sysWidgGroupSttus}
+    		<if test="!sysWidgGroupSttus.equals('Y')">
+		ORDER BY REG_DT DESC    	
+    		</if>
+    	</if>
+    </select>
+    
+    <!-- 시스템 위젯 그룹 단건조회 -->
+    <select id="selectSysWidgGroupInfo" parameterType="map" resultType="egovMap">
+    	SELECT *
+    	FROM TAP_TM_SYS_WIDG_GROUP
+    	WHERE SYS_WIDG_GROUP_SN = #{sysWidgGroupSn}::NUMERIC
+    </select>
+    
+	<!-- 시스템 위젯 그룹 단건등록 -->
+	<insert id="insertSysWidgGroupInfo" parameterType="map">
+		INSERT INTO TAP_TM_SYS_WIDG_GROUP
+		(
+			SYS_ID
+			,SYS_WIDG_GROUP_STTUS
+			,SYS_WIDG_GROUP_SN
+			,SYS_WIDG_GROUP_DC
+			,REG_DT
+			,REG_USID
+			,REG_USNM
+			,REG_USIP
+		) VALUES (
+			#{sysId}
+			,#{sysWidgGroupSttus}
+			,#{sysWidgGroupSn}::NUMERIC
+			,#{sysWidgGroupDc}
+			,CURRENT_TIMESTAMP
+			,#{regUsid}
+			,#{regUsnm}
+			,#{regUsip}
+		)
+	</insert>
+	
+	<!-- 시스템 위젯 그룹 단건수정 -->
+	<update id="updateSysWidgGroupInfo" parameterType="map">
+		UPDATE TAP_TM_SYS_WIDG_GROUP
+		SET SYS_WIDG_GROUP_STTUS = #{sysWidgGroupSttus}
+			,SYS_WIDG_GROUP_DC = #{sysWidgGroupDc}
+		WHERE SYS_WIDG_GROUP_SN = #{sysWidgGroupSn}::NUMERIC
+	</update>
+	
+	<!-- 시스템 위젯 그룹 다건수정 -->
+	<update id="updateSysWidgGroupList" parameterType="map">
+	<![CDATA[
+		UPDATE TAP_TM_SYS_WIDG_GROUP
+		SET SYS_WIDG_GROUP_STTUS = #{sysWidgGroupSttus}
+		WHERE SYS_ID = #{sysId}
+			AND SYS_WIDG_GROUP_STTUS <> 'B'
+	]]>
+	</update>
+	
+	<!-- 시스템 위젯 그룹 단건삭제 -->
+	<delete id="deleteSysWidgGroupInfo" parameterType="map">
+		DELETE FROM TAP_TM_SYS_WIDG_GROUP
+		WHERE SYS_WIDG_GROUP_SN = #{sysWidgGroupSn}::NUMERIC
+	</delete>
+	
+	<!-- 시스템 위젯 그룹 다건삭제 -->
+	<delete id="deleteSysWidgGroupList" parameterType="map">
+		DELETE FROM TAP_TM_SYS_WIDG_GROUP
+		WHERE SYS_ID = #{sysId}
+	</delete>
+	
+	<!-- 시스템 위젯 다건조회 -->
+    <select id="selectSysWidgList" parameterType="map" resultType="egovMap">
+    	SELECT A.*
+    		,B.WIDG_URL
+    		,B.WIDG_TY
+    		,B.WIDG_COLOR
+    		,B.WIDG_CO
+    	FROM TAP_TM_SYS_WIDG_MANAGE A
+    		,TAP_TM_WIDG_MANAGE B
+    	WHERE A.SYS_WIDG_GROUP_SN = #{sysWidgGroupSn}::NUMERIC
+    		AND B.WIDG_STTUS = 'Y'
+    		AND A.WIDG_SN = B.WIDG_SN
+    	<if test="@MybatisUtils@isNotEmpty(sysWidgSttus)">
+    		AND A.SYS_WIDG_STTUS = #{sysWidgSttus}
+    	</if>
+    	ORDER BY SYS_WIDG_ID
+    </select>
+    
+    <!-- 시스템 위젯 단건조회 -->
+    <select id="selectSysWidgInfo" parameterType="map" resultType="egovMap">
+    	SELECT A.*
+    		,B.WIDG_URL
+    		,B.WIDG_TY
+    		,B.WIDG_COLOR
+    		,B.WIDG_CO
+    	FROM TAP_TM_SYS_WIDG_MANAGE A
+    		,TAP_TM_WIDG_MANAGE B
+    	WHERE A.SYS_WIDG_SN = #{sysWidgSn}::NUMERIC
+    		AND A.WIDG_SN = B.WIDG_SN
+    		AND B.WIDG_STTUS = 'Y'
+    </select>
+    
+    <!-- 시스템 위젯 단건등록 -->
+	<insert id="insertSysWidgInfo" parameterType="map">
+		INSERT INTO TAP_TM_SYS_WIDG_MANAGE
+		(
+			SYS_WIDG_GROUP_SN
+			,SYS_ID
+			,SYS_WIDG_STTUS
+			,SYS_WIDG_SN
+			,WIDG_SN
+			,SYS_WIDG_NM
+			,SYS_WIDG_ID
+			,SYS_WIDG_TY
+			,ORIGNL_SYS_WIDG_SN
+		) VALUES (
+			#{sysWidgGroupSn}::NUMERIC
+			,#{sysId}
+			,#{sysWidgSttus}
+			,#{sysWidgSn}::NUMERIC
+			,#{widgSn}::NUMERIC
+			,#{sysWidgNm}
+			,#{sysWidgId}::NUMERIC
+			,#{sysWidgTy}
+			,COALESCE(#{orignlSysWidgSn},0)
+		)
+	</insert>
+	
+	<!-- 시스템 위젯 단건등록(위젯선택후) -->
+	<insert id="insertSysWidgInfoByTmplat" parameterType="map">
+		INSERT INTO TAP_TM_SYS_WIDG_MANAGE
+		(
+			SYS_WIDG_GROUP_SN
+			,SYS_ID
+			,SYS_WIDG_STTUS
+			,SYS_WIDG_SN
+			,WIDG_SN
+			,SYS_WIDG_NM
+			,SYS_WIDG_ID
+			,SYS_WIDG_TY
+			,ORIGNL_SYS_WIDG_SN
+		) VALUES (
+			#{sysWidgGroupSn}::NUMERIC
+			,#{sysId}
+			,#{sysWidgSttus}
+			,#{sysWidgSn}::NUMERIC
+			,#{widgSn}::NUMERIC
+			,#{sysWidgNm}
+			,#{sysWidgId}::NUMERIC
+			,( SELECT WIDG_GROUP FROM TAP_TM_WIDG_MANAGE WHERE WIDG_SN = #{widgSn}::NUMERIC )
+			,COALESCE(#{orignlSysWidgSn}::INTEGER,0)
+		)
+	</insert>
+    
+    <!-- 시스템 위젯 단건수정 -->
+    <update id="updateSysWidgInfo" parameterType="map">
+		UPDATE TAP_TM_SYS_WIDG_MANAGE
+		SET SYS_WIDG_STTUS = #{sysWidgSttus}
+			,WIDG_SN = #{widgSn}::NUMERIC
+			,SYS_WIDG_TY = #{sysWidgTy}
+		WHERE SYS_WIDG_SN = #{sysWidgSn}::NUMERIC
+	</update>
+	
+	<update id="updateSysWidgTy" parameterType="map">
+		UPDATE TAP_TM_SYS_WIDG_DETAIL
+		SET SYS_WIDG_BBS_TY = #{sysWidgBbsTy}
+		WHERE SYS_WIDG_DETAIL_SN = #{sysWidgDetailSn}::NUMERIC
+	</update>	
+	 
+	<!-- 시스템 위젯 다건수정 -->
+    <update id="updateSysWidgList" parameterType="map">
+		UPDATE TAP_TM_SYS_WIDG_MANAGE
+		SET SYS_WIDG_STTUS = #{sysWidgSttus}
+		WHERE SYS_WIDG_GROUP_SN = #{sysWidgGroupSn}::NUMERIC
+	</update>
+	
+	<!-- 시스템 위젯 단건삭제 -->
+	<delete id="deleteSysWidgInfo" parameterType="map">
+		DELETE FROM TAP_TM_SYS_WIDG_MANAGE
+		WHERE SYS_WIDG_SN = #{sysWidgSn}::NUMERIC
+	</delete>
+	
+	<!-- 시스템 위젯 다건삭제 -->
+	<delete id="deleteSysWidgList" parameterType="map">
+		DELETE FROM TAP_TM_SYS_WIDG_MANAGE
+		WHERE SYS_WIDG_GROUP_SN = #{sysWidgGroupSn}::NUMERIC
+	</delete>
+	
+	<!-- 시스템 위젯 상세 다건조회 -->
+    <select id="selectSysWidgDetailList" parameterType="map" resultType="egovMap">
+    	SELECT SWD.*,(SELECT SYS_WIDG_TY FROM TAP_TM_SYS_WIDG_MANAGE WHERE SYS_WIDG_SN = #{sysWidgSn}::NUMERIC) AS SYS_WIDG_TY
+    	FROM TAP_TM_SYS_WIDG_DETAIL SWD
+    	WHERE SYS_WIDG_SN = #{sysWidgSn}::NUMERIC
+    	<if test="@MybatisUtils@isNotEmpty(sysWidgDetailSttus)">
+    		AND SYS_WIDG_DETAIL_STTUS = #{sysWidgDetailSttus}
+    	</if>
+    	ORDER BY SYS_WIDG_DETAIL_ORDR
+    </select>
+    
+     <select id="selectSysWidgOrdr" parameterType="map" resultType="int">
+    	SELECT COALESCE(MAX(SYS_WIDG_DETAIL_ORDR), 1)
+  		FROM TAP_TM_SYS_WIDG_DETAIL SWD
+		WHERE SYS_WIDG_SN = #{sysWidgSn}::NUMERIC
+  		AND SYS_WIDG_DETAIL_STTUS =#{sysWidgDetailSttus}
+    </select>
+    
+    <!-- 시스템 위젯 상세 단건조회 -->
+    <select id="selectSysWidgDetailInfo" parameterType="map" resultType="egovMap">
+    	SELECT *
+    	FROM TAP_TM_SYS_WIDG_DETAIL
+    	WHERE SYS_WIDG_DETAIL_SN = #{sysWidgDetailSn}::NUMERIC
+    </select>
+    
+    <!-- 시스템 위젯 상세 단건등록 -->
+	<insert id="insertSysWidgDetailInfo" parameterType="map">
+		INSERT INTO TAP_TM_SYS_WIDG_DETAIL
+		(
+			SYS_WIDG_SN
+			,SYS_WIDG_DETAIL_STTUS
+			,SYS_WIDG_DETAIL_SN
+			,SYS_WIDG_DETAIL_TY
+			,SYS_WIDG_DETAIL_URL
+			,SYS_WIDG_DETAIL_TRGT
+			,SYS_WIDG_DETAIL_ALT
+			,SYS_WIDG_DETAIL_NM
+			,SYS_WIDG_DETAIL_ORDR
+			,SYS_WIDG_DETAIL_FLPTH
+			,SYS_WIDG_DETAIL_ICON
+			,BBS_ID
+			,MENU_ID
+			,SYS_WIDG_DETAIL_CO
+			,SYS_WIDG_DETAIL_COLOR
+			,TEXT_DATA1
+			,TEXT_DATA2
+			,TEXT_DATA3
+			,SYS_WIDG_BBS_TY
+		) VALUES (
+			#{sysWidgSn}::NUMERIC
+			,#{sysWidgDetailSttus}
+			,nextval('SEQ_SYS_WIDG_DETAIL_SN')
+			,#{sysWidgDetailTy}
+			,#{sysWidgDetailUrl}
+			,#{sysWidgDetailTrgt}
+			,#{sysWidgDetailAlt}
+			,#{sysWidgDetailNm}
+			,#{sysWidgDetailOrdr}::NUMERIC
+			,#{sysWidgDetailFlpth}
+			,#{sysWidgDetailIcon}
+			,#{bbsId}::NUMERIC
+			,#{menuId}::NUMERIC
+			,#{sysWidgDetailCo}::NUMERIC
+			,#{sysWidgDetailColor}
+			,#{textData1}
+			,#{textData2}
+			,#{textData3}
+			,#{sysWidgBbsTy}
+		)
+	</insert>
+    
+    <!-- 시스템 위젯 상세 단건수정 -->
+    <update id="updateSysWidgDetailInfo" parameterType="map">
+		UPDATE TAP_TM_SYS_WIDG_DETAIL
+		SET SYS_WIDG_DETAIL_STTUS = #{sysWidgDetailSttus}
+			,SYS_WIDG_DETAIL_TY = #{sysWidgDetailTy}
+			,SYS_WIDG_DETAIL_URL = #{sysWidgDetailUrl}
+			,SYS_WIDG_DETAIL_TRGT = #{sysWidgDetailTrgt}
+			,SYS_WIDG_DETAIL_ALT = #{sysWidgDetailAlt}
+			,SYS_WIDG_DETAIL_NM = #{sysWidgDetailNm}
+			,SYS_WIDG_DETAIL_ORDR = #{sysWidgDetailOrdr}::NUMERIC
+			,SYS_WIDG_DETAIL_FLPTH = #{sysWidgDetailFlpth}
+			,SYS_WIDG_DETAIL_ICON = #{sysWidgDetailIcon}
+			,BBS_ID = COALESCE(#{bbsId}::INT,0)
+			,MENU_ID = COALESCE(#{menuId}::INT,0)
+			,SYS_WIDG_DETAIL_CO = COALESCE(#{sysWidgDetailCo}::INT,1)
+			,SYS_WIDG_DETAIL_COLOR = #{sysWidgDetailColor}
+			,TEXT_DATA1 = #{textData1}
+			,TEXT_DATA2 = #{textData2}
+			,TEXT_DATA3 = #{textData3}
+		WHERE SYS_WIDG_DETAIL_SN = #{sysWidgDetailSn}::NUMERIC
+	</update>
+	
+	<!-- 시스템 위젯 상세 다건수정 -->
+    <update id="updateSysWidgDetailList" parameterType="map">
+		UPDATE TAP_TM_SYS_WIDG_DETAIL
+		SET SYS_WIDG_DETAIL_STTUS = #{sysWidgDetailSttus}
+		WHERE SYS_WIDG_SN = #{sysWidgSn}::NUMERIC
+	</update>
+	
+	<!-- 시스템 위젯 상세 단건삭제 -->
+	<delete id="deleteSysWidgDetailInfo" parameterType="map">
+		DELETE FROM TAP_TM_SYS_WIDG_DETAIL
+		WHERE SYS_WIDG_DETAIL_SN = #{sysWidgDetailSn}::NUMERIC
+	</delete>
+	
+	<!-- 시스템 위젯 상세 다건삭제 -->
+	<delete id="deleteSysWidgDetailList" parameterType="map">
+		DELETE FROM TAP_TM_SYS_WIDG_DETAIL
+		WHERE SYS_WIDG_SN = #{sysWidgSn}::NUMERIC
+	</delete>
+	
+	<!-- 템플릿 위젯 그룹 단건조회 -->
+    <select id="selectTmplatWidgGroupInfo" parameterType="map" resultType="egovMap">
+    	SELECT *
+    	FROM TAP_TM_SYS_WIDG_GROUP
+    	WHERE SYS_ID = #{tmplatId}
+    		AND SYS_WIDG_GROUP_STTUS = 'S'
+    </select>
+    
+    <!-- 템플릿 위젯 다건등록 -->
+    <select id="insertTmplatWidgListByTmplatId" parameterType="map">
+    	INSERT INTO TAP_TM_SYS_WIDG_MANAGE
+    	SELECT #{sysWidgGroupSn}::NUMERIC
+			,#{sysId}
+			,'Y'
+			,nextval('SEQ_SYS_WIDG_SN')
+			,WIDG_SN
+			,SYS_WIDG_NM
+			,SYS_WIDG_ID
+			,SYS_WIDG_TY
+			,SYS_WIDG_SN
+    	FROM TAP_TM_SYS_WIDG_MANAGE
+    	WHERE 
+    	<choose>
+    		<when test="@MybatisUtils@isNotEmpty(oriSysWidgGroupSn)">
+    		SYS_WIDG_GROUP_SN = #{oriSysWidgGroupSn}::NUMERIC
+    		</when>
+    		<otherwise>
+    		SYS_ID = #{tmplatId}
+    		</otherwise>
+    	</choose>
+    	<choose>
+    		<when test="@MybatisUtils@isNotEmpty(sysWidgSttus)">
+    		AND SYS_WIDG_STTUS = #{sysWidgSttus}
+    		</when>
+    		<otherwise>
+    		AND SYS_WIDG_STTUS = 'S'
+    		</otherwise>
+    	</choose>
+    	
+    </select>
+    
+    <!-- 템플릿 위젯 상세 다건등록 -->
+    <select id="insertTmplatWidgDetailList" parameterType="map">
+    	INSERT INTO TAP_TM_SYS_WIDG_DETAIL
+    	SELECT #{sysWidgSn}::NUMERIC
+			,'Y'
+			,nextval('SEQ_SYS_WIDG_DETAIL_SN')
+			,SYS_WIDG_DETAIL_TY
+			,SYS_WIDG_DETAIL_URL
+			,SYS_WIDG_DETAIL_TRGT
+			,SYS_WIDG_DETAIL_ALT
+			,SYS_WIDG_DETAIL_NM
+			,SYS_WIDG_DETAIL_ORDR
+			,SYS_WIDG_DETAIL_FLPTH
+			,SYS_WIDG_DETAIL_ICON
+			,BBS_ID
+			,MENU_ID
+			,SYS_WIDG_DETAIL_CO
+			,SYS_WIDG_DETAIL_COLOR
+			,TEXT_DATA1
+			,TEXT_DATA2
+			,TEXT_DATA3
+			,SYS_WIDG_BBS_TY
+    	FROM TAP_TM_SYS_WIDG_DETAIL
+    	WHERE SYS_WIDG_SN = #{orignlSysWidgSn}
+    </select>
+    
+    <!-- 시스템 위젯 그룹 전체 삭제(롤백용)-->
+	<delete id="deleteSysWidgGroupRollback" parameterType="map">
+		DELETE FROM TAP_TM_SYS_WIDG_GROUP
+		WHERE SYS_ID = #{sysId}
+	</delete>
+	
+	<!-- 시스템 위젯 전체 삭제(롤백용)-->
+	<delete id="deleteSysWidgRollback" parameterType="map">
+		DELETE FROM TAP_TM_SYS_WIDG_MANAGE
+		WHERE SYS_ID = #{sysId}
+	</delete>
+	
+	<!-- 시스템 위젯 상세 전체 삭제(롤백용)-->
+	<delete id="deleteSysWidgDetailRollback" parameterType="map">
+		DELETE FROM TAP_TM_SYS_WIDG_DETAIL
+		WHERE SYS_WIDG_SN IN (
+			SELECT SYS_WIDG_SN
+			FROM TAP_TM_SYS_WIDG_MANAGE
+			WHERE SYS_ID = #{sysId}
+		)
+	</delete>
+	
+	<!-- 시스템별 사용중 위젯 리스트 조회 -->
+    <select id="selectSysWidgUseListBySysId" parameterType="map" resultType="egovMap">
+    	SELECT A.*
+    		,B.WIDG_URL
+    		,B.WIDG_TY
+    		,B.WIDG_COLOR
+    		,B.WIDG_CO
+    	FROM TAP_TM_SYS_WIDG_MANAGE A
+    		,TAP_TM_WIDG_MANAGE B
+    	WHERE B.WIDG_STTUS = 'Y'
+    		AND A.WIDG_SN = B.WIDG_SN
+    		AND A.SYS_WIDG_GROUP_SN = (
+    		SELECT SYS_WIDG_GROUP_SN
+    		FROM TAP_TM_SYS_WIDG_GROUP
+    		WHERE SYS_ID = #{sysId}
+    			AND SYS_WIDG_GROUP_STTUS = 'Y' 
+    	)	AND SYS_WIDG_STTUS = 'Y'
+    	ORDER BY A.SYS_WIDG_ID
+    </select>
+    
+    <!-- 시스템별 사용중 위젯 리스트 조회 -->
+    <select id="selectSysWidgUseListByTmplatId" parameterType="map" resultType="egovMap">
+    	SELECT A.*
+    		,B.WIDG_URL
+    		,B.WIDG_TY
+    		,B.WIDG_COLOR
+    		,B.WIDG_CO
+    	FROM TAP_TM_SYS_WIDG_MANAGE A
+    		,TAP_TM_WIDG_MANAGE B
+    	WHERE B.WIDG_STTUS = 'Y'
+    		AND A.WIDG_SN = B.WIDG_SN
+    		AND A.SYS_ID = #{tmplatId}
+    		AND SYS_WIDG_STTUS = 'S'
+    	ORDER BY A.SYS_WIDG_ID
+    </select>
+    
+    <!-- 시스템별 임시저장용 위젯 리스트 조회 -->
+    <select id="selectSysWidgTempListBySysId" parameterType="map" resultType="egovMap">
+    	SELECT A.*
+    		,B.WIDG_URL
+    		,B.WIDG_TY
+    		,B.WIDG_COLOR
+    		,B.WIDG_CO
+    	FROM TAP_TM_SYS_WIDG_MANAGE A
+    		,TAP_TM_WIDG_MANAGE B
+    	WHERE B.WIDG_STTUS = 'Y'
+    		AND A.WIDG_SN = B.WIDG_SN
+    		AND A.SYS_WIDG_GROUP_SN = #{newSysWidgGroupSn}::NUMERIC
+    		AND A.SYS_WIDG_STTUS = 'Y'
+    	ORDER BY A.SYS_WIDG_ID
+    </select>
+    
+    <!-- 템플릿 위젯 아이디 중복체크 -->
+    <select id="selectSysWidgExistWidgIdByTmplat" parameterType="map" resultType="int">
+    	SELECT COUNT(*)
+		FROM TAP_TM_SYS_WIDG_MANAGE
+		WHERE SYS_ID = #{sysId}
+			AND SYS_WIDG_ID = #{sysWidgId}::NUMERIC
+    </select>
+    
+    <select id="selectInstt_grad" parameterType="map" resultType="egovMap">
+    	SELECT *
+		FROM TAP_IM_INSTT_MANAGE 
+		WHERE INSTT_CODE = #{insttCode}
+    </select>
+	
+</mapper>

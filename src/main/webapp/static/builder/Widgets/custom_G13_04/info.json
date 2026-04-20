@@ -1,0 +1,52 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "기타",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "프로그램 문의"
+    },
+    {
+      "type": "text",
+      "name": "addressFirst",
+      "label": "연락처 첫 번째 자리",
+      "default": "055",
+      "maxLength": 3
+    },
+    {
+      "type": "text",
+      "name": "addressSecondThird",
+      "label": "연락처 두 번째, 세 번째 자리",
+      "default": "343-8682",
+      "maxLength": 9
+    },
+    {
+      "type": "text",
+      "name": "infoTitle",
+      "label": "안내 제목",
+      "default": "상담시간 : "
+    },
+    {
+      "type": "text",
+      "name": "infoDescription",
+      "label": "안내 내용",
+      "default": "오전9시~오후5시까지"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상",
+      "default": "rgba(1, 20, 63, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    }
+  ]
+}

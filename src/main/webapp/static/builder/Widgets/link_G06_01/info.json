@@ -1,0 +1,33 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 8
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "바로가기"
+    },
+    {
+      "type": "text",
+      "name": "description",
+      "label": "설명",
+      "default": "과학교육원의 정보를 바로 확인하세요"
+    },
+    {
+      "type": "color",
+      "name": "ImgBackground",
+      "label": "이미지 배경 색상",
+      "default": "rgba(255, 239, 239, 1)"
+    }
+  ]
+}

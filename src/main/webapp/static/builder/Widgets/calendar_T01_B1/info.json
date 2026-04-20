@@ -1,0 +1,110 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "33%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "인디고 퍼플",
+          "labelColor": "rgba(56, 24, 76, 1)",
+          "colors": {
+            "colorTitle": "rgba(33, 41, 108, 1)",
+            "colorBarOdd": "rgba(56, 24, 76, 1)",
+            "colorBarEven": "rgba(156, 140 ,166, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "마젠타 핑크",
+          "labelColor": "rgba(159, 40, 144, 1)",
+          "colors": {
+            "colorTitle": "rgba(17, 17, 17, 1)",
+            "colorBarOdd": "rgba(159, 40, 144, 1)",
+            "colorBarEven": "rgba(207, 147, 199, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "일렉트릭 블루",
+          "labelColor": "rgba(19, 105, 234, 1)",
+          "colors": {
+            "colorTitle": "rgba(17, 17, 17, 1)",
+            "colorBarOdd": "rgba(19, 105, 234, 1)",
+            "colorBarEven": "rgba(133, 173, 243, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "시 그린",
+          "labelColor": "rgba(0, 143, 122, 1)",
+          "colors": {
+            "colorTitle": "rgba(17, 17, 17, 1)",
+            "colorBarOdd": "rgba(0, 143, 122, 1)",
+            "colorBarEven": "rgba(127, 199, 188, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "핫 핑크",
+          "labelColor": "rgba(240, 76, 128, 1)",
+          "colors": {
+            "colorTitle": "rgba(17, 17, 17, 1)",
+            "colorBarOdd": "rgba(240, 76, 128, 1)",
+            "colorBarEven": "rgba(247, 165, 191, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "포레스트 그린",
+          "labelColor": "rgba(0, 125, 86, 1)",
+          "colors": {
+            "colorTitle": "rgba(17, 17, 17, 1)",
+            "colorBarOdd": "rgba(0, 125, 86, 1)",
+            "colorBarEven": "rgba(127, 190, 170, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "네이비 블루",
+          "labelColor": "rgba(25, 75, 105, 1)",
+          "colors": {
+            "colorTitle": "rgba(33, 41, 108, 1)",
+            "colorBarOdd": "rgba(25, 75, 105, 1)",
+            "colorBarEven": "rgba(140, 165, 180, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "라벤더 그레이",
+          "labelColor": "rgba(100, 83, 177, 1)",
+          "colors": {
+            "colorTitle": "rgba(17, 17, 17, 1)",
+            "colorBarOdd": "rgba(100, 83, 177, 1)",
+            "colorBarEven": "rgba(177, 169, 216, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "name": "colorTitle",
+      "label": "제목 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorBarOdd",
+      "label": "홀수 바 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorBarEven",
+      "label": "짝수 바 배경 색상"
+    }
+  ]
+}

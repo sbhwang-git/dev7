@@ -1,0 +1,38 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorTabActiveBackground",
+      "label": "활성화된 탭 배경 색상",
+      "default": "rgba(0, 162, 92, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorTabActiveText",
+      "label": "활성화된 탭 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorNewBackground",
+      "label": "새소식 배경 색상",
+      "default": "rgba(255, 238, 181, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorNewText",
+      "label": "새소식 텍스트 색상",
+      "default": "rgba(145, 111, 0, 1)"
+    }
+  ]
+}

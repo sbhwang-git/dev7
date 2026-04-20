@@ -1,0 +1,327 @@
+@charset "utf-8";
+
+/* 폰트 */
+@font-face {
+    font-family: 'NanumSquareNeo';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-aLt.woff2);
+    font-weight: 300;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'NanumSquareNeo';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-aLt.woff2);
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'NanumSquareNeo';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-bRg.woff2);
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'NanumSquareNeo';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-cBd.woff2);
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'NanumSquareNeo';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-dEb.woff2);
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'NanumSquareNeo';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-eHv.woff2);
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'NanumSquareNeo';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeo-Variable.woff2);
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'NanumSquareNeo';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-bRg.woff2);
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'NanumSquareNeo';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-cBd.woff2);
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'NanumSquareNeo';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-dEb.woff2);
+    font-weight: 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'NanumSquareNeo';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-eHv.woff2);
+    font-weight: 900;
+    font-display: swap;
+}
+
+#container {font-family: 'NanumSquareNeo';}
+
+.MC_wrap1 {position: relative; padding-top: 2.65rem; border-top: 1px solid #CDD1D5;}
+.MC_wrap2 {margin-top: 4rem; padding: 3rem 0; background: #F0F3FF url(/images/sch/template/journey/main/wrap2_bg.png) no-repeat top center;}
+.MC_wrap3 {position: relative; margin-top: 4rem;}
+
+/* Tab */
+.v-tab_tab-head {width: 26rem; height: 10rem; overflow-y: auto; padding-right: 1rem;}
+.v-tab_tab-head::-webkit-scrollbar-track {background-color: #f0f0f0 !important;}
+.v-tab_tab-head::-webkit-scrollbar-thumb {background-color: #c7ddf7 !important;}
+.v-tab_tab-head ul {position: relative; width: 100%; height: auto; padding-left: 1.25rem;}
+.v-tab_tab-head ul::before {content: ''; position: absolute; top: 0; left: 3px; width: 1px; height: 100%; background: #CECECE;}
+.v-tab_tab-head li {position: relative; cursor: pointer; word-break: keep-all;}
+.v-tab_tab-head li::before {content: ''; position: absolute; left: -1.2rem; top: 0; width: 0.25rem; height: 100%; background: #2E87F6; opacity: 0;}
+.v-tab_tab-head li ~ li {margin-top: 1.25rem;}
+.v-tab_tab-head li strong {display: block; font-size: 1rem; color: #919191; font-weight: 800; line-height: 120%;}
+.v-tab_tab-head li span {display: none; font-size: 0.9rem; color: #454545; line-height: 150%; margin-top: 0.5rem;}
+.v-tab_tab-head li span em {font-weight: 800;}
+.v-tab_content {display: none;}
+/* titTab - active */
+.v-tab_tab-head li.active::before {opacity: 1;}
+.v-tab_tab-head li:hover strong,
+.v-tab_tab-head li:focus strong,
+.v-tab_tab-head li.active strong {color: #121212;}
+.v-tab_tab-head li.active span {display: block;}
+
+/* visual */
+.MC_visual {display: flex; justify-content: space-between; gap: 4.5rem;}
+.MC_visual .tit_wrap {display: flex; flex-direction: column; padding-top: 1.75rem;}
+.MC_visual h2 {font-size: 2.3rem; color: #0E61C9; font-weight: 800; line-height: 140%; margin-bottom: 1.75rem;}
+.MC_visual h2 span {display: block; font-size: 2.1rem;}
+.MC_visual .img img {width: 100%; height: auto;}
+
+/* Journey Map */
+.MC_map h2 {font-size: 2.2rem; font-weight: 900; color: #121212; line-height: 140%; margin-bottom: 1.9rem;}
+.MC_map h2 span {display: block; font-size: 1.2rem; color: #333; font-weight: 600;}
+.MC_map ul {display: flex; flex-wrap: wrap; gap: 1.5rem;}
+.MC_map li {width: calc(33.3% - calc((1.5rem * 2) / 3));}
+.MC_map li img {width: 100%; height: auto;}
+
+/* 이용가능한 누리집 */
+.MC_siteinfo h2 {text-align: center; font-size: 2.2rem; color: #121212; font-weight: 800; line-height: 140%; margin-bottom: 2rem;}
+.MC_siteinfo h2 span {display: block; font-size: 1.2rem; color: #565656; font-weight: 600; line-height: 155%; margin-bottom: 0.4rem;}
+.MC_siteinfo .siteinfo_01 {display: flex; justify-content: center; gap: 2rem; margin-bottom: 5rem;}
+.MC_siteinfo .siteinfo_02 {position: relative; display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-bottom: 4rem;}
+.MC_siteinfo .siteinfo_02 ~ .siteinfo_02 {margin-top: 5.5rem;}
+.MC_siteinfo .siteinfo_02:last-child::before {content: ''; position: absolute; top: -3%; left: -4.85rem; width: 39.5rem; height: 6.65rem; background: url(/images/sch/template/journey/main/wrap3_bg.png) no-repeat center / contain; z-index: -1;}
+.MC_siteinfo img {width: 100%;}
+
+/* 아코디언 메뉴 */
+.accordion-list {flex-direction: column; gap: 1rem !important;}
+.accordion-list .accordion-item {width: 100%;}
+.accordion-list .accordion-item .accordion-link {display: block; position: relative; height: 95px; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; background: #fff; border: 3px solid transparent; border-radius: 1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.06); transition: all 0.3s;}
+.accordion-list .accordion-item.active .accordion-link {background-color: #fff;}
+.accordion-list .accordion-item .accordion-link::after {content: "\EA4E"; font-family: 'remixicon'; display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; background: rgba(44, 108, 213, 0.1); border-radius: 50%; color: #2C6CD5; font-size: 1.5rem; transition: all 0.3s;}
+.accordion-list .accordion-item.active .accordion-link::before {background-color: #15989f}
+.accordion-list .accordion-name {flex: 1; position: relative; display: flex; gap: 9px; font-size: 1rem; color: #2C6CD5; font-weight: 800; margin-right: 1rem;}
+.accordion-list .accordion-name .icon {display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #2C6CD5; font-size: 0.9rem; color: #fff;}
+.accordion-list .accordion-name p {flex: 1; padding-top: 0.15rem; line-height: 1.5;}
+.accordion-list .accordion-item .accordion-desc {display: none; padding: 2rem; background-color: #fff; color: #777; margin-top: 1rem; border-radius: 1rem;}
+.accordion-list .answer_1 {display: flex; gap: 9px; font-size: 1.1rem; font-weight: 800; color: #121212;}
+.accordion-list .answer_1 .icon {display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #2B98FF; font-size: 0.9rem; color: #fff;}
+.accordion-list .answer_1 p {flex: 1; padding-top: 0.15rem; line-height: 1.5;}
+.accordion-list .answer_2 {margin-top: 1rem;}
+.accordion-list .answer_2 .answerbox {position: relative; padding: 1.5rem; border-radius: 0.6rem; background: rgba(201, 234, 255, 0.3);}
+.accordion-list .answer_2 .answerbox ~ .answerbox {margin-top: 2rem;}
+.accordion-list .answer_2 .answerbox .answerbox_inner {background: #fff; border-radius: 1rem; padding: 1.5rem;}
+.accordion-list .answer_2 .answerbox .box_num {position: absolute; top: 0.5rem; right: 1.5rem; font-size: 2.5rem; font-family: 'Pretendard'; font-weight: 900; color: #2B98FF;} 
+.accordion-list .answer_2 .answerbox .box_tit {font-size: 1rem; color: #121212; font-weight: 800; padding-left: 1.25rem; background: url(/images/sch/template/journey/main/answer_icon.png) no-repeat left top 6px; line-height: 160%; margin-bottom: 1.25rem;}
+.accordion-list .answer_2 .answerbox .answerbox_inner .box_tit {padding-left: 0; background: none; margin-bottom: 1rem;}
+.accordion-list .answer_2 .answerbox .box_content {display: flex; flex-wrap: wrap; gap: 2rem; border-top: 1px dashed rgba(111,138,163,0.7); padding-top: 1.25rem;}
+.accordion-list .answer_2 .answerbox .answerbox_inner .box_content {gap: 1rem; border-top: none; padding-top: 0;}
+.accordion-list .answer_2 .answerbox .box_content li {width: calc(50% - 1rem);}
+.accordion-list .answer_2 .answerbox .answerbox_inner .box_content li {width: 100%;}
+.accordion-list .answer_2 .answerbox .box_content li .content_txt {display: flex; gap: 0.5rem; margin-bottom: 1rem;}
+.accordion-list .answer_2 .answerbox .answerbox_inner .box_content li .content_txt {margin-bottom: 0;}
+.accordion-list .answer_2 .answerbox .box_content li .content_txt em {display: inline-flex; align-items: center; justify-content: center; width: 1.35rem; height: 1.35rem; border-radius: 0.25rem; background: #2C6CD5; color: #fff; font-size: 0.7rem; font-weight: 600;}
+.accordion-list .answer_2 .answerbox .box_content li .content_txt span {flex:1; display: block; line-height: 1.4; padding-top: 0.1rem; font-size: 0.9rem; color: #333; font-weight: 700;}
+.accordion-list .answer_2 .answerbox .box_content li .content_img {border-radius: 1rem; text-align: center; overflow: hidden;}
+.accordion-list .answer_2 .answerbox .box_txt {font-size: 1rem; color: #121212; line-height: 1.6; padding-top: 1rem; border-top: 1px dashed rgba(111,138,163,0.7); margin-top: 1rem; font-weight: 700;}
+.accordion-list .infobox {display: flex; gap: 0.3rem; margin-top: 2rem; padding: 1rem 1.25rem; background: #fff; border-radius: 0.4rem; font-size: 0.85rem; color: #EB003B; line-height: 1.5;}
+.accordion-list .infobox::before {content: "\EE58"; font-family: 'remixicon'; font-size: 1rem; margin-top: -0.1rem;}
+.faq_more {display: flex; width: fit-content; align-items: center; justify-content: center; gap: 0.5rem; height: 3.85rem; padding: 0 2.25rem; border-radius: 2rem; background: #2C5588; color: #fff; font-size: 0.95rem; font-weight: 800; box-shadow: 0 4px 8px rgba(0,0,0,0.15); margin: 2rem auto 0;}
+.faq_more i {font-size: 1.15rem; font-weight: 400;}
+/* 아코디언 메뉴 - active */
+.accordion-list .accordion-item.active {margin-top: 0.5rem; margin-bottom: 0.5rem;}
+.accordion-list .accordion-item:first-child.active {margin-top: 0;}
+.accordion-list .accordion-item.active .accordion-link,
+.accordion-list .accordion-item .accordion-link:hover,
+.accordion-list .accordion-item .accordion-link:focus {border-color: #2C6CD5;}
+.accordion-list .accordion-item.active .accordion-link::after {transform: rotate(180deg);}
+
+/* 반응형 */
+@media (max-width: 1660px) {
+
+	
+}
+
+@media (max-width: 1640px) {
+	
+}
+
+@media (max-width: 1440px) {
+	/* visual */
+	.MC_visual {gap: 2.5rem; align-items: center;}
+	.MC_visual .tit_wrap {padding-top: 0;}
+}
+
+@media (max-width: 1240px) {
+	/* visual */
+	.MC_visual h2 {font-size: 2.1rem; margin-bottom: 1.25rem; line-height: 130%;}
+	.MC_visual h2 span {font-size: 1.9rem;}
+}
+
+@media (max-width: 1100px) {
+	.MC_wrap1 {padding-top: 1.75rem;}
+	.MC_wrap2 {margin-top: 2rem; padding: 1.75rem 0; background-size: cover;}
+	.MC_wrap3 {margin-top: 2rem;}
+
+	/* Tab */
+	.v-tab_tab-head {width: 100%; height: 7.25rem;}
+	.v-tab_tab-head li ~ li {margin-top: 0.75rem;}
+	.v-tab_tab-head li strong {font-size: 0.95rem; line-height: 150%;}
+	.v-tab_tab-head li span {font-size: 0.85rem;}
+	.v-tab_tab-head li span em {font-weight: 800;}
+
+	/* visual */
+	.MC_visual {flex-direction: column-reverse; align-items: start; gap: 1.25rem;}
+	.MC_visual .tab_wrap {width: 100%;}
+	.MC_visual .tab_wrap br {display: none;}
+	.MC_visual h2 {font-size: 1.75rem; margin-bottom: 1rem;}
+	.MC_visual h2 span {font-size: 1.5rem;}
+	.MC_visual .img {width: 100%;}
+
+	/* Journey Map */
+	.MC_map h2 {font-size: 2rem; margin-bottom: 0.75rem;}
+	.MC_map h2 span {font-size: 1rem;}
+	.MC_map ul {gap: 1rem;}
+
+	/* 이용가능한 누리집 */
+	.MC_siteinfo h2 {font-size: 1.8rem; margin-bottom: 1.5rem;}
+	.MC_siteinfo h2 span {font-size: 1rem;}
+	.MC_siteinfo .siteinfo_01 {gap: 1rem; margin-bottom: 2rem;}
+	.MC_siteinfo .siteinfo_02 {gap: 1.5rem; margin-bottom: 2rem;}
+	.MC_siteinfo .siteinfo_02 ~ .siteinfo_02 {margin-top: 2.5rem;}
+	.MC_siteinfo .siteinfo_02:last-child::before {top: -3%; left: -6rem; width: 30rem; height: 5.05rem;}
+}
+
+@media screen and (max-width: 1024px) {
+	.MC_wrap1 {padding-top: 1.5rem;}
+	.MC_wrap3 {margin-top: 1.75rem;}
+
+	.MC_wrap3 .wrap_inner::after {display: none;}
+
+	/* Journey Map */
+	.MC_map li {width: calc(50% - 0.5rem);}
+}
+
+@media (max-width: 950px) {
+	.MC_wrap4 {padding: 1.5rem 0 2.5rem;}
+
+	/* 바로가기 */
+	.MC_links ul {flex-wrap: wrap; padding: 0;}
+	.MC_links li {width: calc(25% - calc((0.5rem * 3) / 4));}
+	.MC_links a .txt { margin-top: 0.5rem;}
+}
+
+@media (max-width: 850px) { 
+	
+}
+
+@media screen and (max-width: 768px) {
+	/* Journey Map */
+	.MC_map h2 {font-size: 1.8rem; line-height: 130%;}
+
+	/* 이용가능한 누리집 */
+	.MC_siteinfo h2 {font-size: 1.5rem; margin-bottom: 1rem; word-break: keep-all;}
+	.MC_siteinfo h2 span {font-size: 0.9rem; margin-bottom: 0;}
+
+	/* 아코디언 메뉴 */
+	.accordion-list .accordion-item .accordion-link {height: 70px; padding: 0 1.5rem;}
+	.accordion-list .accordion-name {font-size: 0.9rem; margin-right: 0.5rem;}
+	.accordion-list .accordion-name .icon {width: 1.5rem; height: 1.5rem; font-size: 0.75rem;}
+	.accordion-list .accordion-name p {padding-top: 0.1rem;}
+	.accordion-list .accordion-item .accordion-desc {padding: 1.5rem;}
+	.accordion-list .answer_1 {font-size: 0.95rem;}
+	.accordion-list .answer_1 .icon {width: 1.5rem; height: 1.5rem; font-size: 0.85rem;}
+	.accordion-list .answer_1 p {padding-top: 0.1rem;}
+	.accordion-list .answer_2 .answerbox {padding: 1.25rem;}
+	.accordion-list .answer_2 .answerbox ~ .answerbox {margin-top: 1rem;}
+	.accordion-list .answer_2 .answerbox .answerbox_inner {padding: 1rem;}
+	.accordion-list .answer_2 .answerbox .box_num {top: 0.5rem; right: 1.25rem; font-size: 2rem;} 
+	.accordion-list .answer_2 .answerbox .box_tit {font-size: 0.9rem; margin-bottom: 1rem; padding-right: 3rem;}
+	.accordion-list .answer_2 .answerbox .box_content {gap: 1rem; padding-top: 1rem;}
+	.accordion-list .answer_2 .answerbox .box_content li {width: calc(50% - 0.5rem);}
+	.accordion-list .answer_2 .answerbox .box_content li .content_txt {margin-bottom: 1rem;}
+	.accordion-list .answer_2 .answerbox .box_content li .content_txt em {width: 1.25rem; height: 1.25rem; font-size: 0.7rem;}
+	.accordion-list .answer_2 .answerbox .box_content li .content_txt span {padding-top: 0.1rem; font-size: 0.85rem;}
+	.accordion-list .answer_2 .answerbox .box_txt {font-size: 0.9rem;}
+	.faq_more {height: 3.25rem; padding: 0 1.75rem; font-size: 0.9rem; margin: 1.5rem auto 0;}
+	.faq_more i {font-size: 1.05rem;}
+}
+
+@media screen and (max-width: 680px) {
+	/* 아코디언 메뉴 */
+	.accordion-list .answer_2 .answerbox .box_content li {width: 100%;}
+}	
+
+@media screen and (max-width: 580px) {
+	/* Journey Map */
+	.MC_map ul {gap: 0.75rem;}
+	.MC_map li {width: 100%;}
+
+	/* 이용가능한 누리집 */
+	[class^="siteinfo_"] {gap: 0.75rem !important; flex-direction: column;}
+	.MC_siteinfo .siteinfo_01 {margin-bottom: 1.5rem;}
+	.MC_siteinfo .siteinfo_02:last-child {flex-direction: column-reverse;}
+	[class^="siteinfo_"] li {width: 100%;}
+
+	/* 아코디언 메뉴 */
+	.accordion-list {gap: 0.75rem !important}
+	.accordion-list .accordion-item .accordion-link {height: auto; padding: 0.5rem 0.75rem;}
+	.accordion-list .accordion-item .accordion-link::after {width: 1.75rem; height: 1.75rem; font-size: 1.25rem;}
+	.accordion-list .accordion-item .accordion-desc {padding: 1rem; margin-top: 0.75rem;}
+	.accordion-list .answer_2 .answerbox { padding: 1rem;}
+	.accordion-list .answer_2 .answerbox .answerbox_inner {padding: 0.75rem;}
+	.accordion-list .answer_2 .answerbox .box_num {font-size: 1.5rem;}
+	.accordion-list .answer_2 .answerbox .box_tit {padding-right: 2.25rem;}
+	.accordion-list .answer_2 .answerbox .answerbox_inner .box_tit {padding-right: 0;}
+	.accordion-list .infobox {margin-top: 1.25rem; padding: 0.5rem; font-size: 0.8rem;}
+}
+
+@media screen and (max-width: 480px) {
+	
+}
+
+@media screen and (max-width: 400px) {
+	/* Tab */
+	.v-tab_tab-head {height: 7.75rem;}
+}
+
+@media screen and (max-width: 440px) {
+
+}
+
+@media screen and (max-width: 380px) {
+	
+}	
+
+@media (max-width: 340px) { 
+	
+}

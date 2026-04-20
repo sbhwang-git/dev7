@@ -1,0 +1,76 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "사용자별 메뉴",
+  "width": "75%",
+  "traits": [
+    {
+      "type": "form-list-userLink",
+      "name": "target",
+      "label": "사용자별 메뉴",
+      "options": [],
+      "maxGroupLength": 2
+    },
+
+    {
+      "type": "text",
+      "name": "group_title",
+      "label": "세번째 그룹 제목",
+      "default": "고객지원"
+    },
+    {
+      "type": "text",
+      "name": "title01",
+      "label": "세번째 그룹 첫 번째 제목",
+      "default": "예약 문의"
+    },
+    {
+      "type": "text",
+      "name": "description01",
+      "label": "세번째 그룹 첫 번째 설명",
+      "default": "932-6705"
+    },
+    {
+      "type": "text",
+      "name": "title02",
+      "label": "세번째 그룹 두 번째 제목",
+      "default": "행정 업무"
+    },
+    {
+      "type": "text",
+      "name": "description02",
+      "label": "세번째 그룹 두 번째 설명",
+      "default": "932-6705"
+    },
+    {
+      "type": "text",
+      "name": "title03",
+      "label": "세번째 그룹 세 번째 제목",
+      "default": "예약 문의"
+    },
+    {
+      "type": "text",
+      "name": "description03",
+      "label": "세번째 그룹 세 번째 설명",
+      "default": "932-6708"
+    },
+    {
+      "type": "color",
+      "name": "colorBackround",
+      "label": "전체 배경 색상",
+      "default": "rgba(52, 174, 99, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "제목 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveDl01",
+      "label": "첫 번째 그룹 강조 색상",
+      "default": "rgba(0, 50, 121, 1)"
+    }
+  ]
+}

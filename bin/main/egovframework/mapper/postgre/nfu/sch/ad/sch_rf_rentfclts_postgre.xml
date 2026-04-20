@@ -1,0 +1,1351 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_rf_rentfclts">
+
+    <select id="selectSeqFclts" resultType="string">
+		SELECT nextval('seq_fclts_sn')
+    </select>
+      <select id="selectSeqRentFclts" resultType="string">
+		SELECT nextval('seq_fclts_rent_sn')
+    </select>
+	<!-- 시설물 공휴일 기본사용여부 조회 -->
+    <select id="getBasicHldyAt" parameterType="map" resultType="java.lang.String">
+        SELECT BASIC_HLDY_AT FROM TAD_FM_FACILITIES_MANAGE 
+        	WHERE 
+        	<choose>
+				<when test="@MybatisUtils@isNotEmpty(fclts_seq)">
+	        	FCLTS_SEQ = #{fclts_seq}::numeric     
+				</when>
+<!-- 				<when test="@MybatisUtils@isNotEmpty(fcltSeq)"> -->
+<!-- 				FCLTS_SEQ = #{fcltSeq} -->
+<!-- 				</when> -->
+			</choose>
+    </select>
+    
+        
+	<!-- 시설물 공휴일 기본검색조건 sql -->
+	<sql id="rf_common_basichldy_sql">
+   		<![CDATA[ 	
+			(SELECT B.* , 'SCHDUL' AS HLDY_GBN FROM TAD_FM_FACILITIES_SCHDUL B
+			UNION ALL
+			SELECT 0, #{fclts_seq},'설날', 'H',
+				   TO_CHAR(TO_DATE(SF_LUNAR_TO_SOLAR(substr(#{sch_date},1,4)||'0101'),'YYYYMMDD')-1,'YYYY/MM/DD') AS BGNDE, 
+				   TO_CHAR(TO_DATE(SF_LUNAR_TO_SOLAR(substr(#{sch_date},1,4)||'0101'),'YYYYMMDD')+1,'YYYY/MM/DD') AS ENDDE,
+				   'BASIC' as HLDY_GBN 
+			UNION ALL
+			SELECT 0, #{fclts_seq},'추석', 'H',
+				   TO_CHAR(TO_DATE(SF_LUNAR_TO_SOLAR(substr(#{sch_date},1,4)||'0815'),'YYYYMMDD')-1,'YYYY/MM/DD') AS BGNDE, 
+				   TO_CHAR(TO_DATE(SF_LUNAR_TO_SOLAR(substr(#{sch_date},1,4)||'0815'),'YYYYMMDD')+1,'YYYY/MM/DD') AS ENDDE,
+				   'BASIC' as HLDY_GBN 
+			UNION ALL
+			SELECT 0, #{fclts_seq},'석가탄신일', 'H',
+				   TO_CHAR(TO_DATE(SF_LUNAR_TO_SOLAR(substr(#{sch_date},1,4)||'0408'),'YYYYMMDD'),'YYYY/MM/DD') AS BGNDE, 
+				   TO_CHAR(TO_DATE(SF_LUNAR_TO_SOLAR(substr(#{sch_date},1,4)||'0408'),'YYYYMMDD'),'YYYY/MM/DD') AS ENDDE,
+				   'BASIC' as HLDY_GBN
+			UNION ALL
+			SELECT 0, #{fclts_seq},'신정', 'H',
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'0101','YYYYMMDD'),'YYYY/MM/DD') AS BGNDE,
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'0101','YYYYMMDD'),'YYYY/MM/DD') AS ENDDE,
+				   'BASIC' as HLDY_GBN 
+			UNION ALL
+			SELECT 0, #{fclts_seq},'삼일절', 'H',
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'0301','YYYYMMDD'),'YYYY/MM/DD') AS BGNDE,
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'0301','YYYYMMDD'),'YYYY/MM/DD') AS ENDDE,
+				   'BASIC' as HLDY_GBN 
+			UNION ALL	
+			SELECT 0, #{fclts_seq},'어린이날', 'H',
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'0505','YYYYMMDD'),'YYYY/MM/DD') AS BGNDE,
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'0505','YYYYMMDD'),'YYYY/MM/DD') AS ENDDE,
+				   'BASIC' as HLDY_GBN 
+			UNION ALL	
+			SELECT 0, #{fclts_seq},'현충일', 'H',
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'0606','YYYYMMDD'),'YYYY/MM/DD') AS BGNDE,
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'0606','YYYYMMDD'),'YYYY/MM/DD') AS ENDDE,
+				   'BASIC' as HLDY_GBN 
+			UNION ALL
+			SELECT 0, #{fclts_seq},'광복절', 'H',
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'0815','YYYYMMDD'),'YYYY/MM/DD') AS BGNDE,
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'0815','YYYYMMDD'),'YYYY/MM/DD') AS ENDDE,
+				   'BASIC' as HLDY_GBN 
+			UNION ALL
+			SELECT 0, #{fclts_seq},'개천절', 'H',
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'1003','YYYYMMDD'),'YYYY/MM/DD') AS BGNDE,
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'1003','YYYYMMDD'),'YYYY/MM/DD') AS ENDDE,
+				   'BASIC' as HLDY_GBN 
+			UNION ALL											
+			SELECT 0, #{fclts_seq},'한글날', 'H',
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'1009','YYYYMMDD'),'YYYY/MM/DD') AS BGNDE,
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'1009','YYYYMMDD'),'YYYY/MM/DD') AS ENDDE,
+				   'BASIC' as HLDY_GBN 
+			UNION ALL
+			SELECT 0, #{fclts_seq},'성탄절', 'H',
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'1225','YYYYMMDD'),'YYYY/MM/DD') AS BGNDE,
+					TO_CHAR(TO_DATE(SUBSTR(#{sch_date},1,4)||'1225','YYYYMMDD'),'YYYY/MM/DD') AS ENDDE,
+				   'BASIC' as HLDY_GBN 
+			UNION ALL				
+			SELECT 
+				    0,
+				    #{fclts_seq},
+				    CASE to_char(ymd, 'D')
+				        WHEN '1' THEN '일요일'
+				        WHEN '7' THEN '토요일'
+				    END AS dow_name,
+				    'H',
+				    to_char(ymd, 'YYYY/MM/DD') AS BGNDE,
+				    to_char(ymd, 'YYYY/MM/DD') AS ENDDE,
+				    'BASIC' AS HLDY_GBN
+				FROM (
+				    SELECT ymd
+				    FROM generate_series(
+				            to_date(substr(#{sch_date},1,4) || '0101', 'YYYYMMDD'),
+				            to_date(substr(#{sch_date},1,4) || '1231', 'YYYYMMDD'),
+				            interval '1 day'
+				         ) AS g(ymd)
+				    WHERE to_char(ymd, 'D') IN ('1', '7')   -- 일(1), 토(7)
+				) AS t			
+			) B
+		]]>
+	</sql>
+	
+	<select id="rentFcltsList" parameterType="map" resultType="egovMap">
+	<![CDATA[    
+			SELECT 
+			       FCLTS_RENT_SEQ,
+				   CASE
+				       WHEN RENT_TITLE IS NOT NULL THEN '' || BGNDE_TIME || ' ~ ' || ENDDE_TIME || '불가'
+				       WHEN FCLTS_SCHDUL_TY = 'I' THEN '휴관'
+				       WHEN FCLTS_SCHDUL_TY = 'H' THEN '휴일'
+				       ELSE ''
+				   END AS RENT_TITLE,
+				   DATES AS BGNDE,
+				   DATES AS ENDDE,
+				   '' AS BGNDE_TIME,
+				   '' AS ENDDE_TIME,
+				   'Y' AS ALLDAY_AT,
+				   '' AS RENT_CN,
+				   CASE
+				       WHEN RENT_TITLE IS NOT NULL THEN '#9b9ca0'
+				       WHEN FCLTS_SCHDUL_TY = 'I' THEN '#f30'
+				       WHEN FCLTS_SCHDUL_TY = 'H' THEN '#f30'
+				       ELSE ''
+				   END AS COLOR
+			FROM (
+			    SELECT 
+			           FCLTS_RENT_SEQ,
+			           FCLTS_SEQ,
+			           BGNDE,
+			           ENDDE,
+			           BGNDE_TIME,
+			           ENDDE_TIME,
+			           SYS_ID,
+			           CONFM_AT,
+			           RENT_TITLE,
+			           RENT_CN,
+			           (TO_TIMESTAMP(COALESCE(ENDDE, C.DATES) || ' ' || ENDDE_TIME, 'YYYY/MM/DD HH24:MI:SS') - 
+						           TO_TIMESTAMP(COALESCE(BGNDE, C.DATES) || ' ' || BGNDE_TIME, 'YYYY/MM/DD HH24:MI:SS')) * 24 * 60 AS MIN_DIFF,
+			           (
+			                SELECT DISTINCT
+			                    (FCLTS_SCHDUL_TY)
+			                FROM
+			                    TAD_FM_FACILITIES_SCHDUL B
+			                WHERE
+			                    C.DATES BETWEEN B.BGNDE AND B.ENDDE
+			                    AND B.FCLTS_SEQ IN (CAST('301' AS NUMERIC))
+			           ) AS FCLTS_SCHDUL_TY,
+			           C.DATES
+			    FROM   (
+			        SELECT *
+			          FROM TAD_FM_FACILITIES_RENT
+			         WHERE SYS_ID IN (#{sys_id})
+			           AND FCLTS_SEQ = CAST(#{fclts_seq} AS NUMERIC)
+			           AND USE_AT = 'Y'
+			    ) A
+			    RIGHT JOIN (
+			        SELECT TO_CHAR(DATES, 'YYYY/MM/DD') AS DATES
+			          FROM GENERATE_SERIES(
+			                    TO_DATE(#{monthFirst}, 'YYYY/MM/DD'),
+			                    (TO_DATE(#{monthFirst}, 'YYYY/MM/DD') + INTERVAL '1 MONTH' - INTERVAL '1 day'),
+			                    '1 day'::INTERVAL
+			               ) AS DATES
+			    ) C ON A.BGNDE = C.DATES
+			    ORDER BY C.DATES
+			) AS S
+		]]>
+	 
+	</select>
+	
+	<select id="selectSysRentList" parameterType="map" resultType="egovMap">
+		  SELECT FR.FCLTS_RENT_SEQ
+		       	,FR.FCLTS_SEQ
+		       	,FR.BGNDE
+		       	,FR.ENDDE
+		       	,FR.BGNDE_TIME
+		       	,FR.ENDDE_TIME
+		       	,CASE WHEN FR.CONFM_AT ='Y' THEN '승인'
+		         WHEN FR.CONFM_AT ='N' THEN '승인대기'
+		         END AS CONFM_AT
+		         ,CASE WHEN FR.CONFM_AT ='Y' THEN '#11a216'
+		         WHEN FR.CONFM_AT ='N' THEN '#f0ad4e'
+		         END AS COLOR
+		       	,FR.BGNDE
+		       	,FM.FCLTS_NM
+		FROM   TAD_FM_FACILITIES_RENT FR,
+		       TAD_FM_FACILITIES_MANAGE FM
+		WHERE  FR.FCLTS_SEQ = FM.FCLTS_SEQ
+		AND    FM.SYS_ID= #{sys_id}
+		AND    FR.USE_AT = 'Y'
+		<![CDATA[   AND      BGNDE >= #{monthFirst}
+		            AND    ENDDE <= #{monthEnmt}   ]]>
+		<if test="@MybatisUtils@isNotEmpty(fclts_seq)">
+		AND FM.FCLTS_SEQ = #{fclts_seq}::numeric
+		</if>		            
+    </select>
+	
+	
+	<!--일정 리스트(일정타입 대관일정 조회)-->
+    <select id="selectRentFcltsList" parameterType="map" resultType="egovMap"> 
+		<![CDATA[    
+			SELECT 
+			        DATES AS BGNDE, 
+			        DATES AS ENDDE,
+			        '' AS BGNDE_TIME,
+			        '' AS ENDDE_TIME,
+			        '' AS RENT_CN,
+			        CASE WHEN MAX(FCLTS_SCHDUL_TY) = 'H'
+			             THEN
+			                CASE WHEN SUM(MIN_DIFF) >= 840 THEN '예약종료' 
+			                     WHEN SUM(MIN_DIFF) < 840 THEN '예약가능'
+			                     ELSE '' 
+			                END 
+			             WHEN MAX(FCLTS_SCHDUL_TY) = 'I' THEN '휴관'            
+			             ELSE 
+			                CASE WHEN SUM(CASE WHEN SUBSTR(ENDDE_TIME,1,2) <= '17' THEN 0
+			                                   WHEN SUBSTR(BGNDE_TIME,1,2) < '17' AND SUBSTR(ENDDE_TIME,1,2) > '17' THEN MIN_DIFF-((TO_DATE(BGNDE||' '||'17:00:00','YYYY/MM/DD HH24:MI:SS')-TO_DATE(BGNDE||' '||BGNDE_TIME,'YYYY/MM/DD HH24:MI:SS'))*24*60)
+			                                   ELSE MIN_DIFF END) >= 240 THEN '예약종료' 
+			                     WHEN SUM(CASE WHEN SUBSTR(ENDDE_TIME,1,2) <= '17' THEN 0
+			                                   WHEN SUBSTR(BGNDE_TIME,1,2) < '17' AND SUBSTR(ENDDE_TIME,1,2) > '17' THEN MIN_DIFF-((TO_DATE(BGNDE||' '||'17:00:00','YYYY/MM/DD HH24:MI:SS')-TO_DATE(BGNDE||' '||BGNDE_TIME,'YYYY/MM/DD HH24:MI:SS'))*24*60)
+			                                   ELSE MIN_DIFF END) < 240 THEN '예약가능'
+			                     ELSE '' 
+			                END
+			        END AS RENT_TITLE,
+			        SYS_ID,
+			        '' AS FCLTS_SEQ,
+			        'Y' as ALLDAY_AT,			             
+			        CASE WHEN MAX(FCLTS_SCHDUL_TY) = 'H'
+			             THEN
+			                CASE WHEN SUM(MIN_DIFF) >= 840 THEN '#9b9ca0' 
+			                     WHEN SUM(MIN_DIFF) < 840 THEN '#014f9a'
+			                     ELSE '' 
+			                END 
+			             WHEN MAX(FCLTS_SCHDUL_TY) = 'I' THEN '#f30'            
+			             ELSE 
+			                CASE WHEN SUM(CASE WHEN SUBSTR(ENDDE_TIME,1,2) <= '17' THEN 0
+			                                   WHEN SUBSTR(BGNDE_TIME,1,2) < '17' AND SUBSTR(ENDDE_TIME,1,2) > '17' THEN MIN_DIFF-((TO_DATE(BGNDE||' '||'17:00:00','YYYY/MM/DD HH24:MI:SS')-TO_DATE(BGNDE||' '||BGNDE_TIME,'YYYY/MM/DD HH24:MI:SS'))*24*60)
+			                                   ELSE MIN_DIFF END) >= 240 THEN '#9b9ca0' 
+			                     WHEN SUM(CASE WHEN SUBSTR(ENDDE_TIME,1,2) <= '17' THEN 0
+			                                   WHEN SUBSTR(BGNDE_TIME,1,2) < '17' AND SUBSTR(ENDDE_TIME,1,2) > '17' THEN MIN_DIFF-((TO_DATE(BGNDE||' '||'17:00:00','YYYY/MM/DD HH24:MI:SS')-TO_DATE(BGNDE||' '||BGNDE_TIME,'YYYY/MM/DD HH24:MI:SS'))*24*60)
+			                                   ELSE MIN_DIFF END) < 240 THEN '#014f9a'
+			                     ELSE '' 
+			                END			             
+			        END AS COLOR,
+			        RENT_TY,
+			        MAX(FCLTS_SCHDUL_TY) as FCLTS_SCHDUL_TY
+			FROM( 
+			    SELECT FCLTS_RENT_SEQ,
+			        FCLTS_SEQ,    
+			        BGNDE,
+			        ENDDE,
+			        BGNDE_TIME,
+			        ENDDE_TIME,
+			        SYS_ID,
+			        CONFM_AT,
+			        DEPT,
+			        TLPHON,
+			        MOBLPHON,
+			        RENT_TITLE,
+			        COLOR,
+			        RENT_TY,     
+			        RENT_CN,
+			        RENT_ADIT_CN1,
+			        RENT_ADIT_CN2,
+			        RENT_ADIT_CN3,
+			        RENT_ADIT_CN4,
+			        RENT_ADIT_CN5,
+                      (  
+                        TO_DATE(COALESCE(ENDDE, C.DATES) ||' '|| ENDDE_TIME, 'yyyy/mm/dd hh24:mi:ss')
+                        - TO_DATE(COALESCE(BGNDE, C.DATES) ||' '|| BGNDE_TIME, 'yyyy/mm/dd hh24:mi:ss')
+                      ) * 24 * 60
+                      AS MIN_DIFF,
+			        (SELECT DISTINCT(FCLTS_SCHDUL_TY) FROM  
+		]]>			        
+			<if test='basicHldyAt != "Y"'> TAD_FM_FACILITIES_SCHDUL B</if>
+			<if test='basicHldyAt == "Y"'>	
+				<include refid="rf_common_basichldy_sql" />
+			</if>			        
+		<![CDATA[ 			        
+			          WHERE C.DATES BETWEEN B.BGNDE AND B.ENDDE 
+			            AND B.FCLTS_SEQ in (3)) AS FCLTS_SCHDUL_TY,
+			         C.DATES                          
+			     FROM 
+						(SELECT * FROM TAD_FM_FACILITIES_RENT WHERE SYS_ID = ANY(#{sys_id}) AND CONFM_AT = 'Y')  A
+						RIGHT JOIN
+					        (SELECT to_char(gs::date, 'YYYY/MM/DD') AS DATES
+					         FROM generate_series(
+					                CURRENT_DATE + 1,
+					                CURRENT_DATE + 14,
+					                interval '1 day'
+					              ) AS gs
+					        ) C
+					    ON A.BGNDE = C.DATES
+					) X
+          GROUP BY SYS_ID, RENT_TY, DATES
+          ORDER BY DATES DESC 
+		]]>
+    </select>
+    
+	<!--예약 상세 보기 -->
+    <select id="selectRentFcltsInfo" parameterType="map" resultType="egovMap">
+        SELECT FR.FCLTS_RENT_SEQ,
+			   FR.FCLTS_SEQ,	
+			   FR.BGNDE,
+			   FR.ENDDE,
+			   FR.BGNDE_TIME,
+			   FR.ENDDE_TIME,
+			   FR.SYS_ID,
+			   FR.CONFM_AT,
+			   FR.RENT_TITLE,
+			   FR.REG_ID,
+			   FR.REG_NM,
+			   FR.REG_IP,
+			   FR.REG_DT,  	
+			   FR.RENT_CN,
+			   FR.RENT_DEPT,
+       		   FR.RENT_RM,
+       		   FR.RENT_NMPR,
+       		   FM.FCLTS_NM,
+       		   FM.WKDY_BGNTM,
+       		   FM.WKDY_ENDTM,
+       		   FM.REQST_DAY,
+       		   FM.REQST_AUTHOR
+         FROM  TAD_FM_FACILITIES_RENT FR, TAD_FM_FACILITIES_MANAGE FM
+		WHERE  FCLTS_RENT_SEQ	= CAST(#{fclts_rent_seq} AS NUMERIC)
+		AND FM.FCLTS_SEQ=FR.FCLTS_SEQ
+    </select>
+    
+    
+    <sql id="selectRentMberList" >
+       SELECT	FCLTS_RENT_SEQ,
+       			FCLTS_SEQ,
+		        TO_DATE(BGNDE, 'YYYY-MM-DD') as BGNDE,
+		        TO_DATE(ENDDE, 'YYYY-MM-DD') as ENDDE,
+		        BGNDE_TIME,
+		        ENDDE_TIME,
+		        SYS_ID,
+		        CONFM_AT,
+		        RENT_TITLE,
+		        REG_ID,
+		        REG_DT,
+		        RENT_CN,
+		        RENT_DEPT,
+		        RENT_RM,
+		        RENT_NMPR
+		FROM    TAD_FM_FACILITIES_RENT 
+		WHERE  FCLTS_SEQ = #{fclts_seq}::numeric
+		AND USE_AT='Y'
+			<if test="@MybatisUtils@isNotEmpty(beginDt)">
+				AND (BGNDE::date between to_date(#{beginDt}, 'yyyy/mm/dd') AND to_date(#{endDt}, 'yyyy/mm/dd')
+           		OR ENDDE::date between to_date(#{beginDt}, 'yyyy/mm/dd') and to_date(#{endDt}, 'yyyy/mm/dd')
+	           	OR to_date(#{beginDt}, 'yyyy/mm/dd') between BGNDE::date and ENDDE::date
+	           	OR to_date(#{endDt}, 'yyyy/mm/dd') between BGNDE::date and ENDDE::date)
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(srchTxtCntnts)">
+				AND (RENT_TITLE like '%' ||#{srchTxtCntnts}|| '%' OR REG_ID like '%' ||#{srchTxtCntnts}|| '%' OR RENT_DEPT like '%' ||#{srchTxtCntnts}|| '%')
+			</if>
+			<if test="@MybatisUtils@isNotEmpty(comfmTy)">
+				AND CONFM_AT = #{comfmTy}
+			</if>
+		ORDER BY CONFM_AT, BGNDE , BGNDE_TIME
+    </sql>
+    
+    
+        <select id="selectRentMberList" parameterType="map" resultType="egovMap">
+		<include refid="selectRentMberList"/>
+	</select>
+	
+	<select id="selectRentMberListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS rsn
+	       		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectRentMberList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+    
+    <!-- 일반사용자 예약가능시간 체크-->
+    <select id="selectRentTimeCheck" parameterType="map" resultType="java.lang.Integer">     
+		SELECT 
+		    CASE 
+		        WHEN CURRENT_TIME BETWEEN '09:00:01'::time AND '22:00:00'::time 
+		        THEN 1 
+		        ELSE 0 
+		    END AS time_check;
+		<!-- SELECT COUNT(*) AS TIME_CHECK FROM DUAL
+		 WHERE TO_CHAR(CURRENT_TIMESTAMP, 'hh24:mi:ss') between '09:00:01' and '22:00:00'   -->
+<!-- 		 WHERE TO_CHAR(CURRENT_TIMESTAMP, 'hh24:mi:ss') between '09:00:01' and '18:00:00'   -->
+    </select>
+    
+	<!--예약 상세 보기 -->
+    <select id="selectRentPersonList" parameterType="map" resultType="egovMap">
+        SELECT FR.FCLTS_RENT_SEQ,
+               FR.FCLTS_SEQ,  
+               FR.BGNDE,               
+               FR.ENDDE,
+               FR.BGNDE_TIME,
+               FR.ENDDE_TIME,
+               FR.SYS_ID,
+               CASE WHEN FR.CONFM_AT = 'Y' THEN '승인' ELSE '미승인' END AS CONFM_AT,
+               FR.RENT_TITLE AS RENT_NM,             
+               FR.RENT_CN,
+               FM.FCLTS_NM
+          FROM  TAD_FM_FACILITIES_RENT FR ,TAD_FM_FACILITIES_MANAGE FM
+          WHERE  FM.SYS_ID = #{sys_id}
+          AND  REG_ID = #{regId}
+          AND FM.FCLTS_SEQ=FR.FCLTS_SEQ
+          AND USE_AT = 'Y'
+		<if test="@MybatisUtils@isNotEmpty(sch_month)">
+          AND (
+          		to_char(TO_date(BGNDE,'YYYY/MM/DD'),'YYYY/MM') between to_char(add_months(to_date(#{sch_month},'YYYY/MM'),-1),'YYYY/MM') and to_char(add_months(to_date(#{sch_month},'YYYY/MM'),1),'YYYY/MM')    	 
+          	 OR to_char(TO_date(ENDDE,'YYYY/MM/DD'),'YYYY/MM') between to_char(add_months(to_date(#{sch_month},'YYYY/MM'),-1),'YYYY/MM') and to_char(add_months(to_date(#{sch_month},'YYYY/MM'),1),'YYYY/MM')    	 
+          )		
+		</if>
+		ORDER BY CONFM_AT,FM.FCLTS_NM, FR.BGNDE,   FR.BGNDE_TIME
+    </select>
+    <select id="selectRentHist" parameterType="map" resultType="egovMap">
+    SELECT     FH.FCLTS_RENT_SEQ,
+               FH.FCLTS_SEQ,  
+               FH.BGNDE,               
+               FH.ENDDE,
+               FH.BGNDE_TIME,
+               FH.ENDDE_TIME,
+               FH.SYS_ID,
+               CASE CONFM_AT
+				  	WHEN 'Y' THEN '승인'
+				  	ELSE '미승인'
+				END AS CONFM_AT,
+               FH.RENT_TITLE AS RENT_NM,             
+               FH.RENT_CN,
+               FM.FCLTS_NM
+		FROM   TAD_FM_FACILITIES_RENT_HIST FH,TAD_FM_FACILITIES_MANAGE FM
+		WHERE  HIST_TY ='D'
+		AND  FM.SYS_ID = #{sys_id}
+		AND    REG_ID = #{regId}
+		AND    REG_ID != HIST_USID
+		AND FH.FCLTS_SEQ=FM.FCLTS_SEQ
+    </select>
+    
+	<!-- 시설물 신청 내역조회(일별, 승인건만) -->
+    <select id="selectRentFcltsDateList" parameterType="map" resultType="egovMap">
+        SELECT FCLTS_RENT_SEQ,
+               FCLTS_SEQ,  
+               SUBSTRING(BGNDE FROM 1 FOR 4) || '년' as YEAR,   
+               BGNDE,               
+               ENDDE,
+               BGNDE_TIME,
+               ENDDE_TIME,
+               TO_CHAR(TO_TIMESTAMP(BGNDE || ' ' || BGNDE_TIME, 'YYYY/MM/DD HH24:MI:SS'), 'MM.DD(DDY) HH24') AS BGNDY,
+		       TO_CHAR(TO_TIMESTAMP(ENDDE || ' ' || ENDDE_TIME, 'YYYY/MM/DD HH24:MI:SS'), 'MM.DD(DDY) HH24') AS ENDDY,               
+               SYS_ID,
+               CONFM_AT,
+               RENT_TITLE, 
+               SUBSTRING(RENT_TITLE FROM 1 FOR 1) || '**' AS RENT_NM,             
+               RENT_CN
+         FROM  TAD_FM_FACILITIES_RENT
+        WHERE  FCLTS_SEQ = #{fclts_seq}::numeric
+          AND  SYS_ID = #{sys_id}
+		  AND  #{sch_date} between BGNDE and ENDDE
+		  AND  USE_AT='Y'
+		  ORDER BY BGNDE_TIME,FCLTS_RENT_SEQ
+    </select> 
+
+
+	<select id="selectSchdulList" parameterType="map" resultType="egovMap">
+			SELECT FCLTS_SCHDUL_SEQ,
+		       FCLTS_SEQ,
+		       FCLTS_SCHDUL_NM,
+		       FCLTS_SCHDUL_TY,
+		       BGNDE,
+		       ENDDE
+			FROM   TAD_FM_FACILITIES_SCHDUL
+		WHERE  FCLTS_SEQ=#{fclts_seq}::numeric
+		AND  #{sch_date} BETWEEN BGNDE AND ENDDE 
+ </select> 
+	<!-- 시설물 신청건수 조회   
+    <select id="selectRentFcltsCnt" parameterType="map" resultType="java.lang.Integer">     
+	   SELECT  COUNT(FCLTS_RENT_SEQ) AS CNT
+		 FROM  TAD_FM_FACILITIES_RENT
+        WHERE  FCLTS_SEQ = #{fclts_seq}
+          AND  SYS_ID = #{sys_id}
+		  AND  #{sch_date} between BGNDE and ENDDE
+		  AND  CONFM_AT = 'Y'
+		  AND  REG_ID = #{regId} 	 
+    </select> -->
+    		   
+	<!-- 시설물 신청건수 조회 -->     
+    <select id="selectRentFcltsCnt" parameterType="map" resultType="java.lang.Integer">     
+	   SELECT  COUNT(FCLTS_RENT_SEQ) AS CNT
+		 FROM  TAD_FM_FACILITIES_RENT
+        WHERE  FCLTS_SEQ = #{fclts_seq}::numeric
+          AND  SYS_ID = #{sys_id}
+		  AND  TO_CHAR(REG_DT,'YYYYMMDD') = TO_CHAR(CURRENT_TIMESTAMP,'YYYYMMDD')
+		  AND  CONFM_AT = 'Y'
+		  AND  REG_ID = #{regId} 	 
+    </select> 		   
+     
+     <select id="selectRentList" parameterType="map" resultType="int">
+     SELECT count(*)
+	 FROM   TAD_FM_FACILITIES_RENT
+	 WHERE  BGNDE= #{bgnde}
+	  <![CDATA[ AND    #{bgndeTime} <  ENDDE_TIME  AND  #{enddeTime} > BGNDE_TIME ]]>
+	 AND  FCLTS_SEQ = #{fclts_seq}::numeric
+	 AND SYS_ID=#{sys_id}
+	 AND USE_AT ='Y'
+	 </select>
+ 
+     
+     
+     
+	<!-- 시설물사용신청 가능시간 조회 -->
+    <select id="selectRentFcltsTimeList" parameterType="map" resultType="egovMap">
+		<![CDATA[        
+			SELECT lpad(TIME,2,'0') as TIME,
+			    (SELECT COUNT(*) 
+			       FROM TAD_FM_FACILITIES_RENT 
+			      WHERE SYS_ID = #{sys_id} 
+			        AND CONFM_AT = 'Y' 
+			        AND FCLTS_SEQ = #{fclts_seq}::numeric
+			        AND #{sch_date} BETWEEN BGNDE AND ENDDE
+			        AND lpad(TIME+1,2,'0') || '00:00' BETWEEN BGNDE_TIME AND ENDDE_TIME) AS CHK
+			FROM (
+			SELECT 
+			    CASE WHEN FCLTS_SCHDUL_TY = 'H' THEN HLDY_BGNTM 
+			         ELSE WKDY_BGNTM END +LEVEL-1 AS TIME
+			FROM 
+			    (SELECT WKDY_BGNTM, WKDY_ENDTM, HLDY_BGNTM,HLDY_ENDTM, 
+			            COALESCE((SELECT FCLTS_SCHDUL_TY FROM 
+		]]>			        
+			<if test='basicHldyAt != "Y"'> TAD_FM_FACILITIES_SCHDUL B</if>
+			<if test='basicHldyAt == "Y"'>	
+				<include refid="rf_common_basichldy_sql" />
+			</if>			        
+		<![CDATA[ 
+                WHERE #{sch_date} BETWEEN B.BGNDE AND B.ENDDE 
+                  AND B.FCLTS_SEQ = #{fclts_seq}::numeric and rownum = '1'),'D') AS FCLTS_SCHDUL_TY
+			    FROM TAD_FM_FACILITIES_MANAGE A
+			    WHERE FCLTS_SEQ = cast(#{fclts_seq} as numeric)) B
+				    WHERE 
+		        		FCLTS_SCHDUL_TY = 'H' 
+						CONNECT BY HLDY_BGNTM + LEVEL-1 <= HLDY_ENDTM   
+			UNION ALL 
+		]]>   
+					SELECT 
+			    CASE WHEN FCLTS_SCHDUL_TY = 'H' THEN HLDY_BGNTM 
+			         ELSE WKDY_BGNTM END +LEVEL-1 AS TIME
+			FROM 
+			    (SELECT WKDY_BGNTM, WKDY_ENDTM, HLDY_BGNTM,HLDY_ENDTM, 
+			            COALESCE((SELECT FCLTS_SCHDUL_TY FROM 
+			<if test='basicHldyAt != "Y"'> TAD_FM_FACILITIES_SCHDUL B</if>
+			<if test='basicHldyAt == "Y"'>	
+				<include refid="rf_common_basichldy_sql" />
+			</if>			        
+		<![CDATA[ 
+			                  WHERE #{sch_date} BETWEEN B.BGNDE AND B.ENDDE 
+			                    AND B.FCLTS_SEQ = #{fclts_seq}::numeric and rownum = '1'),'D') AS FCLTS_SCHDUL_TY
+			    FROM TAD_FM_FACILITIES_MANAGE A
+			    WHERE FCLTS_SEQ = #{fclts_seq}) B
+				    WHERE 
+		        		FCLTS_SCHDUL_TY != 'H' 
+						CONNECT BY WKDY_BGNTM + LEVEL-1 <= WKDY_ENDTM   
+			) 
+		]]>   
+    </select>    
+    
+	<!--예약정보 입력 -->
+	<insert id="insertRentFcltsInfo" parameterType="map" >
+		INSERT INTO TAD_FM_FACILITIES_RENT (
+			FCLTS_RENT_SEQ,
+			FCLTS_SEQ,	
+			BGNDE,
+			ENDDE,
+			BGNDE_TIME,
+			ENDDE_TIME,
+			SYS_ID,
+			CONFM_AT,
+			RENT_TITLE,
+			REG_ID,
+			REG_NM,
+			REG_IP,
+			REG_DT,
+			RENT_CN,
+			RENT_DEPT,
+			RENT_RM,
+			RENT_NMPR,
+			USE_AT
+			
+		) VALUES (
+			CAST(#{fclts_rent_seq} AS NUMERIC),
+			cast(#{fclts_seq} as numeric),	
+			#{bgnde},
+			#{endde},
+			#{bgndeTime},
+			#{enddeTime},
+			#{sys_id},
+			#{confmAt},
+			#{rentTitle},
+			#{regId},
+			#{regNm},
+			#{regIp},
+			CURRENT_TIMESTAMP,  	
+			#{rentCn},
+			#{rentDept},
+			#{rentRm},
+			CAST(#{rentNmpr} AS NUMERIC),
+			'Y'
+			
+		)
+	</insert>
+	
+	<!--신청내역 수정 -->
+    <update id="updateRentFcltsInfo" parameterType ="map">
+		UPDATE TAD_FM_FACILITIES_RENT	
+		   SET 
+			BGNDE = #{bgnde},
+			ENDDE = #{bgnde},
+			BGNDE_TIME = #{bgndeTime},
+			ENDDE_TIME= #{enddeTime},
+			RENT_CN = #{rentCn},
+			RENT_DEPT = #{rentDept},
+			RENT_RM = #{rentRm},
+			RENT_NMPR = CAST(#{rentNmpr} AS NUMERIC)
+		 WHERE  FCLTS_RENT_SEQ	= CAST(#{fclts_rent_seq} AS NUMERIC)
+	</update>
+	
+	 <update id="updateRentConfm" parameterType ="map">
+		UPDATE TAD_FM_FACILITIES_RENT	
+		   SET CONFM_AT = #{confmAt}
+		 WHERE  FCLTS_RENT_SEQ	= CAST(#{fclts_rent_seq} AS NUMERIC)
+	</update>
+	
+	
+	<select id="insertRentHist" parameterType="map" >
+	INSERT INTO TAD_FM_FACILITIES_RENT_HIST
+	(
+		 FCLTS_RENT_SEQ
+		,FCLTS_SEQ
+		,BGNDE
+		,ENDDE
+		,BGNDE_TIME
+		,ENDDE_TIME
+		,SYS_ID
+		,CONFM_AT
+		,RENT_TITLE
+        ,REG_ID
+        ,REG_NM
+        ,REG_IP
+        ,REG_DT
+        ,RENT_CN
+        ,RENT_DEPT
+        ,RENT_RM
+        ,RENT_NMPR
+        ,USE_AT
+        ,HIST_SN
+		,HIST_GROUP_SN
+		,HIST_USID
+		,HIST_USNM
+		,HIST_USIP
+		,HIST_DATE
+		,HIST_TY
+		
+	)
+    SELECT 	
+		 A.*
+		,nextval('hist_seq')
+		,nextval('seq_hist_group_seq')
+		,#{histUsid}
+		,#{histUsnm}
+		,#{histUsip}
+		,CURRENT_TIMESTAMP
+		,#{histTy}
+        FROM TAD_FM_FACILITIES_RENT A
+        WHERE FCLTS_RENT_SEQ = CAST(#{fclts_rent_seq} AS NUMERIC)
+	</select>
+	
+	<!-- 예약내역 삭제-->
+	<update id="deleteRentFcltsInfo" parameterType="map" >
+		UPDATE TAD_FM_FACILITIES_RENT SET USE_AT='N'
+		 WHERE  FCLTS_RENT_SEQ    = CAST(#{fclts_rent_seq} AS NUMERIC)                  	      
+	</update>
+	
+	<!-- /////////////-->	
+	<!-- 관리자 쿼리 START-->
+	<!-- /////////////-->	
+	
+	<delete id="deleteFcltsInfo" parameterType="map" >
+		DELETE 
+		  FROM  TAD_FM_FACILITIES_MANAGE
+		 WHERE  FCLTS_SEQ    = #{fclts_seq}::numeric                 	      
+	</delete>
+
+	<sql id="selectFcltsList" >
+        SELECT FCLTS_SEQ,
+			   FCLTS_NM,	
+			   WKDY_BGNTM,
+			   WKDY_ENDTM,
+			   SYS_ID,
+               REQST_DAY,
+               REQST_AUTHOR,
+               ACEPTNC_NMPR,
+               FCLTS_IMG
+         FROM  TAD_FM_FACILITIES_MANAGE 
+		WHERE  SYS_ID	= #{sys_id}
+			<if test="@MybatisUtils@isNotEmpty(srchTxtCntnts)">
+		AND FCLTS_NM like '%' ||#{srchTxtCntnts}|| '%'
+			</if>
+		ORDER BY FCLTS_SEQ
+    </sql>
+    
+    <select id="selectFcltsList" parameterType="map" resultType="egovMap">
+		<include refid="selectFcltsList"/>
+	</select>
+    
+    <!--  시스템 페이징 -->
+	<select id="selectFcltsListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS rsn
+	       		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectFcltsList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+    
+    
+    <sql id="selectFcltsSchdulList" >
+	    SELECT	FCLTS_SCHDUL_SEQ,
+	      		FCLTS_SEQ,
+			    FCLTS_SCHDUL_NM,
+	       		FCLTS_SCHDUL_TY,
+	       		BGNDE,
+	       		ENDDE
+		FROM   TAD_FM_FACILITIES_SCHDUL 
+		WHERE FCLTS_SEQ = #{fclts_seq}::numeric
+		<if test="@MybatisUtils@isNotEmpty(srchTxtCntnts)">
+		AND FCLTS_SCHDUL_NM like '%' ||#{srchTxtCntnts}|| '%'
+		</if>
+		 <if test="@MybatisUtils@isNotEmpty(beginDt)">
+		AND (BGNDE::date between to_date(#{beginDt}, 'yyyy/mm/dd') AND to_date(#{endDt}, 'yyyy/mm/dd')
+           		OR ENDDE::date between to_date(#{beginDt}, 'yyyy/mm/dd') and to_date(#{endDt}, 'yyyy/mm/dd')
+	           	OR to_date(#{beginDt}, 'yyyy/mm/dd') between BGNDE::date and ENDDE::date
+	           	OR to_date(#{endDt}, 'yyyy/mm/dd') between BGNDE::date and ENDDE::date)
+	    </if>
+		ORDER BY FCLTS_SCHDUL_SEQ
+    </sql>
+    
+    <select id="selectFcltsSchdulList" parameterType="map" resultType="egovMap">
+		<include refid="selectFcltsSchdulList"/>
+	</select>
+    
+    <!--  시스템 페이징 -->
+	<select id="selectFcltsSchdulListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS rsn
+	       		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectFcltsSchdulList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+    
+    
+    
+    
+   	<select id="selectFcltsSchedulList" parameterType="map" resultType="egovMap">
+        SELECT 	FCLTS_SCHDUL_SEQ,
+        		FCLTS_SEQ,	 
+			    FCLTS_SCHDUL_NM,
+			    FCLTS_SCHDUL_TY,
+			    BGNDE,
+			    ENDDE,
+			    CASE WHEN FCLTS_SCHDUL_TY = 'H' THEN '#9b9ca0'
+		             WHEN FCLTS_SCHDUL_TY = 'I' THEN '#f30'            
+		             ELSE '#014f9a'		             
+		       END AS COLOR,
+		       HLDY_GBN
+         FROM			        
+			<if test='basicHldyAt != "Y"'> (SELECT B.* , 'SCHDUL' AS HLDY_GBN FROM TAD_FM_FACILITIES_SCHDUL B)</if>
+			<if test='basicHldyAt == "Y"'>	
+				<include refid="rf_common_basichldy_sql" />
+			</if>		        
+		WHERE  FCLTS_SEQ	= #{fclts_seq}::numeric
+		<!--<if test="@MybatisUtils@isNotEmpty(beginDt)">
+		   <![CDATA[  AND  BGNDE >=  #{beginDt}	]]>
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(beginDt)">
+		    <![CDATA[ AND  ENDDE <=  #{endDt}	]]>
+	    </if>
+	    -->
+		<if test="@MybatisUtils@isNotEmpty(sch_month)">
+          AND (
+          		to_char(TO_date(BGNDE,'YYYY/MM/DD'),'YYYY/MM') between to_char(add_months(to_date(#{sch_month},'YYYY/MM'),-1),'YYYY/MM') and to_char(add_months(to_date(#{sch_month},'YYYY/MM'),1),'YYYY/MM')    	 
+          	 OR to_char(TO_date(ENDDE,'YYYY/MM/DD'),'YYYY/MM') between to_char(add_months(to_date(#{sch_month},'YYYY/MM'),-1),'YYYY/MM') and to_char(add_months(to_date(#{sch_month},'YYYY/MM'),1),'YYYY/MM')    	 
+          )		
+		</if>
+    </select>
+    
+	<select id="selectRentFcltsManageList" parameterType="map" resultType="egovMap">
+		<![CDATA[
+			SELECT 
+                    BGNDE AS BGNDE,
+                    BGNDE AS ENDDE,
+                    '00:00:01' AS BGNDE_TIME,
+                    '24:00:00' AS ENDDE_TIME,
+                    '' AS RENT_CN,                   
+                    CASE WHEN MAX(FCLTS_SCHDUL_TY) = 'H'
+                         THEN
+                            CASE WHEN SUM(MIN_DIFF) >= 840 THEN '예약종료' 
+                                 WHEN SUM(MIN_DIFF) < 840 THEN '예약가능'
+                                 ELSE '' 
+                            END 
+                         WHEN MAX(FCLTS_SCHDUL_TY) = 'I' THEN '휴관'            
+                         ELSE 
+			                CASE WHEN SUM(CASE WHEN SUBSTR(ENDDE_TIME,1,2) <= '17' THEN 0
+			                                   WHEN SUBSTR(BGNDE_TIME,1,2) < '17' AND SUBSTR(ENDDE_TIME,1,2) > '17' THEN MIN_DIFF-((TO_DATE(BGNDE||' '||'17:00:00','YYYY/MM/DD HH24:MI:SS')-TO_DATE(BGNDE||' '||BGNDE_TIME,'YYYY/MM/DD HH24:MI:SS'))*24*60)
+			                                   ELSE MIN_DIFF END) >= 240 THEN '예약종료' 
+			                     WHEN SUM(CASE WHEN SUBSTR(ENDDE_TIME,1,2) <= '17' THEN 0
+			                                   WHEN SUBSTR(BGNDE_TIME,1,2) < '17' AND SUBSTR(ENDDE_TIME,1,2) > '17' THEN MIN_DIFF-((TO_DATE(BGNDE||' '||'17:00:00','YYYY/MM/DD HH24:MI:SS')-TO_DATE(BGNDE||' '||BGNDE_TIME,'YYYY/MM/DD HH24:MI:SS'))*24*60)
+			                                   ELSE MIN_DIFF END) < 240 THEN '예약가능'
+			                     ELSE '' 
+			                END
+			        END AS RENT_TITLE,
+                    SYS_ID,
+                    MAX(FCLTS_SEQ) AS FCLTS_SEQ,
+                    'N' as ALLDAY_AT,                         
+                    CASE WHEN MAX(FCLTS_SCHDUL_TY) = 'H'
+                         THEN
+                            CASE WHEN SUM(MIN_DIFF) >= 840 THEN '#9b9ca0' 
+                                 WHEN SUM(MIN_DIFF) < 840 THEN '#014f9a'
+                                 ELSE '' 
+                            END 
+                         WHEN MAX(FCLTS_SCHDUL_TY) = 'I' THEN '#f30'            
+                         ELSE 
+                            CASE WHEN SUM(MIN_DIFF) >= 240 THEN '#9b9ca0' 
+                                 WHEN SUM(MIN_DIFF) < 240 THEN '#014f9a'
+                                 ELSE '' 
+                            END                         
+                    END AS COLOR,
+                    RENT_TY,
+                    MAX(FCLTS_SCHDUL_TY) as FCLTS_SCHDUL_TY
+            FROM( 
+                SELECT FCLTS_RENT_SEQ,
+                    FCLTS_SEQ,    
+                    BGNDE,
+                    ENDDE,
+                    BGNDE_TIME,
+                    ENDDE_TIME,
+                    SYS_ID,
+                    CONFM_AT,
+                    DEPT,
+                    TLPHON,
+                    MOBLPHON,
+                    RENT_TITLE,
+                    COLOR,
+                    RENT_TY,     
+                    RENT_CN,
+                    RENT_ADIT_CN1,
+                    RENT_ADIT_CN2,
+                    RENT_ADIT_CN3,
+                    RENT_ADIT_CN4,
+                    RENT_ADIT_CN5,
+                      (  
+                        TO_DATE(ENDDE ||' '|| ENDDE_TIME, 'yyyy/mm/dd hh24:mi:ss')
+                        - TO_DATE(BGNDE ||' '|| BGNDE_TIME, 'yyyy/mm/dd hh24:mi:ss')
+                      ) * 24 * 60
+                      AS MIN_DIFF,
+                    (SELECT FCLTS_SCHDUL_TY FROM TAD_FM_FACILITIES_SCHDUL B 
+                      WHERE A.BGNDE BETWEEN B.BGNDE AND B.ENDDE 
+                        AND B.FCLTS_SEQ = #{fclts_seq}::numeric) AS FCLTS_SCHDUL_TY          
+                 FROM TAD_FM_FACILITIES_RENT A
+                 WHERE A.SYS_ID = #{sys_id} AND A.CONFM_AT = 'Y'
+		]]>
+		<if test="@MybatisUtils@isNotEmpty(sch_month)">
+          AND (
+          		to_char(TO_date(BGNDE,'YYYY/MM/DD'),'YYYY/MM') between to_char(add_months(to_date(#{sch_month},'YYYY/MM'),-1),'YYYY/MM') and to_char(add_months(to_date(#{sch_month},'YYYY/MM'),1),'YYYY/MM')    	 
+          	 OR to_char(TO_date(ENDDE,'YYYY/MM/DD'),'YYYY/MM') between to_char(add_months(to_date(#{sch_month},'YYYY/MM'),-1),'YYYY/MM') and to_char(add_months(to_date(#{sch_month},'YYYY/MM'),1),'YYYY/MM')    	 
+          )		
+		</if>
+		<![CDATA[		                 
+                   )                   
+          GROUP BY SYS_ID, RENT_TY, BGNDE
+          ORDER BY BGNDE ASC 
+		]]>
+	</select>    
+        
+	<select id="selectSchdulInfo" parameterType="map" resultType="egovMap">
+        SELECT 	FCLTS_SCHDUL_SEQ,
+        		FCLTS_SEQ,	 
+			    FCLTS_SCHDUL_NM,
+			    FCLTS_SCHDUL_TY,
+			    BGNDE,
+			    ENDDE
+         FROM  TAD_FM_FACILITIES_SCHDUL
+		WHERE  FCLTS_SCHDUL_SEQ	= #{fclts_schdul_seq}::numeric
+    </select>
+    
+	<!-- 시설일정 입력 -->
+	<insert id="insertFcltsSchedulInfo" parameterType="map" >	
+	insert into TAD_FM_FACILITIES_SCHDUL
+	(
+	     FCLTS_SCHDUL_SEQ
+		,FCLTS_SEQ	 
+	    ,FCLTS_SCHDUL_NM
+	    ,FCLTS_SCHDUL_TY
+	    ,BGNDE
+	    ,ENDDE
+	) VALUES (
+	    nextval('seq_fclts_schdul_sn')
+		,cast(#{fclts_seq} as numeric)
+	    ,#{fclts_schdul_nm}
+	    ,#{fclts_schdul_ty}
+	    ,#{bgnde}
+	    ,#{endde}
+	)
+	</insert>
+
+	 <!--일정 수정 -->
+	<update id="updateFcltsSchedulInfo" parameterType ="map">
+		UPDATE TAD_FM_FACILITIES_SCHDUL	
+		   SET  
+			    FCLTS_SCHDUL_NM 	= #{fclts_schdul_nm}
+			   ,FCLTS_SCHDUL_TY 	= #{fclts_schdul_ty}
+			   ,BGNDE 				= #{bgnde}
+			   ,ENDDE 				= #{endde}
+		 WHERE  FCLTS_SCHDUL_SEQ	= #{fclts_schdul_seq}::numeric
+	</update>
+	
+	<!-- 일정 삭제-->
+	<delete id="deleteFcltsSchedulInfo" parameterType="map" >
+		DELETE 
+		  FROM  TAD_FM_FACILITIES_SCHDUL
+		 WHERE  FCLTS_SCHDUL_SEQ = #{fclts_schdul_seq}::numeric          	   
+	</delete>	
+	
+	<!-- 시설물 신청 내역조회 -->
+    <select id="selectRentManageList" parameterType="map" resultType="egovMap">
+        SELECT FCLTS_RENT_SEQ,
+               FCLTS_SEQ,  
+               SUBSTR(BGNDE,1,4) || '년' as YEAR,   
+               BGNDE,               
+               ENDDE,
+               BGNDE_TIME,
+               ENDDE_TIME,
+               TO_CHAR(TO_DATE(BGNDE || ' ' || BGNDE_TIME,'YYYY/MM/DD hh24:mi:ss'),'MM.DD(dy) hh24', 'NLS_DATE_LANGUAGE=KOREAN') as BGNDY,
+               TO_CHAR(TO_DATE(ENDDE || ' ' || ENDDE_TIME,'YYYY/MM/DD hh24:mi:ss'),'MM.DD(dy) hh24', 'NLS_DATE_LANGUAGE=KOREAN') as ENDDY,               
+               SYS_ID,
+               CONFM_AT,
+               DECODE(CONFM_AT,'Y','승인','미승인') as CONFM_AT_NM,
+               RENT_TITLE AS RENT_NM,             
+               RENT_CN
+<!--                (SELECT FCLTS_NM FROM TAD_FM_FACILITIES_MANAGE WHERE FCLTS_SEQ =#{fclts_seq}) AS FCLTS_NM -->
+         FROM  TAD_FM_FACILITIES_RENT
+        WHERE  FCLTS_SEQ = #{fclts_seq}::numeric
+          AND  SYS_ID = #{sys_id}
+		<if test="@MybatisUtils@isNotEmpty(beginDt)">
+		   <![CDATA[  AND  BGNDE >=  #{beginDt}	]]>
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(beginDt)">
+		    <![CDATA[ AND  ENDDE <=  #{endDt}	]]>
+	    </if> 
+   		<if test="@MybatisUtils@isNotEmpty(sch_confm_at)">
+			 AND  CONFM_AT =  #{sch_confm_at}
+	    </if>     
+	  ORDER BY BGNDE ASC, BGNDE_TIME ASC	    
+    </select>	
+
+	<!-- 시설물 신청 내역조회(일별) -->
+    <select id="ajaxRentManageDateList" parameterType="map" resultType="egovMap">
+        SELECT FCLTS_RENT_SEQ,
+               FCLTS_SEQ,  
+               SUBSTR(BGNDE,1,4) || '년' as YEAR,   
+               BGNDE,               
+               ENDDE,
+               BGNDE_TIME,
+               ENDDE_TIME,
+               TO_CHAR(TO_DATE(BGNDE || ' ' || BGNDE_TIME,'YYYY/MM/DD hh24:mi:ss'),'MM.DD(dy) hh24', 'NLS_DATE_LANGUAGE=KOREAN') as BGNDY,
+               TO_CHAR(TO_DATE(ENDDE || ' ' || ENDDE_TIME,'YYYY/MM/DD hh24:mi:ss'),'MM.DD(dy) hh24', 'NLS_DATE_LANGUAGE=KOREAN') as ENDDY,               
+               SYS_ID,
+               CONFM_AT,
+               DECODE(CONFM_AT,'Y','승인','미승인') as CONFM_AT_NM,
+               DEPT,
+               TLPHON,
+               MOBLPHON,
+               RENT_TITLE AS RENT_NM,             
+               RENT_CN
+         FROM  TAD_FM_FACILITIES_RENT
+        WHERE  FCLTS_SEQ = #{fclts_seq}::numeric
+          AND  SYS_ID = #{sys_id}
+		  AND  #{sch_date} between BGNDE and ENDDE
+	  ORDER BY BGNDE ASC, BGNDE_TIME ASC	    
+    </select>	
+    
+    
+    	 <!--  시스템 리스트 sql -->
+	<sql id="selectRentFcltsSmList">
+		SELECT IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,IT.INSTT_GRAD
+	          ,SM.SYS_ID
+			  ,SM.SYS_NM 
+			  ,SM.SYS_TY 
+			  ,rank() OVER (ORDER BY IT.INSTT_CODE DESC, IT.INSTT_LEVEL) as rank
+			  ,CASE WHEN SS.SYS_ID IS NOT NULL THEN 1 ELSE 0 END AS UPLOAD_CNT  
+			  ,CMMN_DETAIL_CODE_NM AS TYNAME                                                      
+			  FROM TAP_IM_INSTT_MANAGE IT,  TAP_CD_CMMNCODE_DETAIL CD, TAP_SM_SYS_MANAGE SM 
+			  	LEFT OUTER JOIN TAP_SS_SCHUL_SONG SS 
+			  	ON SS.SYS_ID = SM.SYS_ID
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND CMMN_CODE='sysTy' and CMMN_DETAIL_CODE = SM.SYS_TY
+			  AND SM.SYS_STTUS = 'O'
+			  AND CD.USE_AT = 'Y'
+	         AND SM.SYS_ID NOT IN ('apple')
+	        
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysId)">
+		      AND   SM.SYS_ID = #{sysId}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(syrentFcltsSmInfoy)">
+		      AND   SM.SYS_TY = #{syrentFcltsSmInfoy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_ID like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(uploadCom)">
+		       AND  CASE WHEN SS.SYS_ID IS NOT NULL THEN 1 ELSE 0 END = #{uploadCom}
+		    </if>
+			 
+			 ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+
+	<!--  시스템 리스트 -->
+	<select id="selectRentFcltsSmList" parameterType="map" resultType="egovMap">
+		<include refid="selectRentFcltsSmList"/>
+	</select>
+	
+	<!--  시스템 페이징 -->
+	<select id="selectRentFcltsSmListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS rsn
+	       		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectRentFcltsSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	<!--  시스템 페이징 카운트 -->
+	<select id="selectRentFcltsSmListPagingCount" parameterType="map" resultType="int">
+		SELECT 
+			COUNT(*)
+			FROM TAP_IM_INSTT_MANAGE IT,  TAP_CD_CMMNCODE_DETAIL CD, TAP_SM_SYS_MANAGE SM 
+			  	LEFT OUTER JOIN TAP_SS_SCHUL_SONG SS 
+			  	ON SS.SYS_ID = SM.SYS_ID
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND CMMN_CODE='sysTy' and CMMN_DETAIL_CODE = SM.SYS_TY
+			  AND SM.SYS_STTUS = 'O'
+			  AND CD.USE_AT = 'Y'
+	         AND SM.SYS_ID NOT IN ('apple')
+	        
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+		    
+		    <if test="@MybatisUtils@isNotEmpty(uploadCom)">
+		       AND  CASE WHEN SS.SYS_ID IS NOT NULL THEN 1 ELSE 0 END = #{uploadCom}
+		    </if>
+	</select>
+	
+	<select id="selectFcltsInfo" parameterType="map" resultType="egovMap">
+       SELECT  FM.FCLTS_SEQ,
+			   FM.FCLTS_NM,	
+			   FM.WKDY_BGNTM,
+			   FM.WKDY_ENDTM,
+			   FM.SYS_ID,
+               FM.REQST_DAY,
+               FM.REQST_AUTHOR,
+               FM.ACEPTNC_NMPR,
+               FM.FCLTS_IMG,
+               TF.ORIGNL_FILE_NM,
+               TF.FILE_STRE_COURS AS FILE_PATH
+         FROM TAD_FM_FACILITIES_MANAGE FM
+		 LEFT JOIN TSA_ATCH_FILE_DETAIL TF ON TF.FILE_ID = FM.FCLTS_IMG
+		WHERE SYS_ID	= #{sys_id}
+		  AND FCLTS_SEQ = #{fclts_seq}::numeric
+    </select>
+    
+    <update id="deleteImgFile" parameterType="map" >
+      UPDATE TAD_FM_FACILITIES_MANAGE SET FCLTS_IMG = ''
+	  WHERE  SYS_ID	= #{sys_id}
+	  AND    FCLTS_SEQ = #{fclts_seq}::numeric
+    </update>
+    
+    
+	
+	<insert id="insertFacilitiesManageInfo" parameterType="map" >
+	INSERT INTO TAD_FM_FACILITIES_MANAGE 
+	(
+		FCLTS_SEQ
+		,FCLTS_NM
+		,WKDY_BGNTM
+		,WKDY_ENDTM
+		,SYS_ID
+		,REQST_DAY
+		,REQST_AUTHOR
+		,FCLTS_IMG
+		,ACEPTNC_NMPR
+	)
+	VALUES
+	(
+		cast(#{fcltsSeq} as numeric)
+		,#{fclts_nm}
+		,#{wkdy_bgntm}
+		,#{wkdy_endtm}
+		,#{sys_id}
+		,#{reqstDay}
+		,#{reqstAuthor}
+		,#{imageId}
+		,cast(#{aceptncNmpr} as numeric)
+	)
+	
+	
+	
+	</insert>
+	<insert id="insertFacilitiesManageInfoHist" parameterType="map" >
+	INSERT INTO TAD_FM_FACILITIES_MANAGE_HIST
+	(
+		FCLTS_SEQ
+		,FCLTS_NM
+		,WKDY_BGNTM
+		,WKDY_ENDTM
+		,SYS_ID
+		,REQST_DAY
+		,REQST_AUTHOR
+		,FCLTS_IMG
+		,ACEPTNC_NMPR
+		,HIST_SN
+		,HIST_GROUP_SN
+		,HIST_USID
+		,HIST_USNM
+		,HIST_USIP
+		,HIST_DT
+		,HIST_TY
+	)
+	VALUES
+	(
+		cast(#{fcltsSeq} as numeric)
+		,#{fclts_nm}
+		,#{wkdy_bgntm}
+		,#{wkdy_endtm}
+		,#{sys_id}
+		,#{reqstDay}
+		,#{reqstAuthor}
+		,#{imageId}
+		,cast(#{aceptncNmpr} as numeric)
+		,nextval('hist_seq')
+		,nextval('seq_hist_group_seq')
+		,#{histUsid}
+		,#{histUsnm}
+		,#{histUsip}
+		,CURRENT_TIMESTAMP
+		,#{histTy}
+	)
+	</insert>
+	<update id="updateFacilitiesManageInfo" parameterType="map" >
+	UPDATE TAD_FM_FACILITIES_MANAGE
+	SET
+		 FCLTS_NM = #{fclts_nm}
+		,WKDY_BGNTM = #{wkdy_bgntm}
+		,WKDY_ENDTM = #{wkdy_endtm}
+		,SYS_ID = #{sys_id}
+		,REQST_DAY = #{reqstDay}
+		,REQST_AUTHOR = #{reqstAuthor}
+		,FCLTS_IMG  = #{imageId}
+		,ACEPTNC_NMPR = #{aceptncNmpr}::numeric
+	WHERE
+		FCLTS_SEQ = #{fclts_seq}::numeric
+	</update>
+	
+    <select id="selectYearRentfcltsList" parameterType="map" resultType="egovMap">
+    	<![CDATA[
+		    SELECT FCLTS_RENT_SEQ,
+	               FCLTS_SEQ,  
+	               SUBSTR(BGNDE,1,4) || '년' as YEAR,   
+	               BGNDE,               
+	               ENDDE,
+	               BGNDE_TIME,
+	               ENDDE_TIME,
+	               TO_CHAR(TO_DATE(BGNDE || ' ' || BGNDE_TIME,'YYYY/MM/DD hh24:mi:ss'),'MM.DD(dy) hh24', 'NLS_DATE_LANGUAGE=KOREAN') as BGNDY,
+	               TO_CHAR(TO_DATE(ENDDE || ' ' || ENDDE_TIME,'YYYY/MM/DD hh24:mi:ss'),'MM.DD(dy) hh24', 'NLS_DATE_LANGUAGE=KOREAN') as ENDDY,               
+	               SYS_ID,
+	               CONFM_AT,
+	               DECODE(CONFM_AT,'Y','승인','미승인') as CONFM_AT_NM,
+	               SUBSTR(RENT_TITLE,1,1) || LPAD('*',LENGTH(RENT_TITLE)-1,'*') AS RENT_NM,             
+	               RENT_CN
+           FROM    TAD_FM_FACILITIES_RENT
+          WHERE	   BGNDE >= CURRENT_TIMESTAMP-1
+          AND FCLTS_SEQ = #{fclts_seq}::numeric
+       ORDER BY    ENDDY DESC
+  	 	]]>
+<!--        ORDER BY    BGNDY ASC,ENDDE DESC -->
+    </select>
+	
+</mapper>

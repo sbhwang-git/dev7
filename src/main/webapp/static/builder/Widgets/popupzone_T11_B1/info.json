@@ -1,0 +1,58 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "팝업존",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "테두리 라운드 30",
+          "labelColor": "rgba((211, 242, 239, 1)",
+          "colors": {
+            "colorBackground": "rgba((211, 242, 239, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "테두리 라운드 15",
+          "labelColor": "rgba((211, 242, 239, 1)",
+          "colors": {
+            "colorBackground": "rgba((211, 242, 239, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "테두리 라운드 0",
+          "labelColor": "rgba((211, 242, 239, 1)",
+          "colors": {
+            "colorBackground": "rgba((211, 242, 239, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "테두리 라운드 20",
+          "labelColor": "rgba((211, 242, 239, 1)",
+          "colors": {
+            "colorBackground": "rgba((211, 242, 239, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "알림창"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "슬라이드 배경 색상"
+    }
+  ]
+}

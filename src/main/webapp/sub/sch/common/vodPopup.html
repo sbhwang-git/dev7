@@ -1,0 +1,25 @@
+<html lang="ko">
+ <head>
+  <title> UPLOAD </title>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <script language="javascript">
+	if(window.addEventListener) {
+		window.addEventListener ("message", receiveMessage, false);
+    }else{
+       if(window.attachEvent) {  
+          window.attachEvent("onmessage", receiveMessage);
+       }
+    }
+	function receiveMessage(event){
+
+		if(event.data) {
+		  opener.getData(event.data);
+		}
+	}
+  </script>
+ </head>
+ <body style="position:absolute; left:0px; top:0px; height:100%; width:100%; background-color:#ffffff; padding:0; margin:0; overflow-x:hidden; overflow-y:hidden;"oncontextmenu='return false' ondragstart='return false'>
+	<iframe id="testframe" title="미디어 업로드" src="https://vod.cne.go.kr/cms/ssl_upload_school.php?service_id=schools&school_code=003" width="665px" height="475px" frameborder="0" scrolling="no"marginwidth="0" marginheight="0">
+	</iframe>
+ </body>
+</html>

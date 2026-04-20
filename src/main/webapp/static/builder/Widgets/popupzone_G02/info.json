@@ -1,0 +1,32 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "팝업존",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "팝업존"
+    },
+    {
+      "type": "color",
+      "name": "colorCurrent",
+      "label": "현재 페이지 색상",
+      "default": "rgba(0, 133, 188, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorMoreBackground",
+      "label": "더보기 배경 색상",
+      "default": "rgba(217, 237, 245, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorMoreText",
+      "label": "더보기 텍스트 색상",
+      "default": "rgba(51, 51, 51, 1)"
+    }
+  ]
+}

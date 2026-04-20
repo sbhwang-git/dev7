@@ -1,0 +1,658 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_au_author">
+
+	<!-- 권한 시퀀스 획득 -->
+	<select id="selectSeqAuthorSn" resultType="string">
+        SELECT NEXTVAL ('SEQ_AUTHOR_SN')
+    </select>
+    
+    <!-- 사용자 권한 번호 조회 -->
+	<select id="selectAuthorMberSn" resultType="string">
+		SELECT NEXTVAL ('SEQ_AUTHOR_MBER_SN')
+	</select> 
+	
+    <!-- 그룹 권한 번호 조회 -->
+	<select id="selectGroupAuthorSn" resultType="string">
+		SELECT NEXTVAL ('SEQ_GROUP_AUTHOR_SN')
+	</select> 	   
+    
+    <!-- 권한리스트 조회  sql-->
+     <sql id="selectAuthorlist">
+        SELECT  
+            A.AUTHOR_SEQ,
+            A.AUTHOR_CODE,
+            A.AUTHOR_NM,
+            A.SYS_ID,
+            B.SYS_NM,
+            D.MENU_COURS
+        FROM  
+            TAP_AU_AUTHOR_MANAGE A
+            JOIN TAP_SM_SYS_MANAGE B ON A.SYS_ID = B.SYS_ID
+            JOIN (
+                SELECT 
+                    AUTHOR_CODE,
+                    AUTHOR_NM,
+                    SYS_ID,
+                    <!-- COALESCE(
+                        CASE 
+                            WHEN POSITION('(' IN AUTHOR_NM) > 0 AND POSITION(')' IN AUTHOR_NM) > POSITION('(' IN AUTHOR_NM)
+                            THEN SUBSTRING(
+                                AUTHOR_NM 
+                                FROM POSITION('(' IN AUTHOR_NM) + 1
+                                FOR POSITION(')' IN AUTHOR_NM) - POSITION('(' IN AUTHOR_NM) - 1
+                            )
+                            ELSE '0'
+                        END,
+                        '0'
+                    )::INTEGER AS BBS_ID -->
+                    COALESCE(
+					  CASE 
+					    WHEN AUTHOR_NM ~ '\\([0-9]+\\)' THEN 
+					      SUBSTRING(AUTHOR_NM FROM '\\(([0-9]+)\\)')
+					    ELSE '0'
+					  END,
+					  '0'
+					) AS BBS_ID
+                FROM TAP_AU_AUTHOR_MANAGE
+            ) C ON A.AUTHOR_CODE = C.AUTHOR_CODE AND A.SYS_ID = C.SYS_ID
+            LEFT JOIN TAP_BM_BBS_MANAGE D ON D.BBS_ID::TEXT = C.BBS_ID
+        WHERE (A.AUTHOR_CODE !=1 AND A.AUTHOR_CODE !=2)
+		   <if test="@MybatisUtils@isNotEmpty(sysId)">
+        	 AND  A.SYS_ID = #{sysId}
+       	   </if>
+		   <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+             AND  (B.SYS_NM like '%'||#{srchTxt}||'%' or A.AUTHOR_NM like '%'||#{srchTxt}||'%' or A.AUTHOR_SEQ::TEXT like '%'||#{srchTxt}||'%')    
+           </if>
+        ORDER BY  A.AUTHOR_CODE DESC
+     </sql>
+
+	<!-- 권한리스트 조회-->
+     <select id="selectAuthorlist" parameterType="map" resultType="egovMap">
+     	  <include refid="selectAuthorlist" /> 
+    </select>
+    
+     <!-- 권한리스트조회(페이징) -->
+    <select id="selectAuthorlistPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectAuthorlist" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 권한리스트조회 (페이징 전체 카운트) -->
+    <select id="selectAuthorlistPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM  TAP_AU_AUTHOR_MANAGE A, TAP_SM_SYS_MANAGE B 
+         WHERE  A.SYS_ID = B.SYS_ID
+		   <if test="@MybatisUtils@isNotEmpty(sysId)">
+           AND  A.SYS_ID = #{sysId}
+       	   </if>
+		   <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+           AND  (B.SYS_NM like '%'||#{srchTxt}||'%' or A.AUTHOR_NM like '%'||#{srchTxt}||'%' or A.AUTHOR_SEQ like '%'||#{srchTxt}||'%')    
+           </if>
+    </select>
+    
+	<!-- 권한리스트 조회-->
+    <select id="selectAuthorListForSys" parameterType="map" resultType="egovMap">
+		SELECT SYS_ID,
+		       AUTHOR_CODE,
+		       AUTHOR_NM,
+		       AUTHOR_SEQ
+		  FROM TAP_AU_AUTHOR_MANAGE
+		 WHERE SYS_ID = #{sysId}
+      ORDER BY AUTHOR_CODE
+    </select>   
+    
+    <!-- 권한 정보 조회-->
+     <select id="selectAuthorInfo" parameterType="map" resultType="egovMap">
+           SELECT  A.AUTHOR_SEQ, 
+           		   A.AUTHOR_CODE,
+           		   A.AUTHOR_NM,
+           		   A.SYS_ID,
+           		   B.SYS_NM
+           	<if test='authorCodeCk != "Y"'>	   
+           		   ,D.MENU_COURS
+           		   </if>
+             FROM  TAP_AU_AUTHOR_MANAGE A
+    			JOIN TAP_SM_SYS_MANAGE B ON A.SYS_ID = B.SYS_ID
+               <if test='authorCodeCk != "Y"'>
+				 JOIN (
+				        SELECT 
+				            AUTHOR_CODE,
+				            AUTHOR_NM,
+				            SYS_ID,
+				            COALESCE(
+				                CASE 
+				                    WHEN POSITION('(' IN AUTHOR_NM) > 0 AND POSITION(')' IN AUTHOR_NM) > POSITION('(' IN AUTHOR_NM)
+				                    THEN SUBSTRING(
+				                        AUTHOR_NM 
+				                        FROM POSITION('(' IN AUTHOR_NM) + 1
+				                        FOR POSITION(')' IN AUTHOR_NM) - POSITION('(' IN AUTHOR_NM) - 1
+				                    )
+				                    ELSE '0'
+				                END,
+				                '0'
+				            ) AS BBS_ID 
+				        FROM TAP_AU_AUTHOR_MANAGE
+				    ) C 
+              ON A.AUTHOR_CODE = C.AUTHOR_CODE
+    			LEFT OUTER JOIN TAP_BM_BBS_MANAGE D ON D.BBS_ID = C.BBS_ID::INTEGER
+              </if>
+              WHERE  A.AUTHOR_CODE = #{authorCode} ::INTEGER
+		      AND  A.SYS_ID = #{sysId} 
+     </select>
+
+     <!-- 권한명 중복체크-->
+     <select id="selectAuthorNmInfo" parameterType="map" resultType="egovMap">
+           SELECT  COUNT(*) AS AUTHOR_CNT
+             FROM  TAP_AU_AUTHOR_MANAGE
+            WHERE  AUTHOR_NM = #{authorNm}
+              AND  SYS_ID = #{sysId} 		  
+     </select>
+     
+     <!-- 권한명 수정-->
+     <update id="updateAuthorInfo" parameterType ="map">
+		   UPDATE  TAP_AU_AUTHOR_MANAGE	
+			  SET  AUTHOR_NM  = #{authorNm}
+			         ,SYS_ID  = #{sysId}
+			WHERE  AUTHOR_SEQ = #{authorSeq} 
+	</update>	
+	
+	<!-- 권한 등록-->
+	<insert id="insertAuthorInfo" parameterType="map" >
+           INSERT INTO TAP_AU_AUTHOR_MANAGE (
+			   AUTHOR_SEQ
+			  ,AUTHOR_CODE  
+			  ,AUTHOR_NM
+			  ,SYS_ID          
+			  
+      	   )VALUES(
+			   NEXTVAL('SEQ_AUTHOR_SN')
+			  ,NEXTVAL('SEQ_AUTHOR_SN')
+			  ,#{authorNm}
+			  ,#{sysId}         
+          	 )
+     </insert> 
+     
+    <!-- 게시판 권한 등록-->
+	<insert id="insertBbsAuthorInfo" parameterType="map" >
+           INSERT INTO TAP_AU_AUTHOR_MANAGE (
+			   AUTHOR_SEQ
+			  ,AUTHOR_CODE  
+			  ,AUTHOR_NM
+			  ,SYS_ID   
+			         
+      	    )VALUES(
+			   #{authorSn}::NUMERIC
+			  ,#{authorSn}::NUMERIC
+			  ,#{authorNm}
+			  ,#{sysId}         
+          	 )
+     </insert>  
+     
+     <!-- 권한삭제-->
+     <delete id="deleteAuthorInfo" parameterType="map" >
+           DELETE 
+             FROM TAP_AU_AUTHOR_MANAGE 
+            WHERE AUTHOR_SEQ = #{authorSeq} ::NUMERIC
+     </delete>
+     
+     <!-- 권한 삭제 시 회원에게 부여된 권한 삭제-->
+     <delete id="deleteMberAuthorInfo" parameterType="map" >
+           DELETE
+             FROM TAP_AU_AUTHOR_MBER 
+            WHERE AUTHOR_CODE = #{authorCode}
+     </delete>
+     
+     <!-- 권한 삭제 시 그룹에게 부여된 권한 삭제-->
+     <delete id="deleteGroupAuthorInfo" parameterType="map" >
+           DELETE 
+             FROM TAP_GR_GROUP_AUTHOR 
+            WHERE AUTHOR_CODE = #{authorCode}
+     </delete>
+	
+<!--사용자 권한 관리 -->	
+    <!-- 사용자 관리자 권한 조회 -->
+	 <select id="selectAuthorMngrInfo" parameterType="map" resultType="egovMap">
+     	  SELECT  AUTHOR_CODE
+            FROM  TAP_AU_AUTHOR_MBER
+           WHERE  MBER_ID = #{mberId}    
+             AND  AUTHOR_CODE = '1'
+    </select>
+    
+    <!-- 사용자 관리 : 사용자에게 부여된 권한 조회 -->
+	 <select id="selectAuthorMberList" parameterType="map" resultType="egovMap">
+		SELECT 
+		    A.AUTHOR_MBER_SEQ,
+		    A.AUTHOR_CODE,
+		    B.AUTHOR_NM,
+		    B.SYS_ID,
+		    C.MENU_COURS
+		FROM 
+		    TAP_AU_AUTHOR_MBER A
+		JOIN 
+		    TAP_AU_AUTHOR_MANAGE B 
+		    ON A.AUTHOR_CODE = B.AUTHOR_CODE AND A.SYS_ID = B.SYS_ID
+		JOIN (
+		    SELECT 
+		        AUTHOR_CODE,
+		        AUTHOR_NM,
+		        SYS_ID,
+		        COALESCE(
+		            SUBSTRING(AUTHOR_NM FROM '\(([^)]*)\)'),
+		            '0'
+		        ) AS BBS_ID
+		    FROM 
+		        TAP_AU_AUTHOR_MANAGE
+		) D 
+		    ON A.AUTHOR_CODE = D.AUTHOR_CODE AND A.SYS_ID = D.SYS_ID
+		LEFT JOIN 
+		    TAP_BM_BBS_MANAGE C 
+		    ON C.BBS_ID::TEXT = D.BBS_ID
+		WHERE A.MBER_ID = #{mberId}
+           	 AND (A.SYS_ID = #{sysId} or B.SYS_ID ='apple')
+           	 
+            <if test='topAuthAt == "N"'>
+		     AND   A.SYS_ID IN ( #{sysId}, 'apple' )
+             </if>
+           <if test="@MybatisUtils@isNotEmpty(srchAuthorMber)">
+             AND   ( A.AUTHOR_CODE::TEXT  like '%'||#{srchAuthorMber}||'%' or B.AUTHOR_NM  like '%'||#{srchAuthorMber}||'%')
+           </if>
+           <if test="@MybatisUtils@isNotEmpty(bbsAnswerManageCheck)">
+             AND   D.BBS_ID = #{bbsId}
+           </if> 
+        ORDER BY   B.SYS_ID, A.AUTHOR_CODE
+    </select>
+    
+    <!-- 사용자 관리 : 사용자에게 부여 가능한 권한 조회 -->
+	 <select id="selectAuthorGiveList" parameterType="map" resultType="egovMap">
+		SELECT 
+		  b.*, 
+		  A.MENU_COURS 
+		FROM (
+		    SELECT 
+		      AUTHOR_CODE,
+		      AUTHOR_NM,
+		      SYS_ID,
+		      COALESCE(
+		        SUBSTRING(
+		          AUTHOR_NM FROM '\(([^)]*)\)'
+		        ), 
+		        '0'
+		      ) AS BBS_ID
+		    FROM TAP_AU_AUTHOR_MANAGE
+		) B
+		LEFT JOIN TAP_BM_BBS_MANAGE A
+		  ON CAST(A.BBS_ID as VARCHAR) = CAST(B.BBS_ID as VARCHAR)
+					WHERE	
+           		   (AUTHOR_CODE NOT IN (SELECT AUTHOR_CODE FROM TAP_AU_AUTHOR_MBER WHERE MBER_ID = #{mberId} AND SYS_ID=#{sysId}) OR  B.SYS_ID NOT IN (SELECT SYS_ID FROM TAP_AU_AUTHOR_MBER WHERE MBER_ID = #{mberId} )) 
+           <choose>
+           		<when test='adminAt == "Y"'>
+           			AND (B.SYS_ID =#{sysId} OR B.SYS_ID ='apple')
+           		</when>
+           		<otherwise>
+           			AND  B.SYS_ID = #{sysId}
+           			AND (AUTHOR_CODE !=1 AND AUTHOR_CODE !=2)
+           		</otherwise>
+           </choose>
+           <if test="@MybatisUtils@isNotEmpty(srchAuthorGive)">
+             AND   ( AUTHOR_CODE::TEXT  like '%'||#{srchAuthorGive}||'%' or AUTHOR_NM  like '%'||#{srchAuthorGive}||'%') 
+           </if>
+           ORDER BY B.SYS_ID, AUTHOR_CODE
+    </select>
+    
+    <!-- 권한 부여 가능한 사용자 리스트 조회 -->
+     <select id="selectNAuthorMbrlist" parameterType="map" resultType="egovMap">
+		  SELECT   A.MBER_TY_SEQ
+                  ,B.MBER_SEQ
+                  ,A.MBER_ID
+                  ,B.MBER_NM
+            FROM   TAP_MM_MBER_TY A, TAP_MM_MBER_MANAGE B 
+           WHERE   A.MBER_ID NOT IN  (SELECT MBER_ID FROM TAP_AU_AUTHOR_MBER WHERE AUTHOR_CODE = #{authorCode}::NUMERIC)
+             AND   A.MBER_ID = B.MBER_ID
+             AND   A.INSTT_CODE = #{insttCode}
+           <if test="@MybatisUtils@isNotEmpty(srchMbr)">
+             AND   ( A.MBER_ID  like '%'||#{srchMbr}||'%' or B.MBER_NM  like '%'||#{srchMbr}||'%' or B.MBER_SEQ::TEXT like '%'||#{srchMbr}||'%' ) 
+           </if>
+    </select>
+    
+    <!-- 권한을 소유한 사용자 리스트 조회 -->
+     <select id="selectYAuthorMbrlist" parameterType="map" resultType="egovMap">
+       	  SELECT   A.MBER_ID
+                  ,A.MBER_NM 
+                  ,C.AUTHOR_MBER_SEQ
+            FROM   TAP_MM_MBER_MANAGE A, TAP_MM_MBER_TY B, TAP_AU_AUTHOR_MBER C 
+           WHERE   A.MBER_ID = B.MBER_ID
+             AND   A.MBER_ID = C.MBER_ID
+             AND   C.AUTHOR_CODE = #{authorCode}::NUMERIC
+             AND   B.INSTT_CODE = #{insttCode}
+             AND    C.SYS_ID=#{sysId}
+           <if test="@MybatisUtils@isNotEmpty(srchMbr)">
+             AND   (  A.MBER_ID like '%'||#{srchMbr}||'%' or A.MBER_NM  like '%'||#{srchMbr}||'%' )
+           </if>
+    </select>
+    
+    <!-- 사용자에게 권한 부여 -->
+	<insert id="insertAuthorMbrInfo" parameterType="map" >
+           INSERT INTO TAP_AU_AUTHOR_MBER(
+			   AUTHOR_MBER_SEQ
+			  ,AUTHOR_CODE  
+			  ,MBER_ID
+			  ,SYS_ID    
+      		)VALUES(
+			   #{authorMberSeq}::INTEGER
+			  ,#{authorCode}::INTEGER
+			  ,#{mberId}
+			  ,#{sysId}         
+           )
+    </insert> 	
+       
+    <!-- 사용자 권한 회수 -->
+     <delete id="deleteAuthorMberInfo" parameterType="map" >
+	       DELETE
+	    	 FROM  TAP_AU_AUTHOR_MBER 
+	    	WHERE  AUTHOR_MBER_SEQ = #{authorMberSeq}::INTEGER	 
+    </delete>
+    
+    <!-- 그룹권한관리 -->
+	
+	<!-- 권한 부여 가능한 그룹 리스트 조회 -->
+	 <select id="selectNAuthorGrpList" parameterType="map" resultType="egovMap">
+           SELECT   GROUP_CODE
+                   ,GROUP_NM
+             FROM   TAP_GR_GROUP_MANAGE
+            WHERE   GROUP_CODE NOT IN  (SELECT GROUP_CODE FROM TAP_GR_GROUP_AUTHOR WHERE  AUTHOR_CODE::TEXT = #{authorCode} )
+              AND   SYS_ID = #{sysId}
+           <if test="@MybatisUtils@isNotEmpty(srchGrp)">
+              AND   ( GROUP_CODE::TEXT like '%'||#{srchGrp}||'%' or GROUP_NM like '%'||#{srchGrp}||'%' )
+    	   </if>        
+     </select>
+     
+     <!-- 권한이 부여된 그룹리스트 조회 -->
+    <select id="selectYAuthorGrplist" parameterType="map" resultType="egovMap">
+ 		   SELECT   A.GROUP_CODE
+                   ,B.GROUP_NM
+                   ,A.AUTHORGRP_SEQ
+             FROM   TAP_GR_GROUP_AUTHOR A, TAP_GR_GROUP_MANAGE B
+            WHERE   A.GROUP_CODE = B.GROUP_CODE
+              AND   A.AUTHOR_CODE = #{authorCode}::NUMERIC
+              AND   A.SYS_ID = #{sysId}
+              <if test="@MybatisUtils@isNotEmpty(srchGrp)">
+              AND   ( A.GROUP_CODE::TEXT like '%'||#{srchGrp}||'%' or B.GROUP_NM like '%'||#{srchGrp}||'%' )
+              </if>
+     </select>
+     
+    <!-- 그룹에 권한 부여 -->
+	<insert id="insertAuthorGrpInfo" parameterType="map" >
+             INSERT INTO TAP_GR_GROUP_AUTHOR (
+			     AUTHORGRP_SEQ
+			    ,AUTHOR_CODE  
+			    ,GROUP_CODE
+			    ,SYS_ID        
+      		  )VALUES(
+			     #{authorgrpSeq}::INTEGER
+			    ,#{authorCode}::INTEGER
+			    ,#{groupCode}::INTEGER
+          	    ,#{sysId}
+          	 )
+    </insert>
+     
+    <!-- 그룹 권한 회수 -->
+    <delete id="deleteAuthorGrpInfo" parameterType="map" >
+    	DELETE
+    	  FROM  TAP_GR_GROUP_AUTHOR
+    	 WHERE  AUTHORGRP_SEQ = #{authorgrpSeq}::NUMERIC
+    </delete>
+    
+	<!-- 권한 정보 조회 (사용자 권한 번호) -->
+	<select id="selectAuthorInfoByAuthorMberSn" parameterType="map" resultType="egovMap">
+		SELECT 
+		       AUTHOR_MBER_SEQ,
+		       MBER_ID,
+		       AUTHOR_CODE,
+		       SYS_ID
+		  FROM 
+		       TAP_AU_AUTHOR_MBER
+		 WHERE 1 = 1 
+		   AND AUTHOR_MBER_SEQ = #{authorMberSeq}::NUMERIC
+	</select>
+	
+	<!-- 권한 정보 조회 (사용자 권한 번호) -->
+	<select id="selectAuthorInfoByGroupAuthorSn" parameterType="map" resultType="egovMap">
+		SELECT 
+		       AUTHORGRP_SEQ,
+		       GROUP_CODE,
+		       AUTHOR_CODE,
+		       SYS_ID
+		  FROM 
+		       TAP_GR_GROUP_AUTHOR
+		 WHERE 1 = 1 
+		   AND AUTHORGRP_SEQ = #{authorgrpSeq}::NUMERIC
+	</select>	
+ 
+ 	<!--  총관리자 리스트  -->
+ 	
+    <!--  시스템 리스트 통계 sql -->
+	<sql id="selectAuthorState">
+		SELECT COUNT(*) AS CNT
+		FROM   TAP_AU_AUTHOR_MANAGE AU
+		WHERE  AU.SYS_ID = SM.SYS_ID  
+	</sql>
+	
+	<!--  시스템 리스트 sql -->
+	<sql id="selectAuthorSmList">
+		SELECT IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+			  ,SM.SYS_NM 
+			  ,( <include refid="selectAuthorState" /> ) AS TOTAL_CNT                                                                
+			  FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+			 
+			 ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!--  시스템 리스트 -->
+	<select id="selectAuthorSmList" parameterType="map" resultType="egovMap">
+		<include refid="selectAuthorSmList"/> 
+	</select>
+	
+	<!--  시스템 페이징 -->
+	<select id="selectAuthorSmListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectAuthorSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	<!--  시스템 페이징 카운트 -->
+	<select id="selectAuthorSmListPagingCount" parameterType="map" resultType="int">
+		SELECT 
+			COUNT(*)
+			FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+	</select>
+   <!--  총관리자 리스트 -->
+   
+	<!-- 권한코드 사용자 조회 (메뉴 관리) -->
+	<select id="selectAuthorListByCode" parameterType="map" resultType="egovMap">
+		SELECT 
+		       AU.AUTHOR_MBER_SEQ,
+		       AU.MBER_ID,
+		       AU.AUTHOR_CODE,
+		       AU.SYS_ID,
+		       MM.MBER_NM
+		  FROM 
+		       TAP_AU_AUTHOR_MBER AU, TAP_MM_MBER_MANAGE MM
+		 WHERE 1 = 1
+		   AND AU.MBER_ID = MM.MBER_ID
+		   AND AU.SYS_ID = #{sysId} 
+		   AND AU.AUTHOR_CODE = #{authorCode}	
+	</select>
+	
+	<!-- 메뉴 권한 리스트 조회-->
+	<select id="selectAuthorListForMenu" parameterType="map" resultType="egovMap">
+		SELECT 
+			   SYS_ID,
+		       AUTHOR_CODE,
+		       AUTHOR_NM,
+		       AUTHOR_SEQ
+		  FROM 
+		  	   TAP_AU_AUTHOR_MANAGE
+		 WHERE 1 = 1
+		   AND SYS_ID = #{sysId}
+		   AND AUTHOR_SEQ NOT IN (SELECT AUTHOR_NO FROM TAP_MN_MENU_AUTHOR WHERE MENU_ID = #{menuId}::NUMERIC AND AUTHOR_TY = 'A')
+	  ORDER BY AUTHOR_CODE
+	</select>	
+   
+</mapper>

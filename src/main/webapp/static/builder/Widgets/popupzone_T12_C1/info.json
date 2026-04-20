@@ -1,0 +1,80 @@
+{
+  "target": "중학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "팝업존",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "코발트 블루",
+          "labelColor": "rgba(44, 117, 217, 1)",
+          "colors": {
+            "colorPoint": "rgba(44, 117, 217, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "체리 레드",
+          "labelColor": "rgba(224, 88, 88, 1)",
+          "colors": {
+            "colorPoint": "rgba(224, 88, 88, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "미드나잇 네이비",
+          "labelColor": "rgba(49, 63, 145, 1)",
+          "colors": {
+            "colorPoint": "rgba(49, 63, 145, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "딥 블랙",
+          "labelColor": "rgba(0, 0, 0, 1)",
+          "colors": {
+            "colorPoint": "rgba(0, 0, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "테라코타 브라운",
+          "labelColor": "rgba(166, 76, 43, 1)",
+          "colors": {
+            "colorPoint": "rgba(166, 76, 43, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(94, 182, 237, 1)",
+          "colors": {
+            "colorPoint": "rgba(94, 182, 237, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "팝업존"
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "현재 페이지 / 점 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "슬라이드 배경 색상",
+      "default": "rgba(255, 246, 228, 1)"
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+	<mapper namespace="sch_st_mber">
+
+   <!-- 팝업관리 시스템  리스트 sql-->
+	 <select id ="selectStMberList" parameterType="egovMap" resultType="egovMap">
+		 <choose>
+			 <when test="stMberTy == null or stMberTy == '' ">
+				<![CDATA[
+						SELECT '01.회원수' AS MEMBER_TRANS_INFO
+								,COUNT(*) AS COUNT
+								,'1' AS TY 
+						FROM TAP_MM_MBER_TY
+						WHERE MBER_ID IN (SELECT MBER_ID FROM TAP_MM_MBER_MANAGE WHERE CREAT_DT::TEXT <= #{endde})
+					UNION ALL
+						SELECT '02.회원가입' AS MEMBER_TRANS_INFO
+								,COUNT(*) AS COUNT
+								,'1' AS TY
+						FROM TAP_MM_MBER_HIST
+						WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('I') AND MBER_ID = HIST_USID
+					UNION ALL
+						SELECT '03.회원탈퇴_본인' AS MEMBER_TRANS_INFO
+								,COUNT(*) AS COUNT
+								,'1' AS TY
+						FROM TAP_MM_MBER_HIST
+						WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('S') AND MBER_ID = HIST_USID
+					UNION ALL
+						SELECT '04.회원탈퇴_관리자' AS MEMBER_TRANS_INFO
+								,COUNT(*) AS COUNT
+								,'1' AS TY 
+						FROM TAP_MM_MBER_HIST
+						WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('S') AND MBER_ID != HIST_USID
+					UNION ALL
+						SELECT '05.회원삭제_총괄관리자' AS MEMBER_TRANS_INFO
+								,COUNT(*) AS COUNT
+								,'1' AS TY 
+						FROM TAP_MM_MBER_HIST 
+						WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('D') AND HIST_USNM != '삭제스케줄러'
+					UNION ALL
+						SELECT '06.회원삭제_시스템'
+								,COUNT(*) AS 회원수
+								,'1' AS TY
+						FROM TAP_MM_MBER_HIST 
+						WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('D') AND HIST_USNM = '삭제스케줄러'
+					UNION ALL
+						SELECT '01.회원수' AS MEMBER_TRANS_INFO
+								,COUNT(*) AS COUNT
+								,'2' AS TY
+						FROM TAP_MM_MBER_MANAGE 
+						WHERE CREAT_DT::TEXT <= #{endde}
+					UNION ALL
+						SELECT '02.회원가입' AS MEMBER_TRANS_INFO
+								,(SELECT COUNT(*) FROM (SELECT DISTINCT MBER_ID FROM TAP_MM_MBER_HIST WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('I') AND MBER_ID = HIST_USID)) AS COUNT,'2' AS TY 
+					UNION ALL
+						SELECT 	'03.회원탈퇴_본인' AS MEMBER_TRANS_INFO
+								,(SELECT COUNT(*) FROM (SELECT DISTINCT MBER_ID FROM TAP_MM_MBER_HIST WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('S') AND MBER_ID = HIST_USID)) AS COUNT ,'2' AS TY 
+					UNION ALL
+						SELECT '04.회원탈퇴_관리자' AS MEMBER_TRANS_INFO 
+								,(SELECT COUNT(*) FROM (SELECT DISTINCT MBER_ID FROM TAP_MM_MBER_HIST WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('S') AND MBER_ID != HIST_USID)) AS COUNT ,'2' AS TY 
+					UNION ALL
+						SELECT '05.회원삭제_총괄관리자' AS MEMBER_TRANS_INFO 
+								,(SELECT COUNT(*) FROM (SELECT DISTINCT MBER_ID FROM TAP_MM_MBER_HIST WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('D') AND HIST_USNM != '삭제스케줄러')) AS COUNT ,'2' AS TY 
+					UNION ALL
+						SELECT '06.회원삭제_시스템' 
+								,(SELECT COUNT(*) FROM (SELECT DISTINCT MBER_ID FROM TAP_MM_MBER_HIST WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('D') AND HIST_USNM = '삭제스케줄러')) AS COUNT ,'2' AS TY 
+				]]>
+			</when>
+			<when test="stMberTy == 1">
+				<![CDATA[
+						SELECT '01.회원수' AS MEMBER_TRANS_INFO
+								,COUNT(*) AS COUNT
+								,'1' AS TY 
+						FROM TAP_MM_MBER_TY
+						WHERE MBER_ID IN (SELECT MBER_ID FROM TAP_MM_MBER_MANAGE WHERE CREAT_DT::TEXT <= #{endde})
+					UNION ALL
+						SELECT '02.회원가입' AS MEMBER_TRANS_INFO
+								,COUNT(*) AS COUNT
+								,'1' AS TY
+						FROM TAP_MM_MBER_HIST
+						WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('I') AND MBER_ID = HIST_USID
+					UNION ALL
+						SELECT '03.회원탈퇴_본인' AS MEMBER_TRANS_INFO
+								,COUNT(*) AS COUNT
+								,'1' AS TY
+						FROM TAP_MM_MBER_HIST
+						WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('S') AND MBER_ID = HIST_USID
+					UNION ALL
+						SELECT '04.회원탈퇴_관리자' AS MEMBER_TRANS_INFO
+								,COUNT(*) AS COUNT
+								,'1' AS TY 
+						FROM TAP_MM_MBER_HIST
+						WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('S') AND MBER_ID != HIST_USID
+					UNION ALL
+						SELECT '05.회원삭제_총괄관리자' AS MEMBER_TRANS_INFO
+								,COUNT(*) AS COUNT
+								,'1' AS TY 
+						FROM TAP_MM_MBER_HIST 
+						WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('D') AND HIST_USNM != '삭제스케줄러'
+					UNION ALL
+						SELECT '06.회원삭제_시스템'
+								,COUNT(*) AS 회원수
+								,'1' AS TY
+						FROM TAP_MM_MBER_HIST 
+						WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('D') AND HIST_USNM = '삭제스케줄러'
+				]]>
+			</when>
+			<when test="stMberTy == 2">
+				<![CDATA[
+						SELECT '01.회원수' AS MEMBER_TRANS_INFO
+								,COUNT(*) AS COUNT
+								,'2' AS TY
+						FROM TAP_MM_MBER_MANAGE 
+						WHERE CREAT_DT::TEXT <= #{endde}
+					UNION ALL
+						SELECT '02.회원가입' AS MEMBER_TRANS_INFO
+								,(SELECT COUNT(*) FROM (SELECT DISTINCT MBER_ID FROM TAP_MM_MBER_HIST WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('I') AND MBER_ID = HIST_USID)) AS COUNT,'2' AS TY
+					UNION ALL
+						SELECT 
+								'03.회원탈퇴_본인' AS MEMBER_TRANS_INFO
+								,(SELECT COUNT(*) FROM (SELECT DISTINCT MBER_ID FROM TAP_MM_MBER_HIST WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('S') AND MBER_ID = HIST_USID)) AS COUNT ,'2' AS TY
+					UNION ALL
+						SELECT '04.회원탈퇴_관리자' AS MEMBER_TRANS_INFO 
+								,(SELECT COUNT(*) FROM (SELECT DISTINCT MBER_ID FROM TAP_MM_MBER_HIST WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('S') AND MBER_ID != HIST_USID)) AS COUNT ,'2' AS TY
+					UNION ALL
+						SELECT '05.회원삭제_총괄관리자' AS MEMBER_TRANS_INFO 
+								,(SELECT COUNT(*) FROM (SELECT DISTINCT MBER_ID FROM TAP_MM_MBER_HIST WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('D') AND HIST_USNM != '삭제스케줄러')) AS COUNT ,'2' AS TY
+					UNION ALL
+						SELECT '06.회원삭제_시스템' 
+								,(SELECT COUNT(*) FROM (SELECT DISTINCT MBER_ID FROM TAP_MM_MBER_HIST WHERE HIST_DT::TEXT BETWEEN #{bgnde} AND #{endde} AND HIST_TY IN('D') AND HIST_USNM = '삭제스케줄러')) AS COUNT ,'2' AS TY
+				]]>
+			</when>
+		</choose>
+	</select>
+	
+	<select id ="selectMberCnt" parameterType="egovMap" resultType="egovMap">
+	    SELECT 
+	    	STATS_TY,
+	    	STATS_DE,
+	    	TOTAL_CNT
+	    FROM TAP_TS_TOTAL_STATS_CNT 
+	    WHERE SYS_ID='MBERCOUNT' 
+	    AND  TO_CHAR(STATS_DE , 'YYYY/MM') = #{endDt}
+	    ORDER BY STATS_TY
+	</select>
+	
+</mapper>
+
+

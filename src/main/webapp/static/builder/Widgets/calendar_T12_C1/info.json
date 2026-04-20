@@ -1,0 +1,135 @@
+{
+  "target": "중학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "아이스 블루",
+          "labelColor": "rgba(230, 241, 255, 1)",
+          "colors": {
+            "colorActive": "rgba(121, 180, 255, 1)",
+            "colorToday": "rgba(44, 117, 217, 1)",
+            "colorWeekend": "rgba(230, 241, 255, 1)",
+            "colorCalendarBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "로즈 핑크",
+          "labelColor": "rgba(242, 109, 109, 1)",
+          "colors": {
+            "colorActive": "rgba(224, 88, 88, 1)",
+            "colorToday": "rgba(242, 109, 109, 1)",
+            "colorWeekend": "rgba(242, 109, 109, 1)",
+            "colorCalendarBackground": "rgba(255, 242, 242, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "딥 네이비",
+          "labelColor": "rgba(49, 63, 145, 1)",
+          "colors": {
+            "colorActive": "rgba(49, 63, 145, 1)",
+            "colorToday": "rgba(146, 238, 255, 1)",
+            "colorWeekend": "rgba(49, 63, 145, 1)",
+            "colorCalendarBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "라벤더 퍼플",
+          "labelColor": "rgba(140, 109, 224, 1)",
+          "colors": {
+            "colorActive": "rgba(140, 109, 224, 1)",
+            "colorToday": "rgba(129, 129, 129, 1)",
+            "colorWeekend": "rgba(140, 109, 224, 1)",
+            "colorCalendarBackground": "rgba(245, 245, 245, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "버닝 오렌지",
+          "labelColor": "rgba(255, 119, 0, 1)",
+          "colors": {
+            "colorActive": "rgba(255, 119, 0, 1)",
+            "colorToday": "rgba(158, 91, 33, 1)",
+            "colorWeekend": "rgba(247, 247, 247, 1)",
+            "colorCalendarBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "스카이 민트",
+          "labelColor": "rgba(223, 243, 255, 1)",
+          "colors": {
+            "colorActive": "rgba(94, 182, 237, 1)",
+            "colorToday": "rgba(238, 238, 238, 1)",
+            "colorWeekend": "rgba(223, 243, 255, 1)",
+            "colorCalendarBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "페일 퍼플",
+          "labelColor": "rgba(103, 72, 201, 1)",
+          "colors": {
+            "colorActive": "rgba(112, 131, 255, 1)",
+            "colorToday": "rgba(77, 86, 255, 1)",
+            "colorWeekend": "rgba(103, 72, 201, 1)",
+            "colorCalendarBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "크림 브라운",
+          "labelColor": "rgba(255, 242, 230, 1)",
+          "colors": {
+            "colorActive": "rgba(124, 59, 0, 1)",
+            "colorToday": "rgba(124, 59, 0, 1)",
+            "colorWeekend": "rgba(255, 242, 230, 1)",
+            "colorCalendarBackground": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "학사일정"
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "강조 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveText",
+      "label": "강조 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorToday",
+      "label": "오늘 날짜 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorWeekend",
+      "label": "요일 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorCalendarBackground",
+      "label": "달력 배경 색상"
+    }
+  ]
+}

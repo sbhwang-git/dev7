@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_st_indvdlacces">
+
+	<!--사용자 접속 통계 리스트  SQL -->
+	<sql id="selectIndvdlAccesList" >
+		SELECT
+			INDVDL_ACCES_SEQ
+			,CONECTR_ID
+			,CONECTR_NM
+			,INSTT_NM
+			,INSTT_CODE
+			,CMNUSE_IP
+			,CONECT_DATE
+			,CONECT_URL
+			,CONECT_TY
+			,ACCES_TRMNL
+			,ACCES_BRWSR      	               
+			,ACCES_BRWSR_VER
+			,ACCES_OS
+			,ACCES_OS_VER
+			,MAP_DATA
+			,DOWN_PURPOSE
+			,MBY_INFO
+			,SYS_ID
+			,MENU_NM
+			,BBS_ID
+			,ROW_NUMBER() OVER (ORDER BY CONECT_DATE DESC) AS ROWNUM
+		FROM TAP_ST_INDVDL_ACCES
+		WHERE 1=1
+		<if test="@MybatisUtils@isNotEmpty(srchIp)">
+		AND	CMNUSE_IP LIKE '%'||#{srchIp}||'%'
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(srchMu)">
+		AND MENU_NM LIKE '%'||#{srchMu}||'%'
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		AND (CONECTR_ID LIKE '%'||#{srchTxt}||'%' OR CONECTR_NM LIKE '%'||#{srchTxt}||'%' )
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(beginDt)">
+		AND CONECT_DATE <![CDATA[ < ]]> to_date(#{endDt}, 'YYYY/MM/DD')::timestamp + interval '1 day' AND CONECT_DATE <![CDATA[ >= ]]> to_date(#{beginDt}, 'YYYY/MM/DD')::timestamp
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(conectTy)">
+		AND CONECT_TY = #{conectTy}
+		</if>	   
+		<if test="srchSysId != null and @MybatisUtils@isNotEmpty(srchSysId) ">
+			<choose>
+				<when test="srchSysId == 'all'">
+					AND INSTT_CODE IN
+					<foreach collection="insttList" item="insttCode" index="index" open="(" close=")" separator=",">
+						#{insttCode}
+					</foreach>
+				</when>
+				<otherwise>
+					AND SYS_ID = #{srchSysId}
+				</otherwise>
+			</choose>
+		</if>
+   </sql>
+	     
+	<!-- 사용자 접속 통계 리스트 -->
+	<select id="selectIndvdlAccesList" parameterType="map" resultType="egovMap">
+		<include refid="selectIndvdlAccesList" /> 
+	</select>
+    
+	<!-- 사용자 접속 통계 리스트 조회(페이징) -->
+	<select id="selectIndvdlAccesListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+			PL.*
+		FROM (
+			SELECT 
+				PO.*
+				,rownum as rsn
+			FROM (
+				<include refid="selectIndvdlAccesList" />
+				LIMIT #{limitRowCo} OFFSET #{limitOffset} 
+			) PO
+		) PL
+	</select>
+
+	<!-- 사용자 접속 통계 리스트 조회(페이징 전체 카운트) -->
+	<select id="selectIndvdlAccesListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		FROM (<include refid="selectIndvdlAccesList" />) SUB1
+	</select>
+
+	<!--사용자 접속 통계 입력 -->
+	<insert id="insertIndvdlAccesInfo" parameterType="map" >
+		<selectKey  keyProperty="indvdlAccesSeq" resultType="integer" order="BEFORE">
+		SELECT NEXTVAL('SEQ_INDVDL_ACCES_SN')
+		</selectKey >	 
+		INSERT INTO TAP_ST_INDVDL_ACCES (
+			INDVDL_ACCES_SEQ  
+			,CMNUSE_IP
+			,PVTESBL_IP
+			,MAC_ADRS 
+			,INSTT_CODE
+			,INSTT_NM
+			,CONECTR_ID
+			,CONECTR_NM
+			,CONECT_DATE
+			,CONECT_URL
+			,CONECT_TY
+			,ACCES_TRMNL
+			,ACCES_BRWSR      	               
+			,ACCES_BRWSR_VER
+			,ACCES_OS
+			,ACCES_OS_VER
+			,MAP_DATA
+			,DOWN_PURPOSE
+			,MBY_INFO
+			,SYS_ID
+			,BBS_ID
+			,MENU_NM
+		) VALUES (		 
+			#{indvdlAccesSeq}
+			,#{cmnuseIp}           
+			,#{pvtesblIp}  
+			,#{macAdrs}
+			,#{insttCode}
+			,#{insttNm}
+			,#{mberId}
+			,#{mberNm}
+			,NOW()
+			,#{conectUrl}
+			,#{conectTy}
+			,#{accesTrmnl}
+			,#{accesBrwsr}      	               
+			,#{accesBrwsrVer}
+			,#{accesOs}
+			,#{accesOsVer}
+			,#{mapData}
+			,#{downPurpose}
+			,#{mbyInfo}
+			,#{sysId}
+			,CAST(NULLIF(CAST(#{bbsId} AS TEXT), '') AS INT)
+	       ,#{menuNm}
+		 )
+	  </insert>
+	  
+ 	<!-- 사용자 접근 수 -->
+	<select id="selectIndvdlAccesCount" parameterType="egovMap" resultType="egovMap">
+		SELECT  TO_CHAR(CONECT_DATE, 'YYYY/MM/DD') CONECT_DATE
+			,COUNT(*) VISIT_CO
+	      FROM  TAP_ST_INDVDL_ACCES A, TAP_ST_INDVDL_MENU_MANAGE B
+	     WHERE  B.SYS_ID = 'apple'   
+           AND	A.CONECT_URL like '%' || B.MENU_URL 
+           AND CONECT_DATE <![CDATA[ < ]]> to_date(#{endDt}, 'YYYY/MM/DD')::timestamp + interval '1 day' AND CONECT_DATE <![CDATA[ >= ]]> to_date(#{beginDt}, 'YYYY/MM/DD')::timestamp
+	    <if test="insttCode != null and !insttCode.equals('all') and @MybatisUtils@isNotEmpty(insttCode) ">
+		   AND  INSTT_CODE = #{insttCode}
+	    </if>
+	  GROUP BY  TO_CHAR(CONECT_DATE, 'YYYY/MM/DD')
+	  ORDER BY  CONECT_DATE
+   </select>
+	     
+</mapper>

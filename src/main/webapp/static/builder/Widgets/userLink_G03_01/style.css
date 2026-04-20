@@ -1,0 +1,147 @@
+/* Basic */
+.userLink_G03_01 {line-height: 1.2;
+
+  /* type1 */
+  --type1-btn-radius: 1.2rem;
+  --type1-item-radius: 1.6rem;
+  --type1-icn-size: 2.25rem;
+
+  /* type2 */
+  --type2-title-height: 2.4rem;
+  --type2-btw-title-tab: 0.3rem;
+  --type2-tab-btn-gap: 0.4rem;
+  --type2-tab-btn-height: 2.4rem;
+  --type2-btw-tab: 0.9rem;
+  --type2-btw-item: 0.4rem;
+  --type2-item-gap: 0.4rem;
+  --type2-item-radius: 0.4rem;
+  --type2-item-icon-width: 1.2rem;
+
+  /* color */
+  --colorActiveBackground: 12, 77, 162;
+  --colorActiveText: #fff;
+}
+.userLink_G03_01 .title-group .title {font-size: 1.3rem; color: #111; font-weight: 700;}
+.userLink_G03_01 .title-group .tab-btn-wrap ul li button {background-color: #fff; box-shadow: 0 0 1rem rgba(0, 0, 0, 0.1); transition: 0.3s;}
+.userLink_G03_01 .title-group .tab-btn-wrap ul li button span {max-height: 2.2em; font-size: 1rem; color: #111; font-weight: 500; text-align: center; line-height: 1.1; word-break: break-all; overflow: hidden; transition: 0.3s;}
+.userLink_G03_01 .tab-con-wrap ul {display: flex; flex-wrap: wrap; align-content: flex-start; overflow-y: auto;}
+.userLink_G03_01 .tab-con-wrap ul li a {border: 1px dashed rgba(var(--colorActiveBackground), 0.25); transition: 0.3s;}
+
+/* Type1 */
+.userLink_G03_01.type1 {display: flex;}
+.userLink_G03_01.type1 .title-group {display: flex; width: 35%;}
+.userLink_G03_01.type1 .title-group .title {width: 44%; max-height: 2.4em; padding-left: 0.8rem; padding-right: 1.2rem; word-break: break-all; overflow: hidden;}
+.userLink_G03_01.type1 .title-group .tab-btn-wrap {width: 56%;}
+.userLink_G03_01.type1 .title-group .tab-btn-wrap ul li + li {margin-top: 1rem;}
+.userLink_G03_01.type1 .title-group .tab-btn-wrap ul li button {width: 100%; border-radius: var(--type1-btn-radius); background-color: #fff; box-shadow: 0 0 1rem rgba(0, 0, 0, 0.1); padding: 0.75em 0; padding-left: 0.5rem !important; padding-right: 0.5rem !important;}
+.userLink_G03_01.type1 .tab-con-wrap {width: 65%; padding-left: 7.4%; padding-right: 4.8%;}
+.userLink_G03_01.type1 .tab-con-wrap ul {gap: 1rem 4.56%; height: 100%;}
+.userLink_G03_01.type1 .tab-con-wrap ul li {width: calc((100% - (4.56% * 2)) / 3); height: 5.5rem;}
+.userLink_G03_01.type1 .tab-con-wrap ul li a {display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.25rem; width: 100%; height: 100%; border-radius: var(--type1-item-radius); text-align: center;}
+.userLink_G03_01.type1 .tab-con-wrap ul li a .img {display: flex; justify-content: center; align-items: center; width: var(--type1-icn-size); height: var(--type1-icn-size);}
+.userLink_G03_01.type1 .tab-con-wrap ul li a .img img {width: 100%; height: 100%; object-fit: contain;}
+.userLink_G03_01.type1 .tab-con-wrap ul li a .txt {max-height: 2.4em; padding: 0 var(--type1-item-radius); font-size: 0.85rem; color: #111; word-break: break-all; overflow: hidden;}
+
+/* Type2 */
+.userLink_G03_01.type2 {display: block; padding: 0 0.75rem;}
+.userLink_G03_01.type2 .title-group .title {line-height: var(--type2-title-height); text-align: center; white-space: nowrap; overflow: hidden;}
+.userLink_G03_01.type2 .title-group .tab-btn-wrap {margin-top: var(--type2-btw-title-tab);}
+.userLink_G03_01.type2 .title-group .tab-btn-wrap ul {display: flex; justify-content: space-between; column-gap: var(--type2-tab-btn-gap);}
+.userLink_G03_01.type2 .title-group .tab-btn-wrap ul li {width: calc((100% - var(--type2-tab-btn-gap)) / 2);}
+.userLink_G03_01.type2 .title-group .tab-btn-wrap ul li button {display: flex; justify-content: center; align-items: center; width: 100%; height: var(--type2-tab-btn-height); border-radius: calc(var(--type2-tab-btn-height) * 0.5); padding: 0 0.5rem;}
+.userLink_G03_01.type2 .tab-con-wrap {height: calc(100% - var(--type2-title-height) - var(--type2-btw-title-tab) - var(--type2-tab-btn-height) - var(--type2-btw-tab)); margin-top: var(--type2-btw-tab);}
+.userLink_G03_01.type2 .tab-con-wrap ul {gap: var(--type2-btw-item); height: 100%;}
+.userLink_G03_01.type2 .tab-con-wrap ul li {width: calc((100% - var(--type2-btw-item)) / 2); height: calc((100% - (var(--type2-btw-item) * 2)) / 3);}
+.userLink_G03_01.type2 .tab-con-wrap ul li a {display: flex; align-items: center; gap: 0.4rem; width: 100%; height: 100%; border-radius: var(--type2-item-radius); padding: 0 0.4rem;}
+.userLink_G03_01.type2 .tab-con-wrap ul li a .img {display: flex; justify-content: center; align-items: center; width: var(--type2-item-icon-width); height: var(--type2-item-icon-width);}
+.userLink_G03_01.type2 .tab-con-wrap ul li a .img img {width: 100%; height: 100%; object-fit: contain;}
+.userLink_G03_01.type2 .tab-con-wrap ul li a .txt {flex: 1; max-height: 2.4em; font-size: 0.85rem; color: #111; word-break: break-all; overflow: hidden;}
+
+/* No Data */
+.userLink_G03_01 .tab-con-wrap .no-data {display: flex; justify-content: center; align-items: center; height: 100%; border-radius: var(--type1-item-radius); border: 1px dashed rgba(var(--colorActiveBackground), 0.25); font-size: var(--font-size-no-data);}
+
+/* Active */
+.userLink_G03_01 .title-group .tab-btn-wrap ul li.active button {background-color: rgba(var(--colorActiveBackground), 1); box-shadow: 0 0 0 rgba(0, 0, 0, 0);}
+.userLink_G03_01 .title-group .tab-btn-wrap ul li.active button span {color: var(--colorActiveText); font-weight: 700;}
+.userLink_G03_01 .tab-con-wrap ul li a:hover,
+.userLink_G03_01 .tab-con-wrap ul li a:focus-visible {border: 1px solid rgba(var(--colorActiveBackground), 0); background-color: rgba(var(--colorActiveBackground), 0.1);}
+
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .userLink_G03_01 {
+
+    /* type1 */
+    --type1-btw-item: 0.4rem;
+    --type1-item-radius: 0.8rem;
+    --type1-icn-size: 1.5rem;
+  }
+  .userLink_G03_01 .title-group .title {font-size: 1.1rem;}
+  .userLink_G03_01 .title-group .tab-btn-wrap ul li button span {font-size: 0.85rem;}
+
+  /* Type1 */
+  .userLink_G03_01.type1 {justify-content: space-between;}
+  .userLink_G03_01.type1 .title-group {display: block; width: calc((100% - 0.9rem) * 0.33);}
+  .userLink_G03_01.type1 .title-group .title {width: 100%; padding-left: 0; padding-right: 0;}
+  .userLink_G03_01.type1 .title-group .tab-btn-wrap {width: 100%; margin-top: 1.25rem;}
+  .userLink_G03_01.type1 .title-group .tab-btn-wrap ul li + li {margin-top: 0.8rem;}
+  .userLink_G03_01.type1 .title-group .tab-btn-wrap ul li button {padding: 0.65em 0;}
+  .userLink_G03_01.type1 .tab-con-wrap {width: calc((100% - 0.9rem) * 0.67);}
+  .userLink_G03_01.type1 .tab-con-wrap ul {gap: var(--type1-btw-item); padding-left: 0; padding-right: 0;}
+  .userLink_G03_01.type1 .tab-con-wrap ul li {width: calc((100% - var(--type1-btw-item)) / 2); height: calc((100% - (var(--type1-btw-item) * 2)) / 3);}
+  .userLink_G03_01.type1 .tab-con-wrap ul li a .txt {font-size: 0.75rem;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .userLink_G03_01 {
+
+    /* type2 */
+    --type2-btw-title-tab: 0.625rem;
+    --type2-tab-btn-gap: 0.8rem;
+    --type2-btw-tab: 0.8rem;
+    --type2-item-radius: 0.8rem;
+    --type2-item-icon-width: 1.6rem;
+  }
+  .userLink_G03_01 .title-group .title {font-size: 0.9rem;}
+  .userLink_G03_01 .title-group .tab-btn-wrap ul li button span {font-size: 0.75rem;}
+
+  /* Type2 */
+  .userLink_G03_01.type2 {padding: 0;}
+  .userLink_G03_01.type2 .title-group .title {line-height: inherit; text-align: left;}
+  .userLink_G03_01.type2 .title-group .tab-btn-wrap ul li button {border-radius: 1.4rem;}
+  .userLink_G03_01.type2 .title-group .tab-btn-wrap ul li button {height: 100%; padding: 0.7em 0.5rem;}
+  .userLink_G03_01.type2 .tab-con-wrap {height: auto; max-height: 9.45rem; font-size: 0.7rem; text-align: center;}
+  .userLink_G03_01.type2 .tab-con-wrap ul li {width: calc((100% - (var(--type1-btw-item) * 2)) / 3); height: auto;}
+  .userLink_G03_01.type2 .tab-con-wrap ul li a {flex-direction: column; justify-content: center; gap: 0.375em; padding: 0.625em 0.5rem;}
+  .userLink_G03_01.type2 .tab-con-wrap ul li a .txt {flex: unset; font-size: 0.7rem;}
+
+  /* No Data */
+  .userLink_G03_01 .tab-con-wrap .no-data {height: 7.75rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

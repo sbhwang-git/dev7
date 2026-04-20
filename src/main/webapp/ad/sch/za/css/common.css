@@ -1,0 +1,215 @@
+@charset "utf-8";
+
+@import url("address.css");
+
+<!--  1차서브메뉴 이미지 간격 벌어짐 방지-->
+ul li img { display: block;}
+li img {vertical-align:top;}  
+/* 기본설정  */ 
+* {
+	margin:0;
+	padding:0;
+}
+body {
+	font-family:"돋움", Dotum, "굴림", Gulim, AppleGothic, Sans-serif;
+	font-size:12px;
+}
+
+img, fieldset, button {
+	border:none;
+}
+
+a {
+ text-decoration:none;
+ selector-dummy: expression(this.hideFocus=true);
+
+}
+	
+a:hover, a:active, a:focus {
+	text-decoration:underline;
+}
+li {
+	list-style:none;
+}
+textarea {
+	overflow:auto;
+}
+
+/******************  상단 타이틀  *******************/
+.titleName{
+	font-family:"NotoR";
+	color:#fff;
+	font-size:30px;
+}
+
+.tit_style01 A {
+	text-decoration:none;
+	color:#7a7a7a;
+}
+.tit_style01 A.active, .tit_style01 A:hover {
+	text-decoration:underline;
+	color:#7a7a7a;
+}
+
+/* blind css */
+.menu_blind {
+	visibility:hidden;overflow:hidden;position:absolute;left:0;top:-5000px;}
+/* 웹접근성 관련 */
+.menu_blind_w {position:relative; z-index:1500; width:960px; margin:0 auto; }
+.menu_blind_w li {position:absolute;top:0;left:0;}
+.menu_blind_w a {position:absolute;top:0;left:0;display:block;height:1px;width:1px;overflow:hidden;font-size:1em}
+.menu_blind_w a:focus,
+.menu_blind_w a:active {position:absolute;top:0;left:0;height:auto;width:154px;padding:2px 0;text-align:center;color:#222;font-weight:bold;text-decoration:none;border:3px solid #dcdcdc;background-color:#fff}
+	
+/******************  달력 시작  *******************/
+
+.facil_bbs_head_tit {
+	float:left;
+	width:638px;
+	height:40px;
+	padding:0px 0px 8px 30px;
+}
+.calendar_tb{border-top:2px solid #ffffff;
+	border-left:2px solid #ffffff;
+	border-collapse:collapse;
+	font-size:11px;
+	table-layout: fixed;
+	}
+.bbs_location {
+	float:right;
+	padding:0px 20px 0px 0px;
+}
+.calendar_tb td{
+	border-bottom:2px solid #ffffff;
+	border-right:2px solid #ffffff;
+	font-size:11px;
+	padding:4px;
+	color:#666666;
+}
+.calendar_tb th{
+	border-bottom:2px solid #ffffff;
+	border-right:2px solid #ffffff;
+	font-size:11px;
+}
+.table_style02 {
+	border-collapse:collapse;
+	border-right:1px solid #c7d4ea;
+	border-top:1px solid #c7d4ea;
+	}
+.table_style02 th {
+	border-left:1px solid #c7d4ea;
+	border-bottom:1px solid #c7d4ea;
+	background-color:#dce6f6;
+	color:#3d5b8c;
+	font-size:12px;
+	padding:6px;
+}
+.table_style02 td {
+	color:#666666;
+	font-size:12px;
+	text-align:center;
+	padding:6px;
+	border-left:1px solid #c7d4ea;
+	border-bottom:1px solid #c7d4ea;
+}
+.Table_cal { 
+	font-size:11px;
+	border-collapse:collapse;
+	border:none;
+}
+.Table_cal th {
+	font-size:11px;
+	border:none;
+	border-bottom:1px solid #e4e4e4;
+	background-color:#ffffff;
+	padding:4px 6px;
+	color:#666666;
+}
+.Table_cal td {
+	font-size:11px;
+	border:none;
+	border-bottom:1px solid #e4e4e4;
+	padding:4px 6px;
+}
+.entr_tb {
+	border-collapse:collapse;
+	border-top:1px solid #d9d9d9;
+}
+.entr_tb th, .entr_tb td {
+	border-top:1px solid #d9d9d9;
+	padding:4px 0 4px 5px;
+	font-size:12px;
+	color:#666666;
+}
+.entr_tb th {
+	font-size:12px;
+	background-color:#f8f8f8;
+	font-weight:normal;
+}
+.entr_input {
+	border:1px solid #bec9d6;
+	padding:2px;
+	font-size:12px;
+	color:#666666;
+}
+.btn_a {
+	float:right;
+	margin-right:10px;
+}
+.list_blue {
+	font-size:11px;
+	color:#7e7e7e;
+	line-height:18px;
+	padding:0;
+	margin:0;
+}
+.list_blue li{
+	background:url(/images/sch/comm/calendar/list_icon.gif) no-repeat 0 6px;
+	font-size:12px;
+	padding:0 0 0 9px;
+	margin:0;
+}
+/******************  달력 끝  *******************/
+
+.btmline {
+	background:url(/images/sch/comm/board/icon/line_dot.gif) repeat-x left bottom;
+}
+
+.input_st {
+	border:1px solid #cacaca;
+	padding:4px;
+	font-size:12px;
+	color:#808080;
+}
+
+.nonPdTB2 td, nonPdTB2 th {
+	font-size:12px;
+	color:#666666;
+	padding:2px 2px 2px 0px;
+}
+
+/****************** 팝업리스트  *******************/
+.popup_list {
+	border-collapse:collapse;
+	border-top:1px solid #dfeef3;
+	border-right:1px solid #dfeef3;
+}
+.popup_list td {
+	border-bottom:1px solid #dfeef3;
+	border-left:1px solid #dfeef3;
+	background:url(/images/sch/comm/icon/pop_list_iocn.gif) no-repeat 6px 50% #fcfcfc;
+	padding-left:22px;
+}
+.popup_list a {
+	font-size:12px;
+	font-family:"돋움";
+	color:#59a7cb;
+	line-height:25px;
+	text-decoration:none;
+}
+.popup_list a:hover, a:active, a:focus {
+	text-decoration:underline;
+}
+/****************** 팝업리스트  *******************/
+
+input {IME-MODE: active;}

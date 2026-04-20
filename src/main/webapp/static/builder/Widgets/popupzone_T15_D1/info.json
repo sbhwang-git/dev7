@@ -1,0 +1,102 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "팝업존",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "포레스트 그린",
+          "labelColor": "rgba(30, 81, 51, 1)",
+          "colors": {
+            "colorPoint": "rgba(30, 81, 51, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "비비드 핑크",
+          "labelColor": "rgba(212, 33, 119, 1)",
+          "colors": {
+            "colorPoint": "rgba(212, 33, 119, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "번트 오렌지",
+          "labelColor": "rgba(201, 60, 0, 1)",
+          "colors": {
+            "colorPoint": "rgba(201, 60, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "인디고 블루",
+          "labelColor": "rgba(75, 77, 208, 1)",
+          "colors": {
+            "colorPoint": "rgba(75, 77, 208, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "딥 시안",
+          "labelColor": "rgba(0, 122, 150, 1)",
+          "colors": {
+            "colorPoint": "rgba(0, 122, 150, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "로열 블루",
+          "labelColor": "rgba(40, 95, 233, 1)",
+          "colors": {
+            "colorPoint": "rgba(40, 95, 233, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "다크 레드",
+          "labelColor": "rgba(115, 12, 3, 1)",
+          "colors": {
+            "colorPoint": "rgba(115, 12, 3, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "네이비 블루",
+          "labelColor": "rgba(3, 25, 115, 1)",
+          "colors": {
+            "colorPoint": "rgba(3, 25, 115, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "name": "colorPageText",
+      "label": "현재 페이지 색상",
+      "default": "rgba(242, 26, 5, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "컨트롤 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "컨트롤 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "슬라이드 배경 색상",
+      "default": "rgba(173, 158, 157, 1)"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "기타",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "바이올렛 퍼플",
+          "labelColor": "rgba(206, 85, 255, 1)",
+          "colors": {
+            "colorBackground": "rgba(206, 85, 255, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorMoreText": "rgba(0, 0, 0, 1)",
+            "colorMoreBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "핑크 블러썸",
+          "labelColor": "rgba(255, 187, 230, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 187, 230, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)",
+            "colorMoreBackground": "rgba(249, 96, 188, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "코발트 블루",
+          "labelColor": "rgba(0, 95, 224, 1)",
+          "colors": {
+            "colorBackground": "rgba(0, 95, 224, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorMoreText": "rgba(71, 71, 71, 1)",
+            "colorMoreBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "페일 블루",
+          "labelColor": "rgba(222, 232, 255, 1)",
+          "colors": {
+            "colorBackground": "rgba(222, 232, 255, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorMoreText": "rgba(71, 71, 71, 1)",
+            "colorMoreBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "미드나잇 네이비",
+          "labelColor": "rgba(49, 50, 123, 1)",
+          "colors": {
+            "colorBackground": "rgba(49, 50, 123, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorMoreText": "rgba(71, 71, 71, 1)",
+            "colorMoreBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "허니 옐로우",
+          "labelColor": "rgba(255, 201, 91, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 201, 91, 1)",
+            "colorText": "rgba(0, 0, 0, 1)",
+            "colorMoreText": "rgba(71, 71, 71, 1)",
+            "colorMoreBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "딥 퍼플",
+          "labelColor": "rgba(71, 65, 128, 1)",
+          "colors": {
+            "colorBackground": "rgba(71, 65, 128, 1)",
+            "colorText": "rgba(255, 255, 255, 1)",
+            "colorMoreText": "rgba(71, 71, 71, 1)",
+            "colorMoreBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(175, 199, 255, 1)",
+          "colors": {
+            "colorBackground": "rgba(175, 199, 255, 1)",
+            "colorText": "rgba(71, 117, 229, 1)",
+            "colorMoreText": "rgba(255, 255, 255, 1)",
+            "colorMoreBackground": "rgba(86, 146, 251, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-link",
+      "name": "target",
+      "label": "링크",
+      "options": []
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "입학안내"
+    },
+    {
+      "type": "text",
+      "name": "subTitle",
+      "label": "부제목",
+      "default": "입학을 위한 필수 가이드"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorMoreBackground",
+      "label": "더보기 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorMoreText",
+      "label": "더보기 텍스트 색상"
+    }
+  ]
+}

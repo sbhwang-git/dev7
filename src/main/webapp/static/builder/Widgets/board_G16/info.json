@@ -1,0 +1,45 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "66%",
+  "traits": [
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": [],
+      "maxSelectionLength": 4
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "뱃지 / 더보기 배경 색상",
+      "default": "rgba(88, 100, 206, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorMoreText",
+      "label": "더보기 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "아이템 배경 / 테두리 색상",
+      "default": "rgba(153, 149, 217, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorNew",
+      "label": "새소식 배경 색상",
+      "default": "rgba(204, 30, 105, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorNewText",
+      "label": "새소식 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    }
+  ]
+}

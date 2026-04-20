@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_sc_data">
+    
+    <!-- 자체일정 및 자료취합 등록 시퀀스 획득 -->
+	<select id="selectSeqCcDataSn" parameterType="map" resultType="string">
+        SELECT NEXTVAL('SEQ_SC_DATA_SN')
+    </select>
+    
+    <!-- 자체일정 및 자료취합 파일 등록 시퀀스 획득 -->
+    <select id="selectSeqScDataFileSn" parameterType="map" resultType="string">
+        SELECT NEXTVAL('SEQ_SC_DATA_FILE_SN')
+    </select>
+    
+    <!-- 자체일정 및 자료취합 댓글등록 시퀀스 획득 -->
+    <select id="selectSeqScDataAnswerSn" parameterType="map" resultType="string">
+        SELECT NEXTVAL('SEQ_SC_DATA_ANSWER_SN')
+    </select>
+    
+    <!-- 자체일정 및 자료취합 댓글 파일 등록 시퀀스 획득 -->
+    <select id="selectSeqScDataAnswerFileSn" parameterType="map" resultType="string">
+        SELECT NEXTVAL('SEQ_SC_DATA_ANSWER_FILE_SN')
+    </select>
+    
+	<!-- 자체일정 및 자료취합 리스트 -->
+    <select id="selectScDataManage" parameterType="map" resultType="egovMap">
+		SELECT 
+			DATA_ID,
+            DATA_SEQ,
+            BGNDE,
+            ENDDE,
+            BGNDE_TIME,
+            ENDDE_TIME,
+            DATA_SJ,
+            DATA_CN,
+            SYS_ID,
+            REG_DT,
+            DATA_REG_ID,
+            DATA_REG_NM
+		FROM 
+			TAP_SC_DATA_MANAGE
+		WHERE 
+				SYS_ID = #{sysId} 
+			AND DATA_ID = #{dataId}::numeric
+	</select>
+    
+    <!-- 자체일정 상세 뷰 -->
+     <select id="selectScDataView" parameterType="map" resultType="egovMap">
+        SELECT 
+            DATA_ID,
+            DATA_SEQ,
+            BGNDE,
+            ENDDE,
+            BGNDE_TIME,
+            ENDDE_TIME,
+            DATA_SJ,
+            DATA_CN,
+            SYS_ID,
+            TO_CHAR(REG_DT,'yyyy-mm-dd') AS REG_DT,
+            DATA_REG_ID,
+            DATA_REG_NM,
+            COALESCE(DATA_COUNT,0) AS DATA_COUNT
+        FROM 
+            TAP_SC_DATA_MANAGE
+        WHERE 
+                DATA_SEQ = CAST(#{dataSeq} AS NUMERIC)
+    </select>
+    
+    <!-- 자체일정 등록 -->
+    <insert id="insertScDataManage" parameterType="map" >
+        INSERT INTO
+        TAP_SC_DATA_MANAGE
+        (
+            DATA_ID,
+            DATA_SEQ,
+            BGNDE,
+            ENDDE,
+            BGNDE_TIME,
+            ENDDE_TIME,
+            DATA_SJ,
+            DATA_CN,
+            SYS_ID,
+            REG_DT,
+            DATA_REG_ID,
+            DATA_REG_NM,
+            DATA_COUNT
+        ) values (
+            CAST(#{dataId} AS NUMERIC),
+            CAST(#{dataSeq} AS NUMERIC),
+            #{bgnde},
+            #{endde},
+            '00:00:00',
+            '00:00:00',
+            #{dataSj},
+            #{dataCn},
+            #{sysId},
+            CURRENT_TIMESTAMP,
+            #{dataRegId},
+            #{dataRegNm},
+            0
+        )   
+    </insert> 
+    
+    <!--게시물 수정 -->
+    <update id="updateScDataManage" parameterType="map" >
+        UPDATE TAP_SC_DATA_MANAGE
+        SET
+            BGNDE            = #{bgnde},
+            ENDDE            = #{endde},
+            DATA_SJ          = #{dataSj},
+            DATA_CN         = #{dataCn}
+
+        WHERE DATA_SEQ = CAST(#{dataSeq} AS NUMERIC) 
+    </update>
+
+    <!-- 게시물 삭제 -->
+    <delete id="deleteScDataManage" parameterType="map" >
+        DELETE FROM TAP_SC_DATA_MANAGE
+        WHERE DATA_SEQ = CAST(#{dataSeq} AS NUMERIC) 
+    </delete>
+    
+     <!-- 첨부파일 등록 -->
+      <insert id="insertTapScDataFile" parameterType="map" >
+        INSERT INTO
+        TAP_SC_DATA_FILE
+        (
+            DATA_ID,
+            DATA_SEQ,
+            DATA_FILE_SEQ,
+            DATA_FILE_PATH,
+            DATA_FILE_NM,
+            DATA_COUNT,
+            DATA_FILE_SIZE,
+            DATA_FILE_EXT
+        ) values (
+            CAST(#{dataId} AS NUMERIC),
+            CAST(#{dataSeq} AS NUMERIC),
+            #{dataFileSeq},
+            #{dataFilePath},
+            #{dataFileNm},
+            0,
+            #{dataFileSize},
+            #{dataFileExt}
+        )   
+    </insert> 
+    
+    <!-- 첨부파일 삭제 -->
+    <delete id="deleteTapScDataFile" parameterType="map" >
+        DELETE FROM TAP_SC_DATA_FILE
+        WHERE DATA_FILE_SEQ = #{dataFileSeq} 
+    </delete>
+    
+    <!-- 첨부파일 삭제용 -->
+	<select id="selectTapScDataFile" parameterType="map" resultType="egovMap">
+        SELECT 
+            * 
+        FROM 
+            TAP_SC_DATA_FILE
+        WHERE 
+                DATA_FILE_SEQ = #{dataFileSeq} 
+    </select>
+    
+    <!-- 첨부파일 상세2 -->
+    <select id="selectTapScDataFile2" parameterType="map" resultType="egovMap">
+        SELECT 
+            * 
+        FROM 
+            TAP_SC_DATA_FILE
+        WHERE 
+                DATA_SEQ = CAST(#{dataSeq} AS NUMERIC)
+    </select>
+    
+    
+    <!-- 조회수 업데이트 -->
+    <update id="updateCount" parameterType="map" >
+        UPDATE TAP_SC_DATA_MANAGE
+        SET
+            DATA_COUNT   = DATA_COUNT+1
+
+        WHERE DATA_SEQ = CAST(#{dataSeq} AS NUMERIC)
+    </update>
+    
+    
+    <!-- 댓글등록 -->
+    <insert id="insertScAnswerDataManage" parameterType="map" >
+        INSERT INTO
+        TAP_SC_DATA_ANSWER
+        (
+            DATA_ID,
+            DATA_SEQ,
+            ANSWER_SEQ,
+            ANSWER_SJ,
+            ANSWER_REG_ID,
+            ANSWER_REG_NM,
+            ANSWER_REG_DT
+        ) values (
+            CAST(#{dataId} AS NUMERIC),
+            CAST(#{dataSeq} AS NUMERIC),
+            CAST(#{answerSeq} AS NUMERIC) ,
+            #{answerSj},
+            #{answerRegId},
+            #{answerRegNm},
+            CURRENT_TIMESTAMP
+        )   
+    </insert> 
+    
+    <!-- 댓글파일등록 -->
+    <insert id="insertTapScAnswerDataFile" parameterType="map" >
+        INSERT INTO
+        TAP_SC_DATA_ANSWER_FILE
+        (
+            ANSWER_SEQ,
+            ANSWER_FILE_SEQ,
+            ANSWER_FILE_PATH,
+            ANSWER_FILE_NM,
+            ANSWER_COUNT,
+            ANSWER_FILE_SIZE,
+            ANSWER_FILE_EXT
+        ) values (
+            CAST(#{answerSeq} AS NUMERIC) ,
+            CAST(#{answerFileSeq} AS NUMERIC) ,
+            #{answerFilePath},
+            #{answerFileNm},
+            0,
+            CAST(#{answerFileSize} AS NUMERIC),
+            #{answerFileExt}
+        )   
+    </insert> 
+    
+    <!-- 댓글파일상세(사용안함) -->
+    <select id="selectTapScAnswerDataFile" parameterType="map" resultType="egovMap">
+        SELECT 
+            *
+        FROM 
+            TAP_SC_DATA_ANSWER_FILE A
+        WHERE 
+               A.ANSWER_FILE_SEQ = CAST(#{answerFileSeq} AS NUMERIC)  
+    </select>
+    
+    
+    <!-- 댓글파일삭제 -->
+    <delete id="deleteTapScAnswerDataFile" parameterType="map" >
+        DELETE FROM TAP_SC_DATA_ANSWER_FILE
+        WHERE ANSWER_FILE_SEQ = CAST(#{answerFileSeq} AS NUMERIC)  
+    </delete>
+    
+    <!-- 댓글리스트 가져오기 -->
+    <select id="selectScAnswerDataManage" parameterType="map" resultType="egovMap">
+        SELECT 
+          A.DATA_ID,
+            A.DATA_SEQ,
+            A.ANSWER_SEQ,
+            A.ANSWER_SJ,
+            A.ANSWER_REG_ID,
+            A.ANSWER_REG_NM,
+            to_char(A.ANSWER_REG_DT,'yyyy.mm.dd') AS  ANSWER_REG_DT,
+            B.ANSWER_FILE_SEQ,
+            B.ANSWER_FILE_PATH,
+            B.ANSWER_FILE_NM,
+            B.ANSWER_COUNT,
+            B.ANSWER_FILE_SIZE,
+            B.ANSWER_FILE_EXT
+        FROM 
+            TAP_SC_DATA_ANSWER  A LEFT OUTER JOIN TAP_SC_DATA_ANSWER_FILE B
+        ON
+        A.ANSWER_SEQ = B.ANSWER_SEQ
+        WHERE  A.DATA_ID = CAST(#{dataId} AS NUMERIC)
+        AND  A.DATA_SEQ = CAST(#{dataSeq} AS NUMERIC) 
+        ORDER BY A.ANSWER_SEQ DESC
+    </select>
+    
+    <!-- 댓글삭제 -->
+    <delete id="deleteselectScAnswerDataManage" parameterType="map" >
+        DELETE FROM TAP_SC_DATA_ANSWER
+        WHERE ANSWER_SEQ = CAST(#{answerSeq} AS NUMERIC)  
+    </delete>
+    
+    <!-- 댓글내용 수정 -->
+    <update id="updateselectScAnswerDataManage" parameterType="map" >
+        UPDATE  TAP_SC_DATA_ANSWER 
+        SET ANSWER_SJ = #{answerSj} 
+        WHERE ANSWER_SEQ = CAST(#{answerSeq} AS NUMERIC) 
+    </update>
+    
+    
+</mapper>
+

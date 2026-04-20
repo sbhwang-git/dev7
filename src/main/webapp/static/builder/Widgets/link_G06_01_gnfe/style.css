@@ -1,0 +1,150 @@
+/* Basic */
+.link_G06_01_gnfe {
+
+  /* size */
+  --title-height: 3rem;
+  --title-between-content: 2rem;
+  --img-box-size: 5.5rem;
+  --img-size: 3.5rem;
+  --beforeSize: 1.3rem;
+  --content-gap: 0.85rem;
+
+   /* color */
+  --ImgBackground: #FFEFEF;
+}
+
+.link_G06_01_gnfe .titWrap {display: flex; gap: 1rem; align-items: center; justify-content: space-between; height: var(--title-height); margin-bottom: var(--title-between-content); line-height: calc(var(--title-height) * 0.5);  letter-spacing: 0; padding-top: 1.5rem;}
+.link_G06_01_gnfe .titWrap h2 {max-width: 5rem; font-size: 1.3rem; font-weight: bold; color: #000; white-space: nowrap; overflow: hidden;}
+.link_G06_01_gnfe .titWrap p {flex: 1; color: #555555; font-size: 0.9rem; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.link_G06_01_gnfe .titWrap .control {flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.25rem;}
+.link_G06_01_gnfe .titWrap .control button {display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; width: calc(var(--title-height) * 0.5); height: calc(var(--title-height) * 0.5); border: 1px solid #DFE0E4; color: #000000; font-size: 1rem;}
+.link_G06_01_gnfe .content-wrap {width: 100%; height: calc(100% - var(--title-height) - var(--title-between-content)); margin-left: calc(var(--content-gap) * -0.5);}
+.link_G06_01_gnfe .content-wrap:has(.swiper) {width: calc(100% + var(--content-gap));}
+.link_G06_01_gnfe .content-wrap .swiper,
+.link_G06_01_gnfe .content-wrap .swiper div {height: 100%;}
+.link_G06_01_gnfe .content-wrap .swiper .swiper-slide {padding-right: calc(var(--content-gap) * 0.5); padding-left: calc(var(--content-gap) * 0.5);}
+.link_G06_01_gnfe .content-wrap a.link-wrap {position: relative; display: flex; flex-direction: column; width: 100%; height: 100%;}
+.link_G06_01_gnfe .content-wrap a.link-wrap .img {flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 0; width: var(--img-box-size); height: var(--img-box-size); border-radius: 50%; line-height: 0; margin: 0 auto;}
+.link_G06_01_gnfe .content-wrap a.link-wrap .img img {width: var(--img-size); height: var(--img-size); object-fit: contain;}
+.link_G06_01_gnfe .content-wrap a.link-wrap .txt {color: #111111; font-size: 0.9rem; text-align: center; display: block; width: 100%; margin-top: 0.85rem; line-height: 1;}
+.link_G06_01_gnfe .content-wrap a.link-wrap .txt span {display: inline-block; width: 100%; line-height: var(--beforeSize); max-height: calc(var(--beforeSize) * 2); overflow: hidden; font-weight: 500; letter-spacing: -2px;}
+
+.link_G06_01_gnfe .content-wrap ul {display: flex; flex-wrap: wrap; gap: var(--content-gap); height: 100%;}
+.link_G06_01_gnfe .content-wrap ul li {flex: 1; padding: 0 0.5rem; overflow: hidden;}
+
+/* active */
+.link_G06_01_gnfe .titWrap .control button,
+.link_G06_01_gnfe .content-wrap a.link-wrap .img,
+.link_G06_01_gnfe .content-wrap a.link-wrap .txt span {transition: 0.2s;}
+.link_G06_01_gnfe .titWrap .control button:hover,
+.link_G06_01_gnfe .titWrap .control button:focus-visible {color: #fff; background: #555C77; border-color: #555C77;}
+.link_G06_01_gnfe .content-wrap a.link-wrap:hover .img,
+.link_G06_01_gnfe .content-wrap a.link-wrap:focus-visible .img {background-color: var(--ImgBackground);}
+.link_G06_01_gnfe .content-wrap a.link-wrap:hover .txt span,
+.link_G06_01_gnfe .content-wrap a.link-wrap:focus-visible .txt span {font-weight: 700;}
+
+/* No Data */
+.link_G06_01_gnfe .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; background-color: var(--color-no-data); font-size: var(--font-size-no-data); text-align: center;}
+
+
+
+@media (min-width: 1281px) {
+
+  /* Responsive */
+  .link_G06_01_gnfe.w-25 .titWrap p,
+  .link_G06_01_gnfe.w-33 .titWrap p {display: none;}
+}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .link_G06_01_gnfe {
+
+    /* size */
+    --title-height: 2rem;
+    --title-between-content: 1.5rem;
+    --img-box-size: 5.25rem;
+    --img-size: 2.6rem;
+    --beforeSize: 1.25rem;
+    --content-gap: 0.8rem;
+  }
+  .link_G06_01_gnfe .titWrap {line-height: 1.3rem; padding-top: 0.9rem;}
+  .link_G06_01_gnfe .titWrap h2 {font-size: 1.1rem;}
+  .link_G06_01_gnfe .titWrap p {font-size: 0.8rem;}
+  .link_G06_01_gnfe .titWrap .control button {width: calc(var(--title-height) * 0.8); height: calc(var(--title-height) * 0.8);}
+  .link_G06_01_gnfe .content-wrap a.link-wrap .txt {margin-top: 0.75rem;}
+  .link_G06_01_gnfe .content-wrap a.link-wrap .txt span {font-size: 0.8rem;}
+}
+
+
+@media (max-width: 1024px) {
+
+  /* Basic */
+
+}
+
+
+@media (max-width: 1024px) and (min-width: 769px) {
+
+  /* Responsive */
+  .link_G06_01_gnfe.w-25 .titWrap, 
+  .link_G06_01_gnfe.w-33 .titWrap, 
+  .link_G06_01_gnfe.w-66 .titWrap, 
+  .link_G06_01_gnfe.w-75 .titWrap {justify-content: space-between;} 
+  .link_G06_01_gnfe.w-25 .titWrap p, 
+  .link_G06_01_gnfe.w-33 .titWrap p, 
+  .link_G06_01_gnfe.w-66 .titWrap p, 
+  .link_G06_01_gnfe.w-75 .titWrap p {display: none;} 
+  .link_G06_01_gnfe.w-25 .titWrap h2,
+  .link_G06_01_gnfe.w-33 .titWrap h2,
+  .link_G06_01_gnfe.w-66 .titWrap h2,
+  .link_G06_01_gnfe.w-75 .titWrap h2 {max-width: calc(100% - var(--title-height) * 2 - 0.25rem - 1rem);} 
+}
+
+
+
+@media (max-width: 768px) {
+
+  .link_G06_01_gnfe  {
+
+    --title-height: 1.25rem;
+    --title-between-content: 0.75rem;
+    --img-box-size: 3.75rem;
+    --img-size: 2.1rem;
+    --beforeSize: 0.85rem;
+    --content-gap: 0.7rem;
+   }
+  .link_G06_01_gnfe .titWrap {line-height: 1.25rem; justify-content: space-between; padding-top: 0;}
+  .link_G06_01_gnfe .titWrap h2 {font-size: 0.8rem;} 
+  
+  .link_G06_01_gnfe .titWrap .control button {width: calc(var(--title-height) * 1); height: calc(var(--title-height) * 1); font-size: 0.8rem;}
+  .link_G06_01_gnfe .content-wrap {height: auto;}
+  .link_G06_01_gnfe .content-wrap a.link-wrap .txt {margin-top: 0.5rem;}
+  .link_G06_01_gnfe .content-wrap a.link-wrap .txt span {font-size: 0.65rem;}
+
+  /* No Data */
+  .link_G06_01_gnfe .no-data {height: 5.25rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {
+
+  /* Basic */
+  .link_G06_01_gnfe .titWrap p {display: none;}
+  .link_G06_01_gnfe .titWrap h2 {max-width: calc(100% - var(--title-height) * 2 - 0.25rem - 1rem);} 
+}
+
+
+
+@media (max-width: 380px) {}

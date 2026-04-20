@@ -1,0 +1,32 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "갤러리",
+  "width": "75%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "titlePoint",
+      "label": "제목 / 강조",
+      "default": "사진"
+    },
+    {
+      "type": "text",
+      "name": "titleNormal",
+      "label": "제목 / 일반",
+      "default": "으로 전하는 새소식"
+    },
+    {
+      "type": "form-list-multi-gallery",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "활성화 색상",
+      "default": "rgba(10, 109, 222, 1)"
+    }
+  ]
+}

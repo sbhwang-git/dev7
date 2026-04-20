@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="sch_bs_bsmk_srvc">
+     <select id="selectBsBsmkSrvcList" parameterType="Map" resultType="egovMap">
+    	SELECT   BKMK_SRVC_SN
+    			,BKMK_SRVC_NM
+    			,BKMK_SRVC_URL_ADDR
+    			,BKMK_SRVC_ICON_NO
+    			,BKMK_SRVC_ICON_IMAGE_CN
+    			,BKMK_SRVC_SORT_NO
+    			,BKMK_SRVC_USE_AT
+    			,NEW_WIN_AT
+	      FROM   TAP_BS_BKMK_SRVC_MANAGE
+	     WHERE   SYS_ID = #{sysId}
+	       AND	 BKMK_SRVC_USE_AT = 'Y'
+	     ORDER BY BKMK_SRVC_SORT_NO ASC, BKMK_SRVC_SN DESC
+    </select>
+</mapper>

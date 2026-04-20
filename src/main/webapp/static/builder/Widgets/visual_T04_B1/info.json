@@ -1,0 +1,94 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "비주얼",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "유치원 01",
+          "colors": {
+            "colorBackground": "rgba(243, 239, 239, 1)",
+            "colorControlBackground": "rgba(17, 17, 17, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "유치원 02",
+          "colors": {
+            "colorBackground": "rgba(243, 239, 239, 1)",
+            "colorControlBackground": "rgba(30, 80, 146, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "초등학교 01",
+          "colors": {
+            "colorBackground": "rgba(231, 235, 226, 1)",
+            "colorControlBackground": "rgba(49, 102, 36, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "초등학교 02",
+          "colors": {
+            "colorBackground": "rgba(231, 235, 226, 1)",
+            "colorControlBackground": "rgba(18, 102, 226, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "중학교 01",
+          "colors": {
+            "colorBackground": "rgba(229, 229, 229, 1)",
+            "colorControlBackground": "rgba(93, 64, 161, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "중학교 02",
+          "colors": {
+            "colorBackground": "rgba(229, 229, 229, 1)",
+            "colorControlBackground": "rgba(46, 52, 82, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "고등학교 01",
+          "colors": {
+            "colorBackground": "rgba(229, 229, 229, 1)",
+            "colorControlBackground": "rgba(46, 52, 82, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "고등학교 02",
+          "colors": {
+            "colorBackground": "rgba(229, 229, 229, 1)",
+            "colorControlBackground": "rgba(46, 52, 82, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-image",
+      "name": "items",
+      "label": "슬라이드 관리"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "슬라이드 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorControlBackground",
+      "label": "컨트롤 배경 색상"
+    }
+  ]
+}

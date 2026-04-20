@@ -1,0 +1,58 @@
+/* Basic */
+.custom_G08 {
+
+  /* size */
+  --radius: 1.25rem;
+
+  /* color */
+  --colorBackground: #ffe387;
+  --colorText: #000;
+}
+.custom_G08 .link-wrap {display: block; height: 100%; border-radius: var(--radius); background: url('/static/builder/Widgets/custom_G08/image/bg.png') var(--colorBackground) right bottom no-repeat; padding: 2rem 1.5rem; color: var(--colorText); letter-spacing: 0; overflow: hidden;}
+.custom_G08 .link-wrap .title {font-size: 1.1rem; font-weight: 700; white-space: nowrap; overflow: hidden;}
+.custom_G08 .link-wrap .description {max-height: 3.2em; font-size: 0.75rem; line-height: 1.6; opacity: 0.8; overflow: hidden; margin-top: 0.5rem;}
+.custom_G08 .link-wrap .btn-more {display: flex; justify-content: center; align-items: center; gap: 0.375rem; width: 5.5rem; height: 1.75rem; border-radius: 0.875rem; background-color: #fff; box-shadow: 0.05rem 0.1rem 0.15rem rgba(0, 0, 0, 0.15); font-size: 0.8rem; color: #333; font-weight: 500; margin-top: 2rem;}
+.custom_G08 .link-wrap .btn-more i {font-size: 1rem; color: #c1c7d0;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .custom_G08 .link-wrap {background: url('/static/builder/Widgets/custom_G08/image/bg_responsive.png') var(--colorBackground) right bottom / min(379px, 79.45%) auto no-repeat; padding: 1.75rem;}
+  .custom_G08 .link-wrap .title {font-size: 1rem;}
+  .custom_G08 .link-wrap .description {font-size: 0.7rem; margin-top: 0.625rem;}
+  .custom_G08 .link-wrap .btn-more {font-size: 0.75rem;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .custom_G08 .link-wrap {border-radius: 0.75rem; background-size: min(250px, 71.03%) auto; padding: 1rem 1.2rem 1.6rem;}
+  .custom_G08 .link-wrap .title {font-size: 0.75rem;}
+  .custom_G08 .link-wrap .description {font-size: 0.6rem; margin-top: 0.15rem;}
+  .custom_G08 .link-wrap .btn-more {gap: 0.25rem; width: 4rem; height: 1.4rem; font-size: 0.6rem; margin-top: 0.625rem;}
+  .custom_G08 .link-wrap .btn-more i {font-size: 0.7rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

@@ -1,0 +1,685 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_fr_system">
+
+	<!-- 맵핑 사용 여부 조회 -->
+    <select id="selectMapngUseYn" parameterType="string" resultType="string">
+        SELECT 
+        	CASE WHEN COUNT(*) > 0 THEN 'Y' END AS RESULT
+		FROM 
+			TFR_PA_MAPNG_MANAGE
+		WHERE
+			MAPNG_PATH = #mapngPath#
+			AND MAPNG_USE_YN = 'Y'
+    </select>
+    
+    <!-- 빌더 갱신 이력 등록 -->
+    <insert id="insertBuilderUpdtHist" parameterType="map">
+    	INSERT INTO TFR_BU_UPDT_HIST (
+    		BU_UPDT_SEQ
+    		,BU_UPDT_GROUP_SEQ
+    		,BU_UPDT_TY
+    		,BU_UPDT_DATE
+    		,BU_UPDT_SYS_ID	
+    	) VALUES (
+    		#buUpdtSeq#
+    		,#buUpdtGroupSeq#
+    		,#buUpdtTy#
+    		,CURRENT_TIMESTAMP
+    		,#buUpdtSysId#
+    	)
+    </insert>
+    
+    <!-- 메뉴이력등록 (이력등록을 위한) -->
+    <select id="insertMenuHistInfo" parameterType="map" >
+		INSERT INTO TAP_MN_MENU_HIST
+		SELECT A.*
+			,nextval('SEQ_HIST_SEQ')
+			,#{histGroupSeq}::NUMERIC
+			,#{histUserId}
+			,#{histUserNm}
+			,#{histUserIp}
+			,CURRENT_TIMESTAMP
+			,#{histTy}
+			,#{recovryId}
+			,#{recovryIp}
+			,#{recovryNm}
+			,#{recovryDt}
+			,#{recovryAt}
+  		FROM TAP_MN_MENU_MANAGE A
+  		WHERE
+  		<choose>
+  			<when test='histTy == "D"'>
+  			MENU_ID = #{menuId}::NUMERIC
+  			OR UPPER_MENU_ID = #{menuId}::NUMERIC
+  			OR UPPER_MENU_ID IN ( 
+  				SELECT MENU_ID 
+  				FROM TAP_MN_MENU_MANAGE SUB 
+  				WHERE SUB.UPPER_MENU_ID = #{menuId}::NUMERIC
+  			)
+  			</when>
+  			<otherwise>
+  			MENU_ID = #{menuId}::NUMERIC
+  			</otherwise>
+  		</choose>
+    </select>
+    
+    <!-- 게시물이력등록 (이력등록을 위한) -->
+    <select id="insertNttHistInfo" parameterType="map" >
+		INSERT INTO TCO_NA_NTT_HIST
+		(
+		    BBS_ID
+		    ,NTT_SN
+		    ,UPPER_NTT_SN
+		    ,NTT_SJ
+		    ,NTT_CN
+		    ,REG_ID
+		    ,REG_NM
+		    ,REG_IP
+		    ,REG_DT
+		    ,NTT_RDCNT
+		    ,NTT_OPPS_CO
+		    ,NTT_APPRVL_CO
+		    ,NTT_STTUS
+		    ,NTT_USE_AT
+		    ,SECRET_AT
+		    ,SMS_AT
+		    ,EMAIL_AT
+		    ,NOTICE_AT
+		    ,NOTICE_BEGIN_DT
+		    ,NOTICE_END_DT
+		    ,ADIT_COL1
+		    ,ADIT_COL2
+		    ,ADIT_COL3
+		    ,ADIT_COL4
+		    ,ADIT_COL5
+		    ,ADIT_COL6
+		    ,ADIT_COL7
+		    ,ADIT_COL8
+		    ,ADIT_COL9
+		    ,ADIT_COL10
+		    ,CLSDR_AT
+		    ,BEFORE_ID
+		    ,NTT_UNIQUE_SN
+		    ,NTT_APPRVL_CLICK
+		    ,NTT_OPPS_CLICK
+		    ,CONFM_AT
+		    ,CONFM_BEGIN_DT
+		    ,CONFM_END_DT
+		    ,CONFM_MBER_ID
+		    ,CONFM_MBER_NM
+		    ,CONFM_DT
+		    ,HIST_SEQ
+		    ,HIST_GROUP_SEQ
+		    ,HIST_USER_ID
+		    ,HIST_USER_NM
+		    ,HIST_USER_IP
+		    ,HIST_DATE
+		    ,HIST_TY
+		    ,NTCE_BGNDE
+		    ,NTCE_ENDDE
+		    ,EDIT_USE_AT
+		    ,NTT_DTRN
+		    ,SUBJECT_BBS_ID
+  			,NURI_TYPE
+  			,ADIT_COL13
+		)
+		SELECT 
+			 A.BBS_ID
+			,A.NTT_SN
+			,A.UPPER_NTT_SN
+			,A.NTT_SJ
+			,A.NTT_CN
+			,A.REG_ID
+			,A.REG_NM
+			,A.REG_IP
+			,A.REG_DT
+			,A.NTT_RDCNT
+			,A.NTT_OPPS_CO
+			,A.NTT_APPRVL_CO
+			,A.NTT_STTUS
+			,A.NTT_USE_AT
+			,A.SECRET_AT
+			,A.SMS_AT
+			,A.EMAIL_AT
+			,A.NOTICE_AT
+			,A.NOTICE_BEGIN_DT
+			,A.NOTICE_END_DT
+			,A.ADIT_COL1
+			,A.ADIT_COL2
+			,A.ADIT_COL3
+			,A.ADIT_COL4
+			,A.ADIT_COL5
+			,A.ADIT_COL6
+			,A.ADIT_COL7
+			,A.ADIT_COL8
+			,A.ADIT_COL9
+			,#{menuNavi}
+			,A.CLSDR_AT
+			,A.BEFORE_ID
+			,A.NTT_UNIQUE_SN
+		    ,NTT_APPRVL_CLICK
+		    ,NTT_OPPS_CLICK
+			,A.CONFM_AT
+			,A.CONFM_BEGIN_DT
+			,A.CONFM_END_DT
+			,A.CONFM_MBER_ID
+			,A.CONFM_MBER_NM
+			,A.CONFM_DT
+			,NEXTVAL ('SEQ_HIST_SEQ')
+			,#{histGroupSeq}::NUMERIC
+			,#{histUserId}
+			,#{histUserNm}
+			,#{histUserIp}
+			,CURRENT_TIMESTAMP
+			,#{histTy}
+			,A.NTCE_BGNDE
+			,A.NTCE_ENDDE
+			,A.EDIT_USE_AT
+			,A.NTT_DTRN
+			,A.SUBJECT_BBS_ID
+  			,A.NURI_TYPE
+  			,A.ADIT_COL13
+  		FROM TCO_NA_NTT_MANAGE A
+  		WHERE
+  		<if test="@MybatisUtils@isNotEmpty(insertType)">
+  		<choose>
+  			<when test='insertType == "bbs"'>
+  			BBS_ID = #{bbsId}::NUMERIC
+  			</when>	
+  			<when test='insertType == "clasHmpg"' >
+		       NTT_SN IN 
+				     <foreach collection="clasHmpgNttList" item="item"  open="(" close=")" separator=",">
+				     	#{item.nttSn}
+			 		</foreach>
+  			</when>	
+  			<when test='insertType == "NttList"' >
+		       NTT_SN IN 
+				     <foreach collection="nttList" item="item"  open="(" close=")" separator=",">
+				     	#{item.nttSn}
+			 		</foreach>
+  			</when>	
+  			<otherwise>
+  			NTT_SN = #{nttSn}::NUMERIC
+  			</otherwise>
+  		</choose>
+  		</if>
+  		<if test="@MybatisUtils@isEmpty(insertType)">
+  			NTT_SN = #{nttSn}::NUMERIC
+  		</if>
+    </select>
+    
+    <!-- 게시물댓글이력등록 (이력등록을 위한) -->
+    <select id="insertNttAnwerHistInfo" parameterType="map" >
+		INSERT INTO TCO_NA_NTT_ANSWER_HIST
+		SELECT A.*
+			,NEXTVAL ('SEQ_HIST_SEQ')
+			,#{histGroupSeq}::NUMERIC
+			,#{histUserId}
+			,#{histUserNm}
+			,#{histUserIp}
+			,CURRENT_TIMESTAMP
+			,#{histTy}
+  		FROM TCO_NA_NTT_ANSWER A
+  		WHERE
+  		<if test="@MybatisUtils@isNotEmpty(insertType)">
+  		<choose>
+  			<when test='insertType == "bbs"'>
+  			BBS_ID = #{bbsId}::NUMERIC
+  			</when>	
+  			<when test='insertType == "ntt"'>
+  			NTT_SN = #{nttSn}::NUMERIC
+  			</when>
+  			<otherwise>
+  			ANSWER_SN = #{answerSn}::NUMERIC
+  			</otherwise>
+  		</choose>
+  		</if>
+  		<if test="@MybatisUtils@isEmpty(insertType)">
+  			ANSWER_SN = #{answerSn}::NUMERIC
+  		</if>
+    </select>
+    
+    <!-- 게시물파일이력등록 (이력등록을 위한) -->
+    <select id="insertNttFileHistInfo" parameterType="map" >
+		INSERT INTO TCO_NA_NTT_FILE_HIST
+		SELECT A.*
+			,NEXTVAL ('SEQ_HIST_SEQ')
+			,#{histGroupSeq}::NUMERIC
+			,#{histUserId}
+			,#{histUserNm}
+			,#{histUserIp}
+			,CURRENT_TIMESTAMP
+			,#{histTy}
+  		FROM TCO_NA_NTT_FILE A
+  		WHERE
+  		<if test="@MybatisUtils@isNotEmpty(insertType)">
+  		<choose>
+  			<when test='insertType == "bbs"'>
+  			BBS_ID = #{bbsId}::NUMERIC
+  			</when>	
+  			<when test='insertType == "ntt"'>
+  			NTT_SN = #{nttSn}::NUMERIC
+  			</when>
+  			<otherwise>
+  			FILE_SN = #{fileSn}::NUMERIC
+  			</otherwise>
+  		</choose>
+  		</if>
+  		<if test="@MybatisUtils@isEmpty(insertType)">
+  			FILE_SN = #{fileSn}::NUMERIC
+  		</if>
+    </select>
+    
+    <!-- 게시판 이력 등록 (이력등록을 위한)  -->
+    <select id="insertBbsHistInfo" parameterType="map" >
+		INSERT INTO TAP_BM_BBS_HIST
+		SELECT 
+			A.BBS_ID
+			,A.SYS_ID
+			,A.BBS_TY
+			,A.BBS_PRPOS
+			,A.BBS_SJ
+			,A.BBS_DC
+			,A.ANSWER_TY
+			,A.MENU_COURS
+			,A.MENU_ID
+			,A.PAGE_NTT_CO
+			,A.COLUMN_NM_NO
+			,A.COLUMN_NM_CO
+			,A.COLUMN_NM_REG_NM
+			,A.COLUMN_NM_REG_DT
+			,A.SECRET_USE_AT
+			,A.FILE_MXM_CO
+			,A.EDITR_USE_AT
+			,A.STTUS_USE_AT
+			,A.NEW_NTT_NTCN_HOUR
+			,A.SEARCH_PAGE
+			,A.LIST_FILE_DWLD_AT
+			,A.FILE_LMTT_SIZE
+			,A.CONFM_USE_AT
+			,A.STSFDG_USE_AT
+			,A.INDVDLINFO_COLCT_AGRE_USE_AT
+			,A.INDVDLINFO_COLCT_AGRE_CN
+			,A.INFO_PROVD_AGRE_USE_AT
+			,A.INFO_PROVD_AGRE_CN
+			,A.FLTER_USE_AT
+			,A.SMS_USE_AT
+			,A.EMAIL_USE_AT
+			,A.OWNER_LIST_USE_AT
+			,A.NTT_CN_ESSNTL_AT
+			,A.NOTICE_AT
+			,A.REG_ID
+			,A.REG_NM
+			,A.REG_IP
+			,A.REG_DT
+			,A.BBS_USE_AT
+			,A.REPLY_AT
+			,A.CVPL_AT
+			,A.PRFACE_USE_AT
+			,A.PRFACE_CN
+			,A.ANNYMTY_USE_AT
+			,A.CLSDR_USE_AT
+			,A.ATCHMNFL_EXTSN
+			,A.IPIN_PAGE
+			,A.REGIST_PD_USE_AT
+			,A.REGIST_BEGIN_DE
+			,A.REGIST_END_DE
+			,A.NOTICE_SE
+			,A.NTT_UNIQUE_SN
+			,A.NTT_UNIQUE_AT
+			,A.NTT_CHGHST
+			,A.NTT_STSFDG
+			,A.NTT_INQIRE
+			,NEXTVAL ('SEQ_HIST_SEQ')
+			,#{histGroupSeq}::NUMERIC
+			,#{histUserId}
+			,#{histUserNm}
+			,#{histUserIp}
+			,CURRENT_TIMESTAMP
+			,#{histTy}
+			,A.NTT_DELETE_TIME_STA
+			,A.NTT_DELETE_TIME
+			,A.NTT_DELETE_TIME_MSSAGE
+			,A.NTT_DELETE_TIME_NTCN
+			,A.NTT_CSTDY_PD_AT
+			,A.NTCE_PD_ESTBS_AT
+			,A.ATCHMNFL_DWLD_USE_AT
+			,A.SECRET_TY
+			,A.THUMBNAIL_TY
+			,A.NURI_USE_AT
+			,A.DTA_PRSRV_USE_AT
+			,A.DTA_PRSRV_PD	
+			,A.ATCHMNFL_TRANSLATE_AT
+  		FROM 
+  			TAP_BM_BBS_MANAGE A
+  		WHERE
+  		<if test="@MybatisUtils@isNotEmpty(insertType)">
+  			<if test='insertType == "clasHmpg"'>
+		       A.BBS_ID IN 
+				     <foreach collection="clasHmpgBbsList" item="item"  open="(" close=")" separator=",">
+				     	#{item.bbsId}
+			 		</foreach>
+  			</if>
+  			<if test='insertType == "clubHmpg"'>
+		       A.BBS_ID IN 
+				     <foreach collection="clubHmpgBbsList" item="item"  open="(" close=")" separator=",">
+				     	#{item.bbsId}
+			 		</foreach>
+  			</if>		
+  		</if>
+  		<if test="@MybatisUtils@isEmpty(insertType)">
+  			A.BBS_ID = #{bbsId}::NUMERIC
+  		</if>
+    </select>
+    
+	<!-- 메뉴 리스트 조회 -->
+    <select id="selectMenuList" parameterType="map" resultType="egovMap">
+		SELECT *
+		FROM TAP_MN_MENU_MANAGE	
+		WHERE SYS_ID = #{sysId}
+			AND USE_AT = 'Y'
+			<if test="@MybatisUtils@isNotEmpty(postHandleAt)">
+				  AND MENU_LEVEL 
+				  			IN ( 1, 2, 3 ) 
+			</if>
+	  	ORDER BY SORT_ORDR
+    </select>
+    
+    <!-- 1차메뉴 실제사용 메뉴 리스트 조회 -->
+    <select id="select1LevelMenuList" parameterType="map" resultType="egovMap">
+	    SELECT *
+		FROM TAP_MN_MENU_MANAGE	
+		WHERE SYS_ID = #{sysId}
+			AND USE_AT = 'Y'
+			AND MENU_LEVEL = '1'
+	  	ORDER BY SORT_ORDR
+    </select>
+    
+    <!-- 1차메뉴 하위 실제사용 메뉴 리스트 조회(전체) -->
+    <select id="select1LevelSlaveAllMenuList" parameterType="map" resultType="egovMap">
+	    SELECT * FROM
+    	(
+	    		SELECT * FROM TAP_MN_MENU_MANAGE A 
+    		 	WHERE
+    		 			SYS_ID=#{sysId} AND USE_AT = 'Y' 
+    		 			START WITH SYS_ID=#{sysId} AND USE_AT = 'Y' AND MENU_ID =  
+						(    
+							SELECT	MIN(MENU_ID) FROM TAP_MN_MENU_MANAGE 
+							START WITH SYS_ID=#{sysId} AND USE_AT = 'Y' AND MENU_ID = #{menuId} 
+							CONNECT BY PRIOR UPPER_MENU_ID = MENU_ID AND SYS_ID = A.SYS_ID AND USE_AT = 'Y'
+						)
+					AND SYS_ID = A.SYS_ID AND A.USE_AT = 'Y'
+			CONNECT BY PRIOR MENU_ID = UPPER_MENU_ID AND SYS_ID = #{sysId} AND USE_AT = 'Y'
+			ORDER BY SORT_ORDR,MENU_ID,UPPER_MENU_ID
+		)
+    </select>
+    
+    <!-- 1차메뉴 하위 실제사용 메뉴 리스트 조회(3차) -->
+    <select id="select1LevelSlave3levMenuList" parameterType="map" resultType="egovMap">
+	    SELECT * FROM
+    	(
+	    		SELECT * FROM TAP_MN_MENU_MANAGE A 
+    		 	WHERE
+    		 			SYS_ID=#{sysId} AND USE_AT = 'Y' AND A.MENU_LEVEL IN ('1','2','3') 
+    		 			START WITH SYS_ID=#{sysId} AND USE_AT = 'Y' AND A.MENU_LEVEL IN ('1','2','3') AND MENU_ID =  
+						(    
+							SELECT	MIN(MENU_ID) FROM TAP_MN_MENU_MANAGE 
+							START WITH SYS_ID=#{sysId} AND USE_AT = 'Y' AND A.MENU_LEVEL IN ('1','2','3') AND MENU_ID = #{menuId} 
+							CONNECT BY PRIOR UPPER_MENU_ID = MENU_ID AND SYS_ID = A.SYS_ID AND USE_AT = 'Y' AND MENU_LEVEL IN ('1','2','3')
+						)
+					AND SYS_ID = A.SYS_ID AND A.USE_AT = 'Y' AND A.MENU_LEVEL IN ('1','2','3')
+			CONNECT BY PRIOR MENU_ID = UPPER_MENU_ID AND SYS_ID = #{sysId} AND USE_AT = 'Y' AND A.MENU_LEVEL IN ('1','2','3')
+			ORDER BY SORT_ORDR,MENU_ID,UPPER_MENU_ID
+		)
+    </select>
+    
+   	<!-- 1차메뉴 하위 실제사용 메뉴 리스트 조회(기본:4차) ==> 모바일 출력용 메뉴 -->
+    <select id="select1LevelSlaveMenuList" parameterType="map" resultType="egovMap">
+	    WITH RECURSIVE menu_tree AS (
+		    SELECT 
+		        A.* 
+		    FROM TAP_MN_MENU_MANAGE A
+		    WHERE 
+		        SYS_ID = #{sysId}
+		        AND USE_AT = 'Y'
+		        AND MENU_LEVEL IN ('1','2','3')
+		        AND TAB_AT = 'N'
+		        AND MENU_ID = #{menuId}
+		    UNION ALL
+		    SELECT 
+		        parent.* 
+		    FROM TAP_MN_MENU_MANAGE parent
+		        JOIN menu_tree child 
+		            ON parent.MENU_ID = child.UPPER_MENU_ID
+		    WHERE 
+		        parent.SYS_ID = #{sysId}
+		        AND parent.USE_AT = 'Y'
+		        AND parent.MENU_LEVEL IN ('1','2','3')
+		        AND parent.TAB_AT = 'N'
+		), 
+		menu_full_tree AS (
+		    SELECT * FROM menu_tree
+		
+		    UNION ALL
+		
+		    SELECT 
+		        child.* 
+		    FROM TAP_MN_MENU_MANAGE child
+		        JOIN menu_full_tree parent 
+		            ON child.UPPER_MENU_ID = parent.MENU_ID
+		    WHERE 
+		        child.SYS_ID = #{sysId}
+		        AND child.USE_AT = 'Y'
+		        AND child.MENU_LEVEL IN ('1','2','3')
+		        AND child.TAB_AT = 'N'
+		)
+		SELECT *
+		FROM menu_full_tree
+		ORDER BY SORT_ORDR, MENU_ID, UPPER_MENU_ID;
+    </select>
+    <!--PC출력용 메뉴-->
+	<select id="select1LevelSlaveMenuListPc" parameterType="map" resultType="egovMap">
+	    <!-- SELECT * FROM
+    	(
+	    		SELECT * FROM TAP_MN_MENU_MANAGE A 
+    		 	WHERE
+    		 			SYS_ID=#{sysId} AND USE_AT = 'Y' AND A.MENU_LEVEL IN ('1','2','3') AND TAB_AT = 'N'  
+    		 			START WITH SYS_ID=#{sysId} AND USE_AT = 'Y' AND A.MENU_LEVEL IN ('1','2','3') AND TAB_AT = 'N'  AND MENU_ID =  
+						(    
+							SELECT	MIN(MENU_ID) FROM TAP_MN_MENU_MANAGE 
+							START WITH SYS_ID=#{sysId} AND USE_AT = 'Y' AND A.MENU_LEVEL IN ('1','2','3') AND TAB_AT = 'N' AND MENU_ID = #{menuId} 
+							CONNECT BY PRIOR UPPER_MENU_ID = MENU_ID AND SYS_ID = A.SYS_ID AND USE_AT = 'Y' AND MENU_LEVEL IN ('1','2','3') AND TAB_AT = 'N' 
+						)
+					AND SYS_ID = A.SYS_ID AND A.USE_AT = 'Y' AND A.MENU_LEVEL IN ('1','2','3') AND TAB_AT = 'N' 
+			CONNECT BY PRIOR MENU_ID = UPPER_MENU_ID AND SYS_ID = #{sysId} AND USE_AT = 'Y' AND A.MENU_LEVEL IN ('1','2','3') AND TAB_AT = 'N' 
+			ORDER BY SORT_ORDR,MENU_ID,UPPER_MENU_ID
+		) -->
+		WITH RECURSIVE parent_tree AS (
+		    SELECT *
+		    FROM TAP_MN_MENU_MANAGE
+		    WHERE SYS_ID = #{sysId}
+		      AND USE_AT = 'Y'
+		      AND MENU_LEVEL IN ('1','2','3')
+		      AND TAB_AT = 'N'
+		      AND MENU_ID = #{menuId}
+		    UNION ALL
+		    SELECT p.*
+		    FROM TAP_MN_MENU_MANAGE p
+		    JOIN parent_tree c ON p.MENU_ID = c.UPPER_MENU_ID
+		    WHERE p.SYS_ID = #{sysId}
+		      AND p.USE_AT = 'Y'
+		      AND p.MENU_LEVEL IN ('1','2','3')
+		      AND p.TAB_AT = 'N'
+		),
+		root_menu AS (
+		    SELECT MIN(MENU_ID) AS ROOT_ID
+		    FROM parent_tree
+		),
+		full_tree AS (
+		    SELECT *
+		    FROM TAP_MN_MENU_MANAGE
+		    WHERE SYS_ID = #{sysId}
+		      AND USE_AT = 'Y'
+		      AND MENU_LEVEL IN ('1','2','3')
+		      AND TAB_AT = 'N'
+		      AND MENU_ID = (SELECT ROOT_ID FROM root_menu)
+		    UNION ALL
+		    SELECT c.*
+		    FROM TAP_MN_MENU_MANAGE c
+		    JOIN full_tree p ON c.UPPER_MENU_ID = p.MENU_ID
+		    WHERE c.SYS_ID = #{sysId}
+		      AND c.USE_AT = 'Y'
+		      AND c.MENU_LEVEL IN ('1','2','3')
+		      AND c.TAB_AT = 'N'
+		)
+		SELECT *
+		FROM full_tree
+		ORDER BY SORT_ORDR, MENU_ID, UPPER_MENU_ID;
+    </select>
+    <!-- 연결 메뉴 리스트 조회 -->
+    <select id="selectCnncMenuList" parameterType="map" resultType="egovMap">
+	 SELECT
+	 	 DISTINCT
+         MN.MENU_ID 
+        ,MN.CONECT_AUTHOR
+        ,MN.MENU_URL 
+        ,MN.MENU_TY 
+        ,MN.CNTNTS_ID 
+     FROM TAP_MN_MENU_MANAGE MN,
+      (SELECT
+           CNNC_MENU_ID
+         FROM 
+           TAP_MN_MENU_MANAGE 
+         WHERE
+           SYS_ID = #{sysId}
+       ) A
+    WHERE MN.MENU_ID = A.CNNC_MENU_ID
+     AND SYS_ID = #{sysId}
+    </select>
+    
+    <!-- 이력 그룹 시퀀스 조회 -->
+    <select id="selectSeqHistGroupSeq" resultType="string">
+		SELECT nextval('SEQ_HIST_GROUP_SEQ')
+    </select>
+    
+    <!-- 사용중 도메인 조회 
+    <select id="selectSysDomnList" resultType="egovMap">
+    	SELECT SYS_ID
+    		,SYS_DOMN
+    	FROM TAP_SM_SYS_DOMN
+    	WHERE USE_AT = 'Y'
+    </select>
+    -->
+    
+    <!-- 사용중 도메인 조회 -->
+    <select id="selectSysDomnList" resultType="egovMap">
+    	SELECT 
+			SYS_ID
+			,SYS_DOMN
+            ,ADIT_SYS_INFO
+			,MAIN_DOMN_AT
+    	FROM TAP_SM_SYS_DOMN
+    	WHERE USE_AT = 'Y'
+        ORDER BY SYS_ID ASC, MAIN_DOMN_AT DESC
+    </select>
+    
+	<!-- 권한이력등록 (일반) -->
+	<insert id="insertAuthorHistInfo" parameterType="map">
+        INSERT INTO TAP_AU_AUTHOR_HIST
+		(
+			AUTHOR_MBER_SEQ
+		   ,MBER_ID
+		   ,AUTHOR_CODE
+		   ,SYS_ID
+		   ,HIST_SEQ
+		   ,HIST_GROUP_SEQ
+		   ,HIST_USER_ID
+		   ,HIST_USER_NM
+		   ,HIST_USER_IP
+		   ,HIST_DATE
+		   ,HIST_TY
+		)
+        VALUES 
+		(
+			#{authorMberSeq}::INTEGER
+		   ,#{mberId}
+		   ,#{authorCode}::INTEGER
+		   ,#{sysId}
+		   ,NEXTVAL ('SEQ_HIST_SEQ')
+		   ,#{histGroupSeq}::INTEGER
+		   ,#{histUserId}
+		   ,#{histUserNm}
+		   ,#{histUserIp}
+		   ,CURRENT_TIMESTAMP
+		   ,#{histTy}           
+        )
+	</insert>  
+	
+	<!-- 권한이력등록 (그룹) -->
+	<insert id="insertAuthorGrpHistInfo" parameterType="map">
+        INSERT INTO TAP_GR_GROUP_AUTHOR_HIST
+		(
+			AUTHORGRP_SEQ
+		   ,GROUP_CODE
+		   ,AUTHOR_CODE
+		   ,SYS_ID
+		   ,HIST_SEQ
+		   ,HIST_GROUP_SEQ
+		   ,HIST_USER_ID
+		   ,HIST_USER_NM
+		   ,HIST_USER_IP
+		   ,HIST_DATE
+		   ,HIST_TY
+		)
+        VALUES 
+		(
+			#{authorgrpSeq}::INTEGER
+		   ,#{groupCode}::INTEGER
+		   ,#{authorCode}::INTEGER
+		   ,#{sysId}
+		   ,NEXTVAL ('SEQ_HIST_SEQ')
+		   ,#{histGroupSeq}::INTEGER
+		   ,#{histUserId}
+		   ,#{histUserNm}
+		   ,#{histUserIp}
+		   ,CURRENT_TIMESTAMP
+		   ,#{histTy}           
+        )
+	</insert> 	  
+	
+	<!-- 삭젠된 게시물 이력 10일 건 조회 -->
+	<select id="selectNhDelList" parameterType="map" resultType="egovMap">
+	<![CDATA[
+	    SELECT A.*
+		FROM TCO_NA_NTT_HIST A
+		JOIN (
+		        SELECT NTT_SN, MAX(HIST_SN) AS HIST_SN
+		        FROM TCO_NA_NTT_HIST
+		        GROUP BY NTT_SN
+		     ) B
+		ON A.NTT_SN = B.NTT_SN
+		AND A.HIST_SN = B.HIST_SN
+		WHERE A.HIST_DATE + INTERVAL '10 day' <= CURRENT_DATE
+		  AND A.HIST_TY = 'D'
+		  AND A.NTT_SN NOT IN (
+		        SELECT NTT_SN 
+		        FROM TCO_NA_NTT_HIST 
+		        WHERE HIST_TY = 'R'
+		     )
+		LIMIT 100;
+	]]>
+	</select>
+	
+    <!-- 게시물 영구 삭제 -->
+    <delete id="deleteNttPrmanentDel" parameterType="map" >
+    	DELETE FROM
+    		TCO_NA_NTT_MANAGE
+    	WHERE
+    		NTT_SN IN 
+			<foreach collection="deletenttSnList" item="item" index="index" open="(" close=")" separator=",">
+				#{item}
+			</foreach>
+    </delete>
+</mapper>

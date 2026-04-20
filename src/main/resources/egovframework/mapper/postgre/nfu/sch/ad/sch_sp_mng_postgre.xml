@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_sp_mng">
+    
+    <!-- 게시물 리스트 검색조건 sql -->
+    <sql id="selectSpmListSearch">
+        <if test="search.equals('00')">
+            AND SCHUL_NM LIKE '%'||#{searchWord}||'%'
+        </if>
+        <if test="search.equals('01')">
+            AND SCHUL_NM LIKE '%'||#{searchWord}||'%'
+        </if>        
+    </sql>
+    
+    <sql id="selectSpmMngList">
+        SELECT
+        	ROW_NUMBER() OVER (ORDER BY SCHUL_SN) AS NUM
+        	,SCHUL_SN
+			,HPG_TY
+			,SCHUL_SE
+			,SCHUL_NM
+			,AREA_CD
+			,SCHUL_TELNO
+			,SCHUL_ADRES
+			,DETAIL_ADRES
+			,HPG_ADRES
+			,REG_ID
+			,REG_NM
+			,REG_DT
+			,REG_IP
+			,SCHUL_CD
+        FROM
+        	TAD_SCHUL_PRESENT_MANAGE
+        WHERE
+       	   	1=1
+       	<if test="@MybatisUtils@isNotEmpty(srchAreaCd)">        	    
+       	  	 AND AREA_CD = #{srchAreaCd}
+       	</if>
+       	<if test="@MybatisUtils@isNotEmpty(srchHpgTy)">
+       	    AND HPG_TY = #{srchHpgTy}
+       	</if>
+       	<if test="@MybatisUtils@isNotEmpty(srchSchulSe)">
+       	    AND SCHUL_SE = #{srchSchulSe}
+       	</if>
+       	<!-- <if test="@MybatisUtils@isNotEmpty(searchWord)">        	
+        	<if test="search.equals('00')">
+	            AND SCHUL_NM LIKE '%'||#{searchWord}||'%'
+	        </if>
+		</if> -->
+    </sql>
+    
+    <select id="selectSpmMngList" parameterType="map" resultType="egovMap">
+		<include refid="selectSpmMngList" />
+    </select>
+    
+    <!-- 관리자 게시물 리스트 조회(페이징) -->
+    <select id="selectSpmMngListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT
+        		PO.*
+        		, ROW_NUMBER() OVER() AS rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectSpmMngList" />
+				) PO
+		) PL
+		WHERE
+			1=1
+		<![CDATA[
+			and rsn <= #{maxSn}
+			AND rsn > #{minSn}
+		]]>
+    </select>
+
+    <!-- 관리자 게시물 리스트 조회(페이징 전체 카운트) -->
+    <select id="selectSpmMngListPagingCount" parameterType="map" resultType="int">
+    	SELECT    		
+	    	COUNT(*)
+	    FROM
+	    	( <include refid="selectSpmMngList" /> ) A
+	    	
+    </select>
+    
+    <sql id="selectSpmUserList">
+        SELECT
+        	ROW_NUMBER() OVER (ORDER BY SCHUL_SN) AS NUM
+        	,SCHUL_SN
+			,HPG_TY
+			,SCHUL_SE
+			,SCHUL_NM
+			,AREA_CD
+			,SCHUL_TELNO
+			,SCHUL_ADRES
+			,DETAIL_ADRES
+			,HPG_ADRES
+			,REG_ID
+			,REG_NM
+			,REG_DT
+			,REG_IP
+			,SCHUL_CD
+        FROM
+        	TAD_SCHUL_PRESENT_MANAGE
+        WHERE
+        	1=1
+        	<if test="@MybatisUtils@isNotEmpty(schulSe)">        	    
+        	  	AND SCHUL_SE = #{schulSe}
+        	</if>
+        	<if test="@MybatisUtils@isNotEmpty(areaCode)">        	    
+	       	  	 AND AREA_CODE = #{areaCode}
+	       	</if>
+	       	<if test="@MybatisUtils@isNotEmpty(establishment)">
+	       	    AND FOND_SE = #{establishment}
+	       	</if>	        	
+	       	<if test="@MybatisUtils@isNotEmpty(schul)">
+	       	    AND SCHUL_SE = #{schul}
+	       	</if>
+	       	<if test="@MybatisUtils@isNotEmpty(searchWord)">        	
+	        	<include refid="selectSpmListSearch" />	        	
+			</if>
+        ORDER BY
+        	SCHUL_SN ASC
+    </sql>
+    
+    <select id="selectSpmUserList" parameterType="map" resultType="egovMap">
+		<include refid="selectSpmUserList" />       
+    </select>
+    
+	<!-- 사용자 게시물 리스트 조회(페이징) -->
+    <select id="selectSpmUserListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT
+        		PO.*
+        		, ROW_NUMBER() OVER() AS rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectSpmUserList" />
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn}
+			AND rsn > #{minSn}
+		]]>
+    </select>
+
+    <!-- 사용자 게시물 리스트 조회(페이징 전체 카운트) -->
+    <select id="selectSpmUserListPagingCount" parameterType="map" resultType="int">
+    	SELECT    		
+	    	COUNT(*)
+	    FROM
+	    	( <include refid="selectSpmUserList" /> ) A      
+    </select>
+    
+    <select id="selectSpmInfo" parameterType="map" resultType="egovMap">
+        SELECT
+        	SCHUL_SN
+			,HPG_TY
+			,SCHUL_SE
+			,SCHUL_NM
+			,AREA_CD
+			,SCHUL_TELNO
+			,SCHUL_ADRES
+			,DETAIL_ADRES
+			,HPG_ADRES
+			,REG_ID
+			,REG_NM
+			,REG_DT
+			,REG_IP
+			,SCHUL_CD
+        FROM
+        	TAD_SCHUL_PRESENT_MANAGE SPM
+        WHERE
+        	SCHUL_SN = #{schulSn}::numeric
+    </select>
+    
+    <select id="selectSchulInfo" parameterType="map" resultType="egovMap">
+        SELECT
+        	DEPT_NM,
+        	NEIS_CODE,
+        	PARNTS_DEPT_NM
+        FROM
+        	TAP_SM_SCHUL_MANAGE
+        WHERE
+        	NEIS_CODE = #{neisCode}
+    </select>
+    
+    <select id="selectSpmCodeInfo" parameterType="map" resultType="egovMap">
+        SELECT
+        	SPM.SCHUL_NM,
+        	SPM.SCHUL_SN,
+        	SSM.DEPT_NM,
+        	SSM.NEIS_CODE,
+        	SSM.PARNTS_DEPT_NM
+        FROM
+        	TAP_SM_SCHUL_MANAGE SSM, TAD_SCHUL_PRESENT_MANAGE SPM
+        WHERE
+        	SPM.SCHUL_CODE = SSM.NEIS_CODE
+        AND	SCHUL_SN = (SELECT MAX(SCHUL_SN) FROM TAD_SCHUL_PRESENT_MANAGE)
+        	
+    </select>
+    
+    <insert id="insertSpmMngInfo" parameterType="map">
+        INSERT INTO
+        TAD_SCHUL_PRESENT_MANAGE
+        (
+        	SCHUL_SN
+			,HPG_TY
+			,SCHUL_SE
+			,SCHUL_NM
+			,AREA_CD
+			,SCHUL_TELNO
+			,SCHUL_ADRES
+			,DETAIL_ADRES
+			,HPG_ADRES
+			,REG_ID
+			,REG_NM
+			,REG_DT
+			,REG_IP
+			,SCHUL_CD        	
+        ) VALUES (
+        	nextval('SEQ_SPM_SN')
+        	, #{hpgTy}
+        	, #{schulSe}
+        	, #{schulNm}
+        	, #{areaCd}
+        	, #{schulTelno1} || '-' || #{schulTelno2} || '-' || #{schulTelno3}
+        	, #{schulAdres}
+        	, #{detailAdres}
+        	, #{hpgAdres}
+        	, #{regId}
+        	, #{regNm}
+        	, CURRENT_TIMESTAMP
+        	, #{regIp}
+        	, #{schulCd}
+        )
+    </insert>
+    
+    <update id="insertSchulCode" parameterType="map">
+        UPDATE 
+        	TAD_SCHUL_PRESENT_MANAGE
+        SET        	
+        	SCHUL_NM = #{deptNm}
+        	
+        WHERE
+        	SCHUL_CODE = #{neisCode}
+    </update>
+    
+    <update id="insSchulCode" parameterType="map">
+        UPDATE 
+        	TAD_SCHUL_PRESENT_MANAGE
+        SET        	
+        	SCHUL_CODE = #{neisCode}
+        	
+        WHERE
+        	SCHUL_NM = #{schulNm}
+    </update>
+    
+    <select id="excelIns" parameterType="map" resultType="egovMap">
+		SELECT
+			NEIS_CODE
+		FROM
+			TAP_SM_SCHUL_MANAGE
+		WHERE
+			DEPT_NM = #{schulNm}
+    </select>
+    
+    <!-- 등록(엑셀업로드) -->
+    <insert id="insertSpmMngInfoExcel" parameterType="map">
+        INSERT INTO
+        TAD_SCHUL_PRESENT_MANAGE
+        (
+        	SCHUL_SN
+			,HPG_TY
+			,SCHUL_SE
+			,SCHUL_NM
+			,AREA_CD
+			,SCHUL_TELNO
+			,SCHUL_ADRES
+			,DETAIL_ADRES
+			,HPG_ADRES
+			,REG_ID
+			,REG_NM
+			,REG_DT
+			,REG_IP
+			,SCHUL_CD 
+        ) VALUES (
+        	#{schulSn}
+        	, #{hpgTy}
+        	, #{schulSe}
+        	, #{schulNm}
+        	, #{areaCd}
+        	, #{schulTelno}
+        	, #{schulAdres}
+        	, #{detailAdres}
+        	, #{hpgAdres}
+        	, #{regId}
+        	, #{regNm}
+        	, CURRENT_TIMESTAMP
+        	, #{regIp}
+        	, #{schulCd}
+        )
+    </insert>
+    
+    <update id="updateSpmMngInfo" parameterType="map">
+        UPDATE 
+        	TAD_SCHUL_PRESENT_MANAGE
+        SET        	
+        	SCHUL_NM = #{schulNm}
+        	, HPG_TY = #{hpgTy}
+        	, SCHUL_SE = #{schulSe}
+        	, AREA_CD = #{areaCd}
+        	, SCHUL_TELNO = #{schulTelno1} || '-' || #{schulTelno2} || '-' || #{schulTelno3}
+        	, SCHUL_ADRES  = #{schulAdres}
+        	, DETAIL_ADRES = #{detailAdres}
+        	, HPG_ADRES = #{hpgAdres}
+        	, SCHUL_CD = #{schulCd}
+        WHERE
+        	SCHUL_SN = #{schulSn}::numeric
+    </update>
+    
+    <delete id="deleteSpmMngInfo">
+        DELETE
+        FROM
+        	TAD_SCHUL_PRESENT_MANAGE
+        WHERE
+        	SCHUL_SN = #{schulSn}::numeric
+    </delete>
+    
+    <delete id="deleteSpmMngInfoExcel">
+        DELETE
+        FROM
+        	TAD_SCHUL_PRESENT_MANAGE
+        WHERE
+        	1 = 1
+    </delete>
+    
+    <select id="selectSchulCode" parameterType="map" resultType="egovMap">
+        SELECT
+        	DEPT_NM,
+        	NEIS_CODE,
+        	PARNTS_DEPT_NM
+        FROM
+        	TAP_SM_SCHUL_MANAGE
+        WHERE
+        	1 = 1
+        	<if test = "@MybatisUtils@isNotEmpty(schulSe)">
+        	    <choose>
+        	    	<when test = "schulSe == 1">
+        	    AND PARNTS_DEPT_NM LIKE '%'||'유치원'||'%'
+        	    	</when>
+        	    	<when test = "schulSe == 2">
+        	    AND PARNTS_DEPT_NM LIKE '%'||'초등학교'||'%'
+        	    	</when>
+        	    	<when test = "schulSe == 3">
+        	    AND PARNTS_DEPT_NM LIKE '%'||'중학교'||'%'
+        	    	</when>
+        	    	<when test = "schulSe == 4">
+        	    AND PARNTS_DEPT_NM LIKE '%'||'고등학교'||'%'
+        	    	</when>
+        	    	<when test = "schulSe == 5">
+        	    AND PARNTS_DEPT_NM LIKE '%'||'특수학교'||'%'
+        	    	</when>
+					<otherwise>
+        	   	AND PARNTS_DEPT_NM LIKE '%'||'각종학교'||'%'
+        	    	</otherwise>
+        	    </choose>
+        	</if>
+    </select>
+    
+</mapper>

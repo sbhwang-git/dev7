@@ -1,0 +1,123 @@
+{
+  "target": "중학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "딥 포레스트 그린",
+          "labelColor": "rgba(26, 115, 35, 1)",
+          "colors": {
+            "colorTabSelected": "rgba(26, 115, 35, 1)",
+            "colorItemActiveBackground": "rgba(204, 231, 164, 1)",
+            "colorItemActiveText": "rgba(5, 44, 9, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "테라코타 브라운",
+          "labelColor": "rgba(173, 75, 57, 1)",
+          "colors": {
+            "colorTabSelected": "rgba(173, 75, 57, 1)",
+            "colorItemActiveBackground": "rgba(255, 181, 167, 1)",
+            "colorItemActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "라벤더 퍼플",
+          "labelColor": "rgba(101, 78, 207, 1)",
+          "colors": {
+            "colorTabSelected": "rgba(101, 78, 207, 1)",
+            "colorItemActiveBackground": "rgba(101, 78, 207, 1)",
+            "colorItemActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "다크 티파니",
+          "labelColor": "rgba(18, 97, 88, 1)",
+          "colors": {
+            "colorTabSelected": "rgba(18, 97, 88, 1)",
+            "colorItemActiveBackground": "rgba(17, 199, 156, 1)",
+            "colorItemActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "딥 네이비",
+          "labelColor": "rgba(7, 51, 140, 1)",
+          "colors": {
+            "colorTabSelected": "rgba(7, 51, 140, 1)",
+            "colorItemActiveBackground": "rgba(7, 51, 140, 1)",
+            "colorItemActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "딥 티파니",
+          "labelColor": "rgba(7, 92, 92, 1)",
+          "colors": {
+            "colorTabSelected": "rgba(7, 92, 92, 1)",
+            "colorItemActiveBackground": "rgba(227, 91, 41, 1)",
+            "colorItemActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "브릴리언트 블루",
+          "labelColor": "rgba(28, 138, 229, 1)",
+          "colors": {
+            "colorTabSelected": "rgba(28, 138, 229, 1)",
+            "colorItemActiveBackground": "rgba(28, 138, 229, 1)",
+            "colorItemActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "딥 블루",
+          "labelColor": "rgba(20, 112, 192, 1)",
+          "colors": {
+            "colorTabSelected": "rgba(20, 112, 192, 1)",
+            "colorItemActiveBackground": "rgba(255, 81, 119, 1)",
+            "colorItemActiveText": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "학교소식",
+      "maxLength": 4
+    },
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorTabSelected",
+      "label": "선택된 탭 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorItemActiveBackground",
+      "label": "게시물 활성화 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorItemActiveText",
+      "label": "게시물 활성화 텍스트 색상"
+    }
+  ]
+}

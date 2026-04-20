@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_sm_school_map">
+
+<select id="schoolMapInfoList" parameterType="map" resultType="egovMap">
+
+SELECT
+	A.SYS_ID, 
+	TO_CHAR(A.ESTBLDE,'YYYY/MM/DD') AS ESTBLDE, 
+	A.SYS_STTUS, 
+	B.INSTT_NM, 
+	(SELECT INSTT_NM FROM TAP_IM_INSTT_MANAGE WHERE INSTT_CODE = B.AREA) AS BSIS_INSTT_NM, 
+	(SELECT INSTT_CODE FROM TAP_IM_INSTT_MANAGE WHERE INSTT_CODE = B.AREA) AS BSIS_INSTT_CODE,
+	B.INSTT_GRAD,
+	(SELECT SYS_DOMN FROM TAP_SM_SYS_DOMN WHERE USE_AT = 'Y' AND MAIN_DOMN_AT = 'Y' AND SYS_ID = A.SYS_ID) AS LINK_URL
+FROM TAP_SM_SYS_MANAGE A, TAP_IM_INSTT_MANAGE B
+ 
+WHERE A.INSTT_CODE = B.INSTT_CODE
+AND   A.SYS_STTUS = 'O' 
+<!-- AND   INSTR(B.BSIS_INSTT_CODE,'GNS')>0 -->
+AND INSTT_LEVEL ='2' AND MARK_AT = 'Y'
+<if test="@MybatisUtils@isNotEmpty(bsisInsttCode)">
+AND BSIS_INSTT_CODE = #{bsisInsttCode}
+</if>
+<if test="@MybatisUtils@isNotEmpty(insttGrad)">
+AND INSTT_GRAD = #{insttGrad}
+</if>
+<if test="@MybatisUtils@isNotEmpty(searchValue)">
+AND INSTT_NM LIKE '%' || #{searchValue} || '%'
+</if>
+ORDER BY BSIS_INSTT_CODE ASC
+       , CASE INSTT_GRAD
+		   WHEN 'kndrgr' THEN 1
+		   WHEN 'elesch' THEN 2
+		   WHEN 'mskul'  THEN 3
+		   WHEN 'hgschl' THEN 4
+		  END
+</select>
+
+<select id="schoolMapCount" parameterType="map" resultType="egovMap">
+
+SELECT
+    n1.SCH_CNT AS SCH_CNT1,
+    n2.SCH_CNT AS SCH_CNT2,
+    n3.SCH_CNT AS SCH_CNT3,
+    n4.SCH_CNT AS SCH_CNT4,
+    n5.SCH_CNT AS SCH_CNT5
+FROM
+    (
+    SELECT 
+        COUNT(*) AS SCH_CNT
+        FROM TAP_SM_SYS_MANAGE A, TAP_IM_INSTT_MANAGE B 
+        WHERE A.INSTT_CODE = B.INSTT_CODE
+        AND A.SYS_STTUS = 'O' <!-- AND INSTR(B.BSIS_INSTT_CODE,'GNS')>0 --> 
+        AND INSTT_LEVEL ='2' AND MARK_AT = 'Y'
+        AND B.INSTT_GRAD = 'kndrgr'
+        <if test="@MybatisUtils@isNotEmpty(bsisInsttCode)">
+		AND B.BSIS_INSTT_CODE = #{bsisInsttCode}
+		</if>
+    )n1,
+    (
+    SELECT 
+        COUNT(*) AS SCH_CNT
+        FROM TAP_SM_SYS_MANAGE A, TAP_IM_INSTT_MANAGE B 
+        WHERE A.INSTT_CODE = B.INSTT_CODE
+        AND A.SYS_STTUS = 'O' <!-- AND INSTR(B.BSIS_INSTT_CODE,'GNS')>0 -->
+        AND INSTT_LEVEL ='2' AND MARK_AT = 'Y'
+        AND B.INSTT_GRAD = 'elesch'
+        <if test="@MybatisUtils@isNotEmpty(bsisInsttCode)">
+		AND B.BSIS_INSTT_CODE = #{bsisInsttCode}
+		</if>
+    )n2,
+    (
+    SELECT 
+        COUNT(*) AS SCH_CNT
+        FROM TAP_SM_SYS_MANAGE A, TAP_IM_INSTT_MANAGE B 
+        WHERE A.INSTT_CODE = B.INSTT_CODE
+        AND A.SYS_STTUS = 'O' <!-- AND INSTR(B.BSIS_INSTT_CODE,'GNS')>0 -->
+        AND INSTT_LEVEL ='2' AND MARK_AT = 'Y'
+        AND B.INSTT_GRAD = 'mskul'
+        <if test="@MybatisUtils@isNotEmpty(bsisInsttCode)">
+		AND B.BSIS_INSTT_CODE = #{bsisInsttCode}
+		</if>
+    )n3,
+    (
+    SELECT 
+        COUNT(*) AS SCH_CNT
+        FROM TAP_SM_SYS_MANAGE A, TAP_IM_INSTT_MANAGE B 
+        WHERE A.INSTT_CODE = B.INSTT_CODE
+        AND A.SYS_STTUS = 'O' <!-- AND INSTR(B.BSIS_INSTT_CODE,'GNS')>0 -->
+        AND INSTT_LEVEL ='2' AND MARK_AT = 'Y'
+        AND B.INSTT_GRAD = 'hgschl'
+        <if test="@MybatisUtils@isNotEmpty(bsisInsttCode)">
+		AND B.BSIS_INSTT_CODE = #{bsisInsttCode}
+		</if>
+    )n4,
+    (
+    SELECT 
+        COUNT(*) AS SCH_CNT
+        FROM TAP_SM_SYS_MANAGE A, TAP_IM_INSTT_MANAGE B 
+        WHERE A.INSTT_CODE = B.INSTT_CODE
+        AND A.SYS_STTUS = 'O' <!-- AND INSTR(B.BSIS_INSTT_CODE,'GNS')>0 -->
+        AND INSTT_LEVEL ='2' AND MARK_AT = 'Y'
+        AND B.INSTT_GRAD = 'spclschl'
+        <if test="@MybatisUtils@isNotEmpty(bsisInsttCode)">
+		AND B.BSIS_INSTT_CODE = #{bsisInsttCode}
+		</if>
+    )n5
+WHERE 1=1
+
+</select>
+
+<!-- 지원센터 메인화면 누리집 현황 조회 -->
+<select id="schoolMapBsisCount" parameterType="map" resultType="egovMap">
+	SELECT  B.BSIS_INSTT_CODE, B.BSIS_INSTT_NM
+			, SUM(CASE WHEN B.INSTT_GRAD = 'kndrgr' THEN 1 ELSE 0 END) AS KNDRGR
+			, SUM(CASE WHEN B.INSTT_GRAD = 'elesch' THEN 1 ELSE 0 END) AS ELESCH
+			, SUM(CASE WHEN B.INSTT_GRAD = 'mskul' THEN 1 ELSE 0 END) AS MSKUL
+			, SUM(CASE WHEN B.INSTT_GRAD = 'hgschl' THEN 1 ELSE 0 END) AS HGSCHL
+			, SUM(CASE WHEN B.INSTT_GRAD = 'spclschl' THEN 1 ELSE 0 END) AS SPCLSCHL
+			, COUNT(*) AS SCH_CNT
+	FROM TAP_SM_SYS_MANAGE A, TAP_IM_INSTT_MANAGE B 
+	WHERE A.INSTT_CODE = B.INSTT_CODE
+	AND A.SYS_STTUS = 'O'
+	AND INSTT_LEVEL ='2' AND MARK_AT = 'Y'
+	GROUP BY B.BSIS_INSTT_CODE, B.BSIS_INSTT_NM
+	ORDER BY B.BSIS_INSTT_CODE, B.BSIS_INSTT_NM
+</select>
+
+</mapper>

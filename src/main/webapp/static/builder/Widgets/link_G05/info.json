@@ -1,0 +1,39 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 10
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "자주찾는 메뉴"
+    },
+    {
+      "type": "text",
+      "name": "description",
+      "label": "내용",
+      "default": "QUICK SERVICE"
+    },
+    {
+      "type": "color",
+      "name": "titleBackground",
+      "label": "타이틀 배경 색상",
+      "default": "rgba(2, 169, 52, 1)"
+    },
+    {
+      "type": "color",
+      "name": "titleText",
+      "label": "타이틀 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    }
+  ]
+}

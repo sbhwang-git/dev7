@@ -1,0 +1,174 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "75%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "샌디 베이지",
+          "labelColor": "rgba(255, 246, 212, 1)",
+          "colors": {
+            "colorWidgetBackground": "rgba(255, 246, 212, 1)",
+            "colorNavBackground": "rgba(255, 217, 92, 1)",
+            "colorNavText": "rgba(0, 0, 0, 1)",
+            "colorPointText": "rgba(0, 0, 0, 1)",
+            "colorNavBtnBackground": "rgba(255, 255, 255, 1)",
+            "colorNavBtnText": "rgba(124, 124, 124, 1)",
+            "colorBorderEvent": "rgba(219, 210, 172, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "크리미 아이보리",
+          "labelColor": "rgba(255, 243, 230, 1)",
+          "colors": {
+            "colorWidgetBackground": "rgba(255, 255, 255, 1)",
+            "colorNavBackground": "rgba(255, 243, 230, 1)",
+            "colorNavText": "rgba(0, 0, 0, 1)",
+            "colorPointText": "rgba(0, 0, 0, 1)",
+            "colorNavBtnBackground": "rgba(216, 181, 143, 1)",
+            "colorNavBtnText": "rgba(0, 0, 0, 1)",
+            "colorBorderEvent": "rgba(200, 176, 170, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "스카이 라일락",
+          "labelColor": "rgba(234, 241, 255, 1)",
+          "colors": {
+            "colorWidgetBackground": "rgba(234, 241, 255, 1)",
+            "colorNavBackground": "rgba(111, 153, 245, 1)",
+            "colorNavText": "rgba(255, 255, 255, 1)",
+            "colorPointText": "rgba(39, 77, 161, 1)",
+            "colorNavBtnBackground": "rgba(68, 107, 191, 1)",
+            "colorNavBtnText": "rgba(255, 255, 255, 1)",
+            "colorBorderEvent": "rgba(195, 211, 245, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "파우더 스카이",
+          "labelColor": "rgba(113, 186, 255, 1)",
+          "colors": {
+            "colorWidgetBackground": "rgba(243, 243, 243, 1)",
+            "colorNavBackground": "rgba(113, 186, 255, 1)",
+            "colorNavText": "rgba(9, 81, 148, 1)",
+            "colorPointText": "rgba(255, 255, 255, 1)",
+            "colorNavBtnBackground": "rgba(9, 81, 148, 1)",
+            "colorNavBtnText": "rgba(255, 255, 255, 1)",
+            "colorBorderEvent": "#EBEBEB"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "미드나잇 그레이",
+          "labelColor": "rgba(64, 76, 86, 1)",
+          "colors": {
+            "colorWidgetBackground": "rgba(246, 246, 246, 1)",
+            "colorNavBackground": "rgba(64, 76, 86, 1)",
+            "colorNavText": "rgba(255, 255, 255, 1)",
+            "colorPointText": "rgba(0, 0, 0, 1)",
+            "colorNavBtnBackground": "rgba(255, 255, 255, 1)",
+            "colorNavBtnText": "rgba(75, 75, 75, 1)",
+            "colorBorderEvent": "rgba(33, 103, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "애쉬 네이비",
+          "labelColor": "rgba(72, 73, 126, 1)",
+          "colors": {
+            "colorWidgetBackground": "rgba(244, 244, 244, 1)",
+            "colorNavBackground": "rgba(72, 73, 126, 1)",
+            "colorNavText": "rgba(255, 255, 255, 1)",
+            "colorPointText": "rgba(0, 0, 0, 1)",
+            "colorNavBtnBackground": "rgba(255, 255, 255, 1)",
+            "colorNavBtnText": "rgba(75, 75, 75, 1)",
+            "colorBorderEvent": "rgba(207, 207, 207, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "아쿠아 블루",
+          "labelColor": "rgba(120, 216, 255, 1)",
+          "colors": {
+            "colorWidgetBackground": "rgba(255, 255, 255, 1)",
+            "colorNavBackground": "rgba(120, 216, 255, 1)",
+            "colorNavText": "rgba(0, 0, 0, 1)",
+            "colorPointText": "rgba(0, 0, 0, 1)",
+            "colorNavBtnBackground": "rgba(255, 255, 255, 1)",
+            "colorNavBtnText": "rgba(75, 75, 75, 1)",
+            "colorBorderEvent": "rgba(197, 197, 197, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "라일락 바이올렛",
+          "labelColor": "rgba(250, 240, 255, 1)",
+          "colors": {
+            "colorWidgetBackground": "rgba(250, 240, 255, 1)",
+            "colorNavBackground": "rgba(227, 185, 248, 1)",
+            "colorNavText": "rgba(0, 0, 0, 1)",
+            "colorPointText": "rgba(0, 0, 0, 1)",
+            "colorNavBtnBackground": "rgba(255, 255, 255, 1)",
+            "colorNavBtnText": "rgba(75, 75, 75, 1)",
+            "colorBorderEvent": "rgba(221, 186, 238, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "학교일정"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "제목 색상",
+      "default": "rgba(0, 0, 0, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorWidgetBackground",
+      "label": "달력 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorNavBackground",
+      "label": "연도 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorNavText",
+      "label": "연도 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorPointText",
+      "label": "월 표시 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorNavBtnBackground",
+      "label": "버튼/리스트 날짜 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorNavBtnText",
+      "label": "버튼 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorBorderEvent",
+      "label": "테두리/달력 이벤트 색상"
+    }
+  ]
+}

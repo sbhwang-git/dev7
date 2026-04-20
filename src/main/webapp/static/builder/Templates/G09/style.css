@@ -1,0 +1,68 @@
+/* VAR */
+:root {
+
+  /* color : 아래 5개만 사용합니다. 그 이상 넘어갈 경우 디자이너에게 수정 요청해주세요. */
+  --colorUtilBackground: #252977;
+  --colorUtilText: #fff;
+  --colorMenuBackground: #fff;
+  --colorMenuText: #111;
+  --colorMenuTextActive: #252977;
+}
+
+
+
+/* header */
+header.forGoverment .header-top-search {display: flex; width: 25rem; height: 3rem; border-radius: 1.5rem; border-width: 2px; border-style: solid; border-top-color: var(--colorUtilBackground); border-right-color: var(--colorUtilBackground); border-bottom-color: var(--colorUtilBackground); border-left-color: var(--colorUtilBackground); padding: 0.3rem; padding-left: 1.5rem;}
+header.forGoverment .header-top-search input {flex: 1;}
+header.forGoverment .header-top-search button {flex-shrink: 0; width: 2.3rem; height: 100%; font-size: 1.2rem; color: var(--colorUtilBackground);}
+header.forGoverment .header-bottom {background-color: var(--colorMenuBackground);}
+header.forGoverment .header-bottom-menu .depth-01 > li > a {color: var(--colorMenuText); transition: 0.3s;}
+header.forGoverment .btn-fullMenu-open {background-color: var(--colorMenuTextActive);}
+
+/* header : active */
+header.forGoverment .header-bottom-menu .depth-01 > li.on > a,
+header.forGoverment .header-bottom-menu .depth-01 > li.active > a {color: var(--colorMenuTextActive); font-weight: 700;}
+
+/* main */
+main {position: relative;}
+main::before {content: ''; display: block; width: 488px; height: 281px; position: absolute; top: 0; left: -200px; background: url('/static/builder/Templates/G09/image/background_img01.png') center / cover no-repeat;}
+
+
+/* section */
+#section03 {position: relative;}
+#section03::after {content: ''; display: block; width: 643px; height: 656px; position: absolute; bottom: 50%; right: calc((100vw - 100%) / 2 * -1); background: url('/static/builder/Templates/G09/image/background_img02.png') center / cover no-repeat; z-index: -1;}
+#section03::before {content: ''; display: block; width: 100vw; height: 3000px; position: absolute; bottom: 50%; left: 50%; background: linear-gradient(to right, #fff7eb 0%, #fff0d4 100%); transform: translateX(-50%); z-index: -1;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* header */
+  header.forGoverment .header-util .btn-menu {background-color: var(--colorUtilBackground); color: var(--colorUtilText);}
+
+  /* main */
+  main::before {top: -30px; left: -210px;}
+
+  /* section */
+  #section03::after {width: 493px; height: 506px; transform: translateX(30%);}
+  #section03::before {width: 100vw; height: 3000px; left: 50%;}
+}
+
+
+@media (max-width: 768px) {
+
+  /* main */
+  main::before {top: -50px; left: -280px;}
+
+  /* section */
+  #section03::after {width: 343px; height: 356px;}
+}
+
+@media (max-width: 480px) {
+
+  /* main */
+  main::before {left: -300px;}
+
+  /* section */
+  #section03::after {width: 243px; height: 256px;}
+}

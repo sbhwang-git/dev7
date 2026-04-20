@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN" "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+
+	<!--Mybatis 설정 -->
+	<settings>
+		<!-- 전통적인 데이터베이스 컬럼명 형태인 A_COLUMN을 CamelCase형태의 자바 프로퍼티명 형태인 aColumn으로 자동으로 매핑하도록 함 -->
+		<setting name="mapUnderscoreToCamelCase" value="true"></setting>		
+		<!--  insert 또는 update에 사용되는 값 중 null이 있을 경우에 대한 설정. 오류를 발생 시키지 않고 NULL 값을 컬럼에 대입 (VARCHAR, NULL)-->
+		<setting name="jdbcTypeForNull" value="NULL"></setting>
+		<!-- 매핑 시 없는 컬럼이 VO에 없으면 무시 (기본값 false: 경고 발생) -->
+		<setting name="callSettersOnNulls" value="true"></setting>
+		<!-- resultMap 등에서 존재하지 않는 컬럼이 있어도 무시 -->
+		<setting name="lazyLoadingEnabled" value="false"></setting>
+		<!-- 캐시 활성화 여부 (2차 캐시). 기본값 false 권장 -->
+		<setting name="cacheEnabled" value="false"/>		
+		<!-- SQL 실행 방식(Executor) 기본 전략 설정. 기본값은 SIMPLE. 동일 쿼리 실행시 성능향상을 위해 REUSE로 변경 -->
+		<setting name="defaultExecutorType" value="REUSE"></setting>
+		<!-- 하나의 SQL 실행 결과로 여러 ResultSet 반환 가능 여부 설정 기본값 true -->
+		<setting name="multipleResultSetsEnabled" value="true"></setting>
+		<!-- AS alias를 우선적으로 사용할지 여부 (컬럼명 vs 별칭) 기본값 true -->
+		<setting name="useColumnLabel" value="true"></setting>
+		<!-- insert 후 auto-generated key (ex. PK) 반환 여부 설정 -->
+		<setting name="useGeneratedKeys" value="true"></setting>
+	</settings>
+	
+	<!-- Type Aliases 설정-->
+	<typeAliases>	
+		<!-- key를 대소문자 구분 없이 처리 -->
+		<typeAlias alias="egovMap" 			type="org.egovframe.rte.psl.dataaccess.util.EgovMap" />
+		<typeAlias alias="map" 				type="java.util.Map" />
+		<typeAlias alias="hashMap" 			type="java.util.HashMap" />
+		<typeAlias alias="linkedHashMap" 	type="org.springframework.util.LinkedCaseInsensitiveMap" />
+		<typeAlias alias="resultMap" 		type="org.apache.commons.collections.map.CaseInsensitiveMap"/>		
+
+		<typeAlias alias="FileVO"			type="egovframework.com.cmm.service.FileVO" />
+		<typeAlias alias="ComDefaultCodeVO" type="egovframework.com.cmm.ComDefaultCodeVO" />
+		<typeAlias alias="comDefaultVO"		type="egovframework.com.cmm.ComDefaultVO" /> 
+		
+	</typeAliases>
+    
+</configuration>

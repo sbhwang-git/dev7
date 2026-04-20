@@ -1,0 +1,102 @@
+/* Basic */
+.link_G01_02 {display: flex; align-items: center; padding: 0 4rem; position: relative; z-index: 0;
+
+  /* size */
+  --icon-box-size: 6rem;
+  --icon-size: 3.75rem;
+
+  /* color */
+  --colorActive: #072d7f;
+}
+.link_G01_02 .control-group {display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; position: absolute; top: 50%; transform: translateY(-50%);}
+.link_G01_02 .control-group.prev {left: 0;} 
+.link_G01_02 .control-group.next {right: 0;} 
+.link_G01_02 .control-group button {font-size: 2rem; color: #949494; line-height: 1; transition: 0.3s; z-index: 1;}
+.link_G01_02 .content-wrap {width: calc(100% + 2rem); margin-left: -1rem;}
+.link_G01_02 .content-wrap .swiper-slide {display: flex; justify-content: center; align-items: center; width: 100%; padding: 0 1rem;}
+.link_G01_02 .content-wrap .link-wrap {display: flex; flex-direction: column; justify-content: center; align-items: center; width: var(--icon-box-size); padding-top: 1.25rem; text-align: center;}
+.link_G01_02 .content-wrap .link-wrap .img {display: flex; justify-content: center; align-items: center; width: var(--icon-box-size); height: var(--icon-box-size); border-radius: 2rem; background-color: #f8f8f8; transition: 0.3s;}
+.link_G01_02 .content-wrap .link-wrap .img img {max-width: var(--icon-size); max-height: var(--icon-size); object-fit: contain;}
+.link_G01_02 .content-wrap .link-wrap .txt {max-height: 3em; line-height: 1.5; position: relative; word-break: break-all; margin-top: 1.5rem; overflow: hidden; }
+.link_G01_02 .content-wrap .link-wrap .txt span {font-size: 0.9rem; color: #1d1d1d; font-weight: 500;  transition: 0.3s;}
+
+/* No Data */
+.link_G01_02 .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 12rem; border-radius: 0.5rem; border: 1px solid #ddd; background-color: #f8f8f8; font-size: 0.9rem; text-align: center;}
+
+/* Active */
+.link_G01_02 .control-group button:hover,
+.link_G01_02 .control-group button:focus-visible {border-top-color: var(--colorActive); border-right-color: var(--colorActive); border-bottom-color: var(--colorActive); border-left-color: var(--colorActive); color: var(--colorActive);}
+.link_G01_02 .content-wrap .link-wrap:hover .img,
+.link_G01_02 .content-wrap .link-wrap:focus-visible .img {transform: translateY(-1.25rem); background: #fff; box-shadow: 0.4rem 0.4rem 0.8rem rgba(156, 156, 156, 0.25);}
+.link_G01_02 .content-wrap .link-wrap:hover .txt span,
+.link_G01_02 .content-wrap .link-wrap:focus-visible .txt span {font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .link_G01_02 {padding: 0 4.6rem;
+
+    /* size */
+    --icon-box-size: 5rem;
+    --icon-size: 3.5rem;
+  }
+  .link_G01_02 .content-wrap .link-wrap .img {border-radius: 1.65rem;}
+  .link_G01_02 .content-wrap .link-wrap .txt span {font-size: 0.8rem;}
+
+  /* No Data */
+  .link_G01_02 .no-data {height: 10rem; border-radius: 1rem; font-size: 0.85rem;}
+}
+
+
+
+@media (max-width: 1024px) {
+
+  /* Basic */
+   .link_G01_02 {padding: 0 3.5rem;}
+}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .link_G01_02 {padding: 0 1.65rem;
+
+    /* size */
+    --icon-box-size: 4rem;
+    --icon-size: 2.75rem;
+  }
+  .link_G01_02 .content-wrap {width: calc(100% + 1.05rem); margin-left: -0.5025rem;}
+  .link_G01_02 .content-wrap .swiper-slide {padding: 0 0.5025rem;}
+  .link_G01_02 .content-wrap .link-wrap {padding-top: 0;}
+  .link_G01_02 .content-wrap .link-wrap .img {border-radius: 1.2rem;}
+  .link_G01_02 .content-wrap .link-wrap .txt {margin-top: 1rem;}
+  .link_G01_02 .content-wrap .link-wrap .txt span {font-size: var(--mobile-font-size-description);}
+  .link_G01_02 .control-group {width: 1.2rem; height: 1.2rem;}
+  .link_G01_02 .control-group button {font-size: 1.2rem;}
+
+  /* No Data */
+  .link_G01_02 .no-data {border-radius: 0.25rem; font-size: var(--mobile-font-size-subTitle); margin-top: 0;}
+
+  /* Active */
+  .link_G01_02 .content-wrap .link-wrap:hover .img,
+  .link_G01_02 .content-wrap .link-wrap:focus-visible .img {transform: unset; box-shadow: 0.2rem 0.2rem 0.4rem rgba(156, 156, 156, 0.25);}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

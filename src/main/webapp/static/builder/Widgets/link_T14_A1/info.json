@@ -1,0 +1,110 @@
+{
+  "target": "유치원",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "라이트 핑크",
+          "labelColor": "rgba(255, 242, 245, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 242, 245, 1)",
+            "colorActive": "rgba(255, 100, 130, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "페일 옐로우",
+          "labelColor": "rgba(250, 251, 214, 1)",
+          "colors": {
+            "colorBackground": "rgba(250, 251, 214, 1)",
+            "colorActive": "rgba(255, 222, 34, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "라벤더",
+          "labelColor": "rgba(243, 240, 255, 1)",
+          "colors": {
+            "colorBackground": "rgba(243, 240, 255, 1)",
+            "colorActive": "rgba(113, 82, 224, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "라이트 옐로우",
+          "labelColor": "rgba(255, 252, 216, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 252, 216, 1)",
+            "colorActive": "rgba(255, 213, 67, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "베이지",
+          "labelColor": "rgba(255, 246, 232, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 246, 232, 1)",
+            "colorActive": "rgba(147, 128, 114, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "트랜스페어런트 블루",
+          "labelColor": "transparent",
+          "colors": {
+            "colorBackground": "transparent",
+            "colorActive": "rgba(24, 156, 223, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "라이트 그레이",
+          "labelColor": "rgba(246, 246, 246, 1)",
+          "colors": {
+            "colorBackground": "rgba(246, 246, 246, 1)",
+            "colorActive": "rgba(15, 48, 118, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "머스터드 옐로우",
+          "labelColor": "rgba(224, 178, 26, 1)",
+          "colors": {
+            "colorBackground": "rgba(224, 178, 26, 1)",
+            "colorActive": "rgba(173, 140, 32, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 8
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "활성화 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상",
+      "default": "rgba(0, 0, 0, 1)"
+    }
+  ]
+}

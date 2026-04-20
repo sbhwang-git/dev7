@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_bc_csnst">
+	
+	<!-- 게시물만족도 관리 시스템  리스트 sql-->
+	<sql id ="selectBbsCsnstSmList">
+		SELECT 
+			   IT.INST_CD AS INSTT_CODE,
+			   IT.INST_NM AS INSTT_NM,
+			   IT.INST_TYPE_NM AS INSTT_TY,
+		 	   SM.SYS_ID,
+			   SM.SYS_NM,
+			   SM.SYS_TYPE_NM AS SYS_TY
+		  FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+		 WHERE 1 = 1 
+		   AND IT.INST_CD = SM.INST_CD
+		   AND SM.SYS_STTS_NM = 'O'
+		 <include refid="srchBbsCsnstSmList" />
+	  ORDER BY IT.INST_CD, IT.INST_LEVEL_NO DESC
+	</sql>
+
+	<!-- 게시물만족도 관리 시스템 리스트 검색조건 sql -->
+	<sql id="srchBbsCsnstSmList">
+		<if test='@egovframework.MybatisUtils@isEmpty(author) || author != "master"'>
+         AND SM.SYS_ID NOT IN ('apple')
+        </if>
+        
+        <if test="@egovframework.MybatisUtils@isNotEmpty(insttCode)">
+	     AND ( IT.INST_CD =  #{insttCode}	     
+                 OR  IT.UP_INST_CD = #{upperInsttCode}
+                 OR  IT.BSIS_INST_CD = #{bsisInsttCode}         
+             )
+        </if> 
+	    <if test="@egovframework.MybatisUtils@isNotEmpty(srchSmTxt)">
+	     AND  ( SM.SYS_NM LIKE '%'||#{srchSmTxt}||'%' OR SM.SYS_TYPE_NM LIKE '%'||#{srchSmTxt}||'%')
+	   </if>
+	</sql>
+
+	<!-- 게시물만족도 관리 시스템 리스트 -->
+	<select id="selectBbsCsnstSmList" parameterType="egovMap" resultType="egovMap">
+		<include refid="selectBbsCsnstSmList" />
+	</select>
+
+	<!-- 게시물만족도 관리 시스템 리스트(페이징) -->
+	<select id="selectBbsCsnstSmListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		   PL.*
+    	  FROM (
+        		  SELECT 
+        				 PO.*
+        				 ,rownum as rsn
+				    FROM (
+	    					<include refid="selectBbsCsnstSmList" /> 
+						  ) PO
+			   ) PL
+		 WHERE
+		<![CDATA[
+		   rsn <= #{maxSn} 
+		   AND rsn > #{minSn}
+		]]>
+    </select>
+
+	<!-- 게시물만족도 관리 시스템 리스트 (페이징 전체 카운트) -->
+	<select id="selectBbsCsnstSmListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		  FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+		 WHERE IT.INST_CD = SM.INST_CD
+		   AND SM.SYS_STTS_NM = 'O'
+		<include refid="srchBbsCsnstSmList" />
+	  ORDER BY IT.INST_CD, IT.INST_LEVEL_NO DESC
+	</select>
+	
+	<!-- 게시글 만족도 등록여부확인 -->
+	<select id="selectCsnstBbsExistYn" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		FROM TCO_NA_NTT_CSNST
+		WHERE BBS_ID = #{bbsId}
+			AND SYS_ID = #{sysId}
+			AND NTT_SN = #{nttSn}::numeric
+			AND REG_IP_ADDR = #{regIpAddr}
+			AND REG_DT::date = CURRENT_DATE
+			AND REG_ID = #{regId}
+	</select>
+	
+	<!-- 게시물별 만족도조회(sql) -->
+	<sql id="selectNttCsnstList">
+		SELECT 
+			NM.PST_SN AS NTT_SN 
+			, BM.BBS_SJ 
+			, NM.NTT_SJ
+			, NM.REG_DT
+			, NM.REG_ID
+			, NM.REG_NM
+            , BM.MENU_ID
+			,(SELECT COUNT(*) FROM TCO_NA_NTT_CSNST CS WHERE CS.NTT_SN = NM.NTT_SN AND CS.DGSTFN_SCR = 1) AS SCORE1
+			,(SELECT COUNT(*) FROM TCO_NA_NTT_CSNST CS WHERE CS.NTT_SN = NM.NTT_SN AND CS.DGSTFN_SCR = 2) AS SCORE2
+			,(SELECT COUNT(*) FROM TCO_NA_NTT_CSNST CS WHERE CS.NTT_SN = NM.NTT_SN AND CS.DGSTFN_SCR = 3) AS SCORE3
+			,(SELECT COUNT(*) FROM TCO_NA_NTT_CSNST CS WHERE CS.NTT_SN = NM.NTT_SN AND CS.DGSTFN_SCR = 4) AS SCORE4
+			,(SELECT COUNT(*) FROM TCO_NA_NTT_CSNST CS WHERE CS.NTT_SN = NM.NTT_SN AND CS.DGSTFN_SCR = 5) AS SCORE5
+			,(SELECT COUNT(*) FROM TCO_NA_NTT_CSNST CS WHERE CS.NTT_SN = NM.NTT_SN) AS TOTAL_CNT
+			,(SELECT COALESCE(SUM(CS.DGSTFN_SCR), 0)::text || '/' || (COUNT(*) * 5)::text FROM TCO_NA_NTT_CSNST CS WHERE CS.NTT_SN = NM.PST_SN) AS AVG_SCORE
+		FROM TAP_BM_BBS_MANAGE BM
+			, TCO_NA_NTT_MANAGE NM
+		WHERE BM.SYS_ID = #{sysId}
+		  AND BM.BBS_ID = NM.BBS_ID 
+		  AND NM.PST_USE_YN = 'Y'
+		  AND BM.BBS_ID = #{bbsId}
+		<if test="@egovframework.MybatisUtils@isNotEmpty(srchTxt)">
+			AND NM.PST_TTL LIKE '%'||#{srchTxt}||'%'
+		</if>
+		ORDER BY PST_SN DESC
+	</sql>
+
+	<!-- 게시물별 만족도조회(페이징) -->
+	<select id="selectCsnstNttListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+			PL.*
+		FROM (
+			SELECT 
+				PO.*
+				,rownum as rsn
+				FROM (
+				<include refid="selectNttCsnstList" /> 
+					) PO
+			) PL
+			WHERE
+			<![CDATA[
+				rsn <= #{maxSn} 
+				AND rsn > #{minSn}
+			]]>
+	</select>
+    
+    <!-- 게시물별 만족도조회(페이징 전체 카운트) -->
+    <select id="selectCsnstNttListPagingCount" parameterType="map" resultType="int">
+    	SELECT COUNT(*)
+	    FROM (<include refid="selectNttCsnstList" /> )
+    </select>
+	
+	<!-- 게시물별 의견조회(sql) -->
+	<sql id="selectNttCsnstView">
+		SELECT
+			DGSTFN_SN
+			,SYS_ID
+			,BBS_ID
+			,PST_SN AS NTT_SN
+			,DGSTFN_SCR
+			,DGSTFN_CN
+			,REG_ID
+			,REG_NM
+			,REG_IP_ADDR
+			,TO_CHAR(REG_DT,'YYYY/MM/DD') AS REG_DT
+		FROM TCO_NA_NTT_CSNST
+		WHERE PST_SN = #{nttSn}
+		ORDER BY DGSTFN_SN DESC
+	</sql>
+
+	<!-- 게시물별 만족도조회(페이징) -->
+	<select id="selectNttCsnstViewListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+			PL.*
+		FROM (
+		SELECT 
+			PO.*
+			,rownum as rsn
+			FROM (
+			<include refid="selectNttCsnstView" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	<!-- 게시물별 만족도조회(페이징 전체 카운트) -->
+	<select id="selectNttCsnstViewListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		FROM (<include refid="selectNttCsnstView" /> )
+	</select>
+	
+	
+	<!-- 게시글 만족도 등록 -->
+	<insert id="insertCsnstNttInfo" parameterType="map" >
+		INSERT INTO TCO_NA_NTT_CSNST(
+			DGSTFN_SN
+			,SYS_ID
+			,BBS_ID
+			,NTT_SN
+			,DGSTFN_SCR
+			,DGSTFN_CN
+			,REG_ID
+			,REG_NM
+			,REG_IP_ADDR
+			,REG_DT
+		) VALUES (
+			NEXTVAL('SEQ_BBS_CSNST_SN')
+			,#{sysId}
+			,#{bbsId}
+			,#{nttSn}::numeric
+			,#{dgstfnScr}::numeric
+			,#{dgstfnCn}
+			,#{regId}
+			,#{regNm}
+			,#{regIpAddr}
+			,CURRENT_TIMESTAMP
+		)
+	</insert>
+	
+</mapper>

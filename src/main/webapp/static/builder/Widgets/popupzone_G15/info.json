@@ -1,0 +1,26 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "팝업존",
+  "width": "33%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "POPUP"
+    },
+    {
+      "type": "color",
+      "name": "colorSlideBackground",
+      "label": "슬라이드 배경 색상",
+      "default": "rgba(238, 249, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorPoint",
+      "label": "현재 페이지 색상",
+      "default": "rgba(255, 106, 69, 1)"
+    }
+  ]
+}

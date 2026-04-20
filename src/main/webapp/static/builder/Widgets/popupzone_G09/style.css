@@ -1,0 +1,86 @@
+/* Basic */
+.popupzone_G09 {display: flex; flex-direction: column; overflow: hidden;
+
+  /* size */
+  --title-height: 1.6rem;
+  --title-between-content: 0.9rem;
+  --item-border-radius: 1.25rem;
+  --slide-gap: 2rem;
+}
+.popupzone_G09 .title-group {display: flex; justify-content: space-between; width: 100%; height: var(--title-height); line-height: var(--title-height);}
+.popupzone_G09 .title-group h2 {flex: 1; font-size: 1.2rem; font-weight: 700; color: #000; white-space: nowrap; overflow: hidden;}
+.popupzone_G09 .control-group {display: flex; align-items: center; gap: 0.5rem; margin-left: 1rem;}
+.popupzone_G09 .control-group .page {font-size: 0.8rem; color: #000;}
+.popupzone_G09 .control-group .page strong {font-weight: 700;}
+.popupzone_G09 .control-group .page span {padding-left: 0.9rem; position: relative;}
+.popupzone_G09 .control-group .page span::before {content: ''; display: block; width: 0.2rem; height: 0.2rem; border-radius: 50%; background-color: #d9d9d9; position: absolute; top: 50%; left: 0.5rem; transform: translate(-50%, -50%);}
+.popupzone_G09 .control-group .control {display: flex; align-items: center; gap: 0.35rem; height: 100%; border-radius: 3rem; background-color: #f4f4f4; padding: 0 0.6rem;}
+.popupzone_G09 .control-group .control button {display: inline-flex; align-items: center; font-size: 0.8rem; color: #333;}
+.popupzone_G09 .control-group .btn-more {display: inline-flex; align-items: center; justify-content: center; width: var(--title-height); height: var(--title-height); border: 1px solid #ccc; border-radius: 50%; background: #fff; color: #333; font-size: 1rem;}
+
+.popupzone_G09 .content-group {flex: 1; width: calc(100% + var(--slide-gap)); height: calc(100% - var(--title-height) - var(--title-between-content)); margin-top: var(--title-between-content); margin-left: calc(var(--slide-gap) * -0.5);}
+.popupzone_G09 .content-group * {height: 100%;}
+.popupzone_G09 .content-group .slick-slide {padding-left: calc(var(--slide-gap) * 0.5); padding-right: calc(var(--slide-gap) * 0.5); font-size: 0; line-height: 0;}
+.popupzone_G09 .content-group .slick-slide a {display: flex; align-items: center; justify-content: center; background-color: #F5F5F5; border-top-left-radius: var(--item-border-radius); border-top-right-radius: var(--item-border-radius); border-bottom-left-radius: var(--item-border-radius); border-bottom-right-radius: var(--item-border-radius); overflow: hidden; outline: none; position: relative;}
+.popupzone_G09 .content-group .slick-slide a:focus-visible::after {content: ""; position: absolute; inset: 0; border: 2px solid #111; border-radius: var(--item-border-radius); pointer-events: none;}
+.popupzone_G09 .content-group .slick-slide a img {width: 100%; height: 100%;}
+
+/* No Data */
+.popupzone_G09 .content-group:has(.no-data) {width: 100%; margin-left: 0;}
+.popupzone_G09 .content-group .no-data {display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background-color: var(--color-no-data); border-top-left-radius: var(--item-border-radius); border-top-right-radius: var(--item-border-radius); border-bottom-left-radius: var(--item-border-radius); border-bottom-right-radius: var(--item-border-radius); font-size: var(--font-size-no-data); text-align: center;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .popupzone_G09 {
+
+    /* size */
+    --title-height: 1.4rem;
+    --title-between-content: 0.75rem;
+  }
+  .popupzone_G09 .title-group h2 {font-size: 1.1rem;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .popupzone_G09 {
+
+    /* size */
+    --title-height: 1.1rem;
+    --item-border-radius: 1rem;
+    --slide-gap: 0.75rem;
+  }
+  .popupzone_G09 .title-group h2 {font-size: 0.8rem}
+  .popupzone_G09 .control-group .page {font-size: 0.65rem;}
+  .popupzone_G09 .control-group .control {gap: 0.25rem; padding: 0 0.4rem;}
+  .popupzone_G09 .content-group {height: auto;}
+  .popupzone_G09 .slick-slide a img {height: 7.5rem;}
+
+  /* No Data */
+  .popupzone_G09 .content-group .no-data {height: var(--mobile-popupzone-image-height);}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

@@ -1,0 +1,107 @@
+/* Basic */
+.calendar_T10_B1 {
+
+  /* size */
+  --title-height: 2.1rem;
+  --between-title-content: 0.4rem;
+  --calender-border: 1rem;
+  --list-height: 2.73rem;
+
+  /* color */
+  --colorCalendar: #6341cf;
+  --colorCalendarText: #fff;
+}
+.calendar_T10_B1 .title-group {display: flex; align-items: center; justify-content: space-between; height: var(--title-height); line-height: var(--title-height); font-size: 1rem; color: #000;}
+.calendar_T10_B1 .title-group h2 {width: calc(100% - var(--title-height) - 1rem); font-weight: 700; white-space: nowrap; overflow: hidden;}
+.calendar_T10_B1 .title-group .btn-more {flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: var(--title-height); height: var(--title-height); background: #f8f8f8; border-radius: 50%; font-size: 1.2rem; transition: 0.3s;}
+
+/* calendar */
+.calendar_T10_B1 .calendar-wrap {height: calc(100% - var(--title-height) - var(--between-title-content)); border-top-left-radius: calc(var(--calender-border) * 3); border-top-right-radius: var(--calender-border); border-bottom-left-radius: var(--calender-border); border-bottom-right-radius: var(--calender-border); background-color: var(--colorCalendar); padding: 1.2rem 1.45rem; color: var(--colorCalendarText); margin-top: var(--between-title-content);}
+.calendar_T10_B1 .control {display: flex; align-items: center; justify-content: space-between; height: 1.3rem;}
+.calendar_T10_B1 .control button {font-size: 1.3rem;}
+.calendar_T10_B1 .control .month {font-size: 1.1rem; font-weight: 200;}
+.calendar_T10_B1 .control .month strong {font-weight: 700;}
+.calendar_T10_B1 .week-header,
+.calendar_T10_B1 .week-days {display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;}
+.calendar_T10_B1 .week-header {height: 1.95rem; border-radius: 1rem; background: #fff; padding: 0 1rem; margin-top: 0.5rem;}
+.calendar_T10_B1 .week-header .day-label {display: inline-flex; align-items: center; justify-content: center; font-weight: 500; color: #000;}
+.calendar_T10_B1 .week-days {border-bottom: 2px dotted rgba(255, 255, 255, 0.3); padding: 0 1rem;}
+.calendar_T10_B1 .week-days .day-number {display: inline-flex; align-items: center; justify-content: center; padding: 0.45rem 0;}
+.calendar_T10_B1 .list-wrap {margin-top: 0.9rem;}
+.calendar_T10_B1 .list-wrap ul {height: var(--list-height); overflow-y: auto;}
+.calendar_T10_B1 .list-wrap ul .event-item {padding-right: 0.5rem;}
+.calendar_T10_B1 .list-wrap ul .event-item + .event-item {margin-top: 0.35rem;}
+.calendar_T10_B1 .list-wrap ul .event-item .event-item-wrapper {display: flex; align-items: center; width: 100%; text-align: left;}
+.calendar_T10_B1 .list-wrap ul .event-item .event-item-wrapper .date {flex-shrink: 0; padding-right: 0.8rem; font-weight: 700;}
+.calendar_T10_B1 .list-wrap ul .event-item .event-item-wrapper .title {white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+
+/* No Data */
+.calendar_T10_B1 .no-data {display: flex; align-items: center; justify-content: center; width: 100%; height: var(--list-height); text-align: center;}
+
+
+/* Active */
+.calendar_T10_B1 .title-group .btn-more:hover,
+.calendar_T10_B1 .title-group .btn-more:focus-visible {background-color: var(--colorCalendar); color: #fff;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .calendar_T10_B1
+   {
+
+    /* size */
+    --list-height: 1.2rem;
+  }
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .calendar_T10_B1
+   {
+
+    /* size */
+    --title-height: var(--mobile-height-title);
+    --between-title-content: var(--mobile-between-title-content);
+    --calender-border: 0.5rem;
+    --list-height: 2.25rem;
+  }
+  .calendar_T10_B1 .title-group .btn-more {font-size: 0.7rem;}
+  .calendar_T10_B1 .title-group,
+  .calendar_T10_B1 .control button, 
+  .calendar_T10_B1 .control .month {font-size: var(--mobile-font-size-title);}
+  .calendar_T10_B1 .week-header .day-label,
+  .calendar_T10_B1 .week-days .day-number, 
+  .calendar_T10_B1 .list-wrap ul .event-item {font-size: var(--mobile-font-size-description);}
+
+  /* calendar */
+  .calendar_T10_B1 .calendar-wrap {padding: 0.7rem 0.95rem;}
+  .calendar_T10_B1 .week-header {height: 1.75rem;}
+  .calendar_T10_B1 .week-days .day-number {padding: 0.35rem 0;}
+  .calendar_T10_B1 .list-wrap {margin-top: 0.4rem;}
+  .calendar_T10_B1 .list-wrap ul .event-item + .event-item {margin-top: 0;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

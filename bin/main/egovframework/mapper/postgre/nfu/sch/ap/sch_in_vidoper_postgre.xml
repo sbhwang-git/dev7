@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_in_vidoper">
+
+<!-- 영상정보처리방침 시스템  리스트 sql-->
+	<sql id ="selectVidoperSmList">
+	  SELECT   IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+	          ,SM.SYS_NM
+	          ,SM.SYS_TY
+              ,( SELECT COUNT(*) FROM TAP_IN_VIDOPER_MANAGE VP WHERE VP.SYS_ID = SM.SYS_ID ) AS TOTAL_CNT
+	    FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	   WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+         AND   SM.SYS_STTUS = 'O'
+	   <include refid="srchVidoperSmList" /> 
+	ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	 <!--  영상정보처리방침 시스템  리스트 검색조건 sql-->
+	<sql id ="srchVidoperSmList">
+	
+       <include refid="sch_sm_sys.selectInsttInQry_SM" />
+	     <if test="@MybatisUtils@isNotEmpty(srchSmTxt)">
+	       AND  (  		 
+	       				 SM.SYS_NM like '%'||#{srchSmTxt}||'%'
+	              	  OR SM.SYS_TY like '%'||#{srchSmTxt}||'%' 
+	              	 
+	            )
+	    </if>
+	    
+	</sql>
+	
+	<!--  영상정보처리방침 시스템  리스트  -->
+    <select id="selectVidoperSmList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectVidoperSmList" /> 
+	 </select>
+	 	
+	<!-- 영상정보처리방침 시스템  리스트(페이징) -->
+    <select id="selectVidoperSmListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,rownum as rsn
+        		,CASE WHEN ROWNUM = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectVidoperSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 영상정보처리방침 시스템  리스트 (페이징 전체 카운트) -->
+    <select id="selectVidoperSmListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	     WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+           AND   SM.SYS_STTUS = 'O'
+           <include refid="srchVidoperSmList" /> 
+    </select>
+    
+	<resultMap id="clobMap" type="egovMap">
+        <result property="IN_VEDITR_CN" column="IN_VEDITR_CN" jdbcType="CLOB" javaType="java.lang.String"/>
+    </resultMap>
+    
+	<!--영상정보처리기기 시퀀스조회 -->
+    <select id="selectVidoperSnInfo"  resultType="egovMap">
+    	SELECT NEXTVAL('SEQ_IN_VIDOPER_MANAGE_SN')
+    </select>
+    
+	<!--영상정보처리기기 검사 -->
+    <select id="selectVidoperCount"  resultType="egovMap">
+    	SELECT COUNT(*) AS INSERT_AT
+      	  FROM TAP_IN_VIDOPER_MANAGE
+      	 WHERE SYS_ID = #{sysId}
+    </select>
+    
+	<!--영상정보처리기기 조회 -->
+    <select id="selectVidoperInfo" parameterType="map" resultMap="clobMap">
+       	SELECT   IV.SYS_ID
+				,IV.IN_VIDOPER_SN
+				,IV.IN_CNFIRM_MTH
+				,IV.IN_CNFIRM_PLACE
+				,IV.IN_VEDITR_AT
+				,IV.IN_VEDITR_CN
+				,IV.IN_VRSPNBER_NM
+				,IV.IN_VRSPNBER_OFCPS
+				,IV.IN_VRSPNBER_PSITN
+				,IV.IN_VRSPNBER_TELNO
+				,IV.IN_AUTHORY_NM
+				,IV.IN_AUTHORY_OFCPS
+				,IV.IN_AUTHORY_PSITN
+				,IV.IN_AUTHORY_TELNO
+       	        ,SM.*
+	   	  FROM   TAP_IN_VIDOPER_MANAGE IV, TAP_SM_SYS_MANAGE SM
+	     WHERE   IV.SYS_ID = SM.SYS_ID
+	       AND   IV.SYS_ID = #{sysId}
+    </select>
+    
+    <!--영상정보처리기기 설치관리 조회 -->
+    <select id="selectVidoperInstlList" parameterType="map" resultType="egovMap">
+       	SELECT   *
+	   	  FROM   TAP_IN_VIDOPER_INSTL
+	     WHERE   IN_VIDOPER_SN = #{inVidoperSn}
+    </select>
+    
+    <!--영상정보처리기기 보관관리 조회 -->
+    <select id="selectVidoperCstdyList" parameterType="map" resultType="egovMap">
+       	SELECT   *
+	   	  FROM   TAP_IN_VIDOPER_CSTDY
+	     WHERE   IN_VIDOPER_SN = #{inVidoperSn}
+    </select>
+    
+    <!-- 영상정보처리기기 에디터 사용여부 수정 -->
+    <update id="updateVeditrAtInfo" parameterType ="map">
+		UPDATE   TAP_IN_VIDOPER_MANAGE	
+		   SET   IN_VEDITR_AT  = #{inVeditrAt}
+		 WHERE   IN_VIDOPER_SN = #{inVidoperSn}
+	</update>
+    
+    <!-- 영상정보처리기기 방침 등록 -->
+	<insert id="insertVidoperInfo" parameterType="map" >
+    	INSERT INTO TAP_IN_VIDOPER_MANAGE (
+             SYS_ID
+			,IN_VIDOPER_SN
+			,IN_CNFIRM_MTH
+			,IN_CNFIRM_PLACE
+			,IN_VEDITR_AT
+			,IN_VEDITR_CN
+			,IN_VRSPNBER_NM
+			,IN_VRSPNBER_OFCPS
+			,IN_VRSPNBER_PSITN
+			,IN_VRSPNBER_TELNO
+			,IN_AUTHORY_NM
+			,IN_AUTHORY_OFCPS
+			,IN_AUTHORY_PSITN
+			,IN_AUTHORY_TELNO
+			,REG_DT
+			,REG_USID
+			,REG_USNM
+			,REG_USIP
+        ) VALUES (
+             #{sysId}
+		    ,#{inVidoperSn}
+			,#{inCnfirmMth}
+			,#{inCnfirmPlace}
+			,#{inVeditrAt}
+			,#{inVeditrCn}
+			,#{inVrspnberNm}
+			,#{inVrspnberOfcps}
+			,#{inVrspnberPsitn}
+			,#{inVrspnberTelno}
+			,#{inAuthoryNm}
+			,#{inAuthoryOfcps}
+			,#{inAuthoryPsitn}
+			,#{inAuthoryTelno}
+			,CURRENT_TIMESTAMP
+			,#{regUsid}
+			,#{regUsnm}
+			,#{regUsip}
+        )
+	</insert>
+	
+    <!-- 영상정보처리기기 설치관리 등록 -->
+	<insert id="insertVidoperInstlInfo" parameterType="map" >
+    	INSERT INTO TAP_IN_VIDOPER_INSTL (
+             IN_VIDOPER_SN
+			,IN_INSTL_SN
+			,IN_INSTL_CO
+			,IN_INSTL_LC
+			,IN_INSTL_SCOPE
+        ) VALUES (
+             #{inVidoperSn}
+		    ,SEQ_IN_VIDOPER_INSTL_SN.NEXTVAL
+			,#{inInstlCo}
+			,#{inInstlLc}
+			,#{inInstlScope}
+        )
+	</insert>
+	
+    <!-- 영상정보처리기기 보관관리 등록 -->
+	<insert id="insertVidoperCstdyInfo" parameterType="map" >
+    	INSERT INTO TAP_IN_VIDOPER_CSTDY (
+             IN_VIDOPER_SN
+			,IN_CSTDY_SN
+			,IN_CSTDY_ORMPM
+			,IN_CSTDY_PD
+			,IN_CSTDY_PLACE
+        ) VALUES (
+             #{inVidoperSn}
+		    ,SEQ_IN_VIDOPER_CSTDY_SN.NEXTVAL
+			,#{inCstdyOrmpm}
+			,#{inCstdyPd}
+			,#{inCstdyPlace}
+        )
+	</insert>
+	
+	<!-- 영상정보처리기기 수정 -->
+    <update id="updateVidoperInfo" parameterType ="map">
+		UPDATE   TAP_IN_VIDOPER_MANAGE	
+		   SET   SYS_ID 		    = #{sysId}
+				,IN_CNFIRM_MTH      = #{inCnfirmMth}
+				,IN_CNFIRM_PLACE    = #{inCnfirmPlace}
+				,IN_VEDITR_AT	    = #{inVeditrAt}
+				,IN_VEDITR_CN       = #{inVeditrCn}
+				,IN_VRSPNBER_NM 	= #{inVrspnberNm}
+				,IN_VRSPNBER_OFCPS  = #{inVrspnberOfcps}
+				,IN_VRSPNBER_PSITN  = #{inVrspnberPsitn}
+				,IN_VRSPNBER_TELNO  = #{inVrspnberTelno}
+				,IN_AUTHORY_NM      = #{inAuthoryNm}
+				,IN_AUTHORY_OFCPS   = #{inAuthoryOfcps}
+				,IN_AUTHORY_PSITN   = #{inAuthoryPsitn}
+				,IN_AUTHORY_TELNO   = #{inAuthoryTelno}
+		WHERE   IN_VIDOPER_SN       = #{inVidoperSn}
+	</update>
+	
+	<!-- 영상정보처리기기 설치관리 수정 -->
+    <update id="updateVidoperInstlInfo" parameterType ="map">
+		UPDATE   TAP_IN_VIDOPER_INSTL	
+		   SET   IN_INSTL_CO     = #{inInstlCo} 
+				,IN_INSTL_LC     = #{inInstlLc} 
+				,IN_INSTL_SCOPE  = #{inInstlScope} 
+		 WHERE   IN_INSTL_SN     = #{inInstlSn}
+	</update>
+	
+	<!-- 영상정보처리기기 보관관리 수정 -->
+    <update id="updateVidoperCstdyInfo" parameterType ="map">
+		UPDATE   TAP_IN_VIDOPER_CSTDY	
+		   SET   IN_CSTDY_ORMPM  = #{inCstdyOrmpm} 
+				,IN_CSTDY_PD     = #{inCstdyPd} 
+				,IN_CSTDY_PLACE  = #{inCstdyPlace} 
+		 WHERE   IN_CSTDY_SN     = #{inCstdySn}
+	</update>
+	
+	<!--영상정보처리기기 관리 삭제 -->
+	<delete id="deleteVidoperInfo" parameterType="map" >
+    	DELETE FROM TAP_IN_VIDOPER_MANAGE
+         WHERE IN_VIDOPER_SN = #{inVidoperSn}
+   	</delete>
+	<!--영상정보처리기기 설치관리 삭제 -->
+	<delete id="deleteVidoperInstlInfo" parameterType="map" >
+    	DELETE FROM TAP_IN_VIDOPER_INSTL
+         WHERE IN_INSTL_SN = #{inInstlSn}
+   	</delete>
+	<!--영상정보처리기기 보관관리 삭제 -->
+	<delete id="deleteVidoperCstdyInfo" parameterType="map" >
+    	DELETE FROM TAP_IN_VIDOPER_CSTDY
+         WHERE IN_CSTDY_SN = #{inCstdySn}
+   	</delete>
+   	
+	<!--영상정보처리기기 설치관리 전체삭제 -->
+	<delete id="deleteAllVidoperInstlInfo" parameterType="map" >
+    	DELETE FROM TAP_IN_VIDOPER_INSTL
+         WHERE IN_VIDOPER_SN = #{inVidoperSn}
+   	</delete>
+	<!--영상정보처리기기 보관관리 전체삭제 -->
+	<delete id="deleteAllVidoperCstdyInfo" parameterType="map" >
+    	DELETE FROM TAP_IN_VIDOPER_CSTDY
+         WHERE IN_VIDOPER_SN = #{inVidoperSn}
+   	</delete>
+    
+	<!--영상정보처리기기 위탁관리 조회 -->
+	<select id="selectVidoperCnsgnList" parameterType="map" resultType="egovMap">
+		SELECT    
+			IN_CNSGN_SN
+			,IN_CNSGN_CN
+			,IN_CNSGN_TRUINSTT
+			,IN_CNSGN_CHCK
+			,IN_VIDOPER_SN
+			,TO_CHAR(IN_CNSGN_BGNDE, 'YYYY/MM/DD') AS IN_CNSGN_BGNDE
+			,TO_CHAR(IN_CNSGN_ENDDE, 'YYYY/MM/DD') AS IN_CNSGN_ENDDE
+		FROM   TAP_IN_VIDOPER_CNSGN
+		WHERE   IN_VIDOPER_SN = #{inVidoperSn}
+		ORDER BY   IN_CNSGN_SN 
+	</select>
+	
+	
+	<!-- 영상정보처리기기 위탁 정보 등록 -->
+	<insert id="insertVidoperCnsgnInfo" parameterType="map" >
+		INSERT INTO TAP_IN_VIDOPER_CNSGN	(
+			IN_CNSGN_SN
+			,IN_VIDOPER_SN
+			,IN_CNSGN_CN
+			,IN_CNSGN_BGNDE
+			,IN_CNSGN_ENDDE
+			,IN_CNSGN_TRUINSTT
+			,IN_CNSGN_CHCK
+		) VALUES (
+			SEQ_VIDOPER_CNSGN_SN.NEXTVAL
+			,#{inVidoperSn}
+			,#{inCnsgnCn}
+			,#{inCnsgnBgnde}
+			,#{inCnsgnEndde}
+			,#{inCnsgnTruinstt}
+			,#{inCnsgnChck}
+		)
+	</insert>
+	
+	
+	<!-- 영상정보처리기기 위탁 정보 수정 -->
+	<update id="updateVidoperCnsgnInfo" parameterType ="map">
+		UPDATE   TAP_IN_VIDOPER_CNSGN					
+		SET   IN_CNSGN_CN       = #{inCnsgnCn}
+			,IN_CNSGN_BGNDE    = TO_DATE(#{inCnsgnBgnde},'YYYY/MM/DD')
+			,IN_CNSGN_ENDDE    = TO_DATE(#{inCnsgnEndde},'YYYY/MM/DD')
+			,IN_CNSGN_TRUINSTT = #{inCnsgnTruinstt}
+			,IN_CNSGN_CHCK     = #{inCnsgnChck}
+		WHERE    IN_CNSGN_SN       = #{inCnsgnSn}
+	</update>
+	
+	
+	<!--영상정보처리기기 위탁정보 삭제 -->
+	<delete id="deleteVidoperCnsgnInfo" parameterType="map" >
+		DELETE FROM TAP_IN_VIDOPER_CNSGN
+		WHERE IN_CNSGN_SN = #{inCnsgnSn}
+	</delete>
+	
+	
+	
+	<!--영상정보처리기기 위탁정보 삭제 (영상정보처리기기 전체 삭제 시)-->
+	<delete id="deleteAllVidoperCnsgnInfo" parameterType="map" >
+		DELETE FROM TAP_IN_VIDOPER_CNSGN
+		WHERE IN_VIDOPER_SN = #{inVidoperSn}
+	</delete>
+	    
+</mapper>

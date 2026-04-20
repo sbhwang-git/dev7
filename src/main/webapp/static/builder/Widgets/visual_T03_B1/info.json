@@ -1,0 +1,58 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "비주얼",
+  "width": "75%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "유치원 01"
+        },
+        {
+          "id": "theme-02",
+          "labelText": "유치원 02"
+        },
+        {
+          "id": "theme-03",
+          "labelText": "초등학교 01"
+        },
+        {
+          "id": "theme-04",
+          "labelText": "초등학교 02"
+        },
+        {
+          "id": "theme-05",
+          "labelText": "중학교 01"
+        },
+        {
+          "id": "theme-06",
+          "labelText": "중학교 02"
+        },
+        {
+          "id": "theme-07",
+          "labelText": "고등학교 01"
+        },
+        {
+          "id": "theme-08",
+          "labelText": "고등학교 02"
+        }
+      ]
+    },
+    {
+      "type": "form-list-image",
+      "name": "items",
+      "label": "슬라이드 관리"
+    },
+    {
+      "type": "color",
+      "name": "colorBar",
+      "label": "진행도 색상",
+      "default": "rgba(17, 135, 245, 1)"
+    }
+  ]
+}

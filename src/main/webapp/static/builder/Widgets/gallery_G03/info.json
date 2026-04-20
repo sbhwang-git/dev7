@@ -1,0 +1,38 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "갤러리",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "사진으로 보는 교육 소식"
+    },
+    {
+      "type": "form-list-multi-gallery",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorStarBackground",
+      "label": "별 배경 색상",
+      "default": "rgba(0, 138, 99, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveBackground",
+      "label": "강조 배경 색상",
+      "default": "rgba(254, 205, 93, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveText",
+      "label": "강조 텍스트 색상",
+      "default": "rgba(17, 17, 17, 1)"
+    }
+  ]
+}

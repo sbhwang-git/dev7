@@ -1,0 +1,1151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_sm_sys">
+
+	<!-- 시스템 리스트 조회 -->
+    <select id="selectSysList" parameterType="map" resultType="egovMap">
+        SELECT *
+        FROM TAP_SM_SYS_MANAGE
+        WHERE SYS_STTUS IN ('O','S','D')
+        <if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+        	AND	SYS_ID NOT IN ('apple')
+        </if>	
+        <if test='sysPrpos != null'>	
+    		AND	SYS_PRPOS = #{sysPrpos}
+    	</if>
+    </select>
+    
+    <!-- 기관관리 ,시스템 관리 리스트 In관련조건(천개이상 이슈예외처리) sql-->
+	<sql id ="selectInsttInQry">
+	   <choose>
+	   	<when test="@MybatisUtils@isNotEmpty(sysList3)">
+		 	AND 
+		 	(
+		 	SYS_ID IN
+			<foreach collection="sysList3" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			OR
+			SYS_ID IN
+			<foreach collection="sysList2" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			)
+			OR
+			SYS_ID IN
+			<foreach collection="sysList" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			)
+		</when>
+		<when test="@MybatisUtils@isNotEmpty(sysList2)">
+		 	AND 
+		 	(
+		 	SYS_ID IN
+			<foreach collection="sysList2" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			OR
+			SYS_ID IN
+			<foreach collection="sysList" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			)
+		</when>
+		<otherwise>
+			AND SYS_ID IN
+			<foreach collection="sysList" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+		</otherwise>
+	</choose>
+	</sql>
+	
+	<!-- 기관관리 ,시스템 관리 리스트 In관련조건(천개이상 이슈예외처리) sql-->
+	<sql id ="selectInsttInQry_A">
+	   <choose>
+	   	<when test="@MybatisUtils@isNotEmpty(sysList3)">
+		 	AND 
+		 	(
+		 	A.SYS_ID IN
+			<foreach collection="sysList3" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			OR
+			A.SYS_ID IN
+			<foreach collection="sysList2" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			)
+			OR
+			A.SYS_ID IN
+			<foreach collection="sysList" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			)
+		</when>
+		<when test="@MybatisUtils@isNotEmpty(sysList2)">
+		 	AND 
+		 	(
+		 	A.SYS_ID IN
+			<foreach collection="sysList2" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			OR
+			A.SYS_ID IN
+			<foreach collection="sysList" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			)
+		</when>
+		<otherwise>
+			AND A.SYS_ID IN
+			<foreach collection="sysList" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+		</otherwise>
+	</choose>
+	</sql>
+	
+	<!-- 기관관리 ,시스템 관리 리스트 In관련조건(천개이상 이슈예외처리) sql-->
+	<sql id ="selectInsttInQry_SM">
+	   <choose>
+	   	<when test="@MybatisUtils@isNotEmpty(sysList3)">
+		 	AND 
+		 	(
+		 	SM.SYS_ID IN
+			<foreach collection="sysList3" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			OR
+			SM.SYS_ID IN
+			<foreach collection="sysList2" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			)
+			OR
+			SM.SYS_ID IN
+			<foreach collection="sysList" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			)
+		</when>
+		<when test="@MybatisUtils@isNotEmpty(sysList2)">
+		 	AND 
+		 	(
+		 	SM.SYS_ID IN
+			<foreach collection="sysList2" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			OR
+			SM.SYS_ID IN
+			<foreach collection="sysList" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+			)
+		</when>
+		<otherwise>
+			AND SM.SYS_ID IN
+			<foreach collection="sysList" item="sysId" index="index" open="(" close=")" separator=",">
+				#{sysId}
+			</foreach>
+		</otherwise>
+	</choose>
+	</sql>
+	
+    <!-- 기관관리 ,시스템 관리 리스트 sql-->
+	<sql id ="selectInsttSmList">
+	   SELECT  IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.INSTT_TY
+	          ,IT.INSTT_GRAD
+	          ,IT.INSTT_LEVEL
+	          ,IT.UPPER_INSTT_CODE
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.BSIS_INSTT_CODE
+	          ,IT.BSIS_INSTT_NM
+	          ,SM.SYS_ID
+	          ,SM.SYS_NM
+	          ,SM.SYS_TY
+			  ,SM.SYS_STTUS
+			  ,SM.TMPLAT_ID
+			  ,SM.TMPLAT_TY
+			  ,SM.INTRO_AT
+			  ,SM.SYS_PRPOS
+			  ,SM.REG_ID
+			  ,SM.REG_NM
+			  ,SM.REG_IP
+			  ,SM.REG_DT
+			  ,SM.ESTBLDE
+			  ,SM.LOCATION_ADD_INFO1
+			  ,(SELECT D.SYS_DOMN FROM TAP_SM_SYS_DOMN D WHERE D.SYS_ID = SM.SYS_ID AND D.USE_AT = 'Y' AND D.MAIN_DOMN_AT = 'Y' LIMIT 1) AS SYS_DOMM
+	    FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	   WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+	   AND SM.SYS_TY != 'ETC'
+	   <include refid="srchInsttSmList" /> 
+	ORDER BY   IT.INSTT_NM,IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	 <!-- 기관관리 ,시스템 관리 리스트  검색 조건sql-->
+	<sql id ="srchInsttSmList">
+	
+		<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+         AND	SM.SYS_ID NOT IN ('apple')
+        </if>
+        
+		<if test='@MybatisUtils@isNotEmpty(srchSysId)'>
+         AND	SM.SYS_ID = #{srchSysId}
+        </if>
+        	
+	     <if test="@MybatisUtils@isNotEmpty(insttCode)">
+	     AND   ( IT.INSTT_CODE =  #{insttCode}
+	     
+                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+                    
+               	)
+         </if>
+         
+	     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+	     AND   ( IT.INSTT_GRAD IS NULL
+	     
+	     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+	                OR IT.INSTT_GRAD = #{dtnt}
+	             </if>
+	             <if test="@MybatisUtils@isNotEmpty(elesch)">
+	                OR IT.INSTT_GRAD = #{elesch}
+	             </if>
+	             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+	                OR IT.INSTT_GRAD = #{mskul}
+	             </if> 
+	             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+	                OR IT.INSTT_GRAD = #{hgschl}
+	             </if>
+	             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+	                OR IT.INSTT_GRAD = #{kndrgr}
+	             </if>
+	             <if test="@MybatisUtils@isNotEmpty(spcl)">
+	                OR IT.INSTT_GRAD = #{spcl}
+	             </if>
+	             
+	           )
+	     </if>
+	     
+	     <if test="@MybatisUtils@isNotEmpty(mberId)">
+	      AND SM.SYS_ID IN (
+	      
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+ 					   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+						
+        	)
+	     </if>
+	     
+	     <if test="@MybatisUtils@isNotEmpty(tmplatId)">
+	      AND   SM.TMPLAT_ID = #{tmplatId}
+	     </if>
+	     
+	     <if test="@MybatisUtils@isNotEmpty(sysSttus)">
+	      AND   SM.SYS_STTUS = #{sysSttus}
+	     </if>
+	    
+	     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+	      AND   SM.SYS_TY = #{sysTy}
+	     </if>
+	     
+	     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+	       AND  (  		 
+	       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+	       		  	  OR SM.INSTT_CODE like '%'||#{srchTxt}||'%'
+	              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+	              	  OR SM.TMPLAT_ID like '%'||#{srchTxt}||'%'
+	            )
+	    </if>
+	    <if test="@MybatisUtils@isNotEmpty(srchPopDelInsttCode)">
+	    	AND IT.BSIS_INSTT_CODE = #{srchPopDelInsttCode}
+	    </if>
+	    <if test="@MybatisUtils@isNotEmpty(srchPopDelTrgetInstt)">
+	    	AND IT.INSTT_GRAD = #{srchPopDelTrgetInstt}
+	    </if>
+	    
+	    <if test="@MybatisUtils@isNotEmpty(insttGradList)">
+       AND IT.INSTT_GRAD IN
+       <foreach collection="insttGradList" item="insttGradList" index="index" open="(" close=")" separator=",">
+       		#{insttGradList}
+       </foreach>
+       </if>
+       <if test="@MybatisUtils@isNotEmpty(insttGradExclList)">
+       AND IT.INSTT_GRAD NOT IN
+       <foreach collection="insttGradExclList" item="insttGradExclList" index="index" open="(" close=")" separator=",">
+       		#{insttGradExclList}
+       </foreach>
+       </if>
+       
+       <if test="@MybatisUtils@isNotEmpty(bsisInsttCodeList)">
+       AND  IT.BSIS_INSTT_CODE IN
+       <foreach collection="bsisInsttCodeList" item="bsisInsttCodeList" index="index" open="(" close=")" separator=",">
+       		#{bsisInsttCodeList}
+       </foreach>
+       </if>
+       <if test="@MybatisUtils@isNotEmpty(bsisInsttCodeExclList)">
+       AND  IT.BSIS_INSTT_CODE NOT IN
+       <foreach collection="bsisInsttCodeExclList" item="bsisInsttCodeExclList" index="index" open="(" close=")" separator=",">
+       		#{bsisInsttCodeExclList}
+       </foreach>
+       </if>
+       
+       <if test="@MybatisUtils@isNotEmpty(fondList)">
+       AND  IT.FOND IN
+       <foreach collection="fondList" item="fondList" index="index" open="(" close=")" separator=",">
+       		#{fondList}
+       </foreach>
+       </if>
+       <if test="@MybatisUtils@isNotEmpty(fondExclList)">
+       AND  IT.FOND NOT IN
+       <foreach collection="fondExclList" item="fondExclList" index="index" open="(" close=")" separator=",">
+       		#{fondExclList}
+       </foreach>
+       </if>
+       
+       <if test="@MybatisUtils@isNotEmpty(delInsttSysList)">
+       AND  SM.SYS_ID NOT IN
+       <foreach collection="delInsttSysList" item="delInsttSysList" index="index" open="(" close=")" separator=",">
+       		#{delInsttSysList}
+       </foreach>
+       </if>
+       
+       <if test="@MybatisUtils@isNotEmpty(srchNttAddSysIdList)">
+       AND SM.SYS_ID  IN
+       <foreach collection="srchNttAddSysIdList" item="srchNttAddSysIdList" index="index" open="(" close=")" separator=",">
+       		#{srchNttAddSysIdList}
+       </foreach>
+       </if>
+	</sql>
+	
+	<!-- 기관관리 ,시스템 관리 리스트 -->
+    <select id="selectInsttSmList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectInsttSmList" /> 
+    </select>
+    
+	<!-- (포탈전용) 행정 기관관리 ,시스템 관리 리스트 -->
+    <select id="selectOrgInsttSmList" parameterType="egovMap" resultType="egovMap">
+		SELECT  IT.ODR_NO
+				,IT.PATH_SE
+				,IT.UPPER_INSTT_NM
+				,IT.SYS_TY AS INSTT_GRAD
+				,IT.INSTT_NM
+				,IT.SYS_NM
+				,IT.SYS_DOMN
+				,IT.LOCATION_ADD_INFO1
+				,IT.REG_DT
+				,IT.DISP_NM
+	    FROM   TCO_MA_HMPG_MANAGE IT
+	    WHERE   IT.PATH_SE = 'org'
+	    ORDER BY IT.ODR_NO
+    </select>
+    
+    <!-- 기관관리 ,시스템 관리 리스트조회(페이징) -->
+    <select id="selectInsttSmListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY INSTT_CODE) as rsn
+        		<!-- ,CASE WHEN ROWNUM = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT -->
+        		,COUNT(*) OVER() AS list_total_count
+			FROM (
+	    		<include refid="selectInsttSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 기관관리 ,시스템 관리 리스트 조회 (페이징 전체 카운트) -->
+    <select id="selectInsttSmListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	     WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+	    <include refid="srchInsttSmList" /> 
+    </select>
+    
+    <!-- 기관정보,시스템 정보 조회 -->
+    <select id="selectInstSmInfo" parameterType="map" resultType="egovMap">
+        SELECT 
+        	 SM.SYS_ID
+        	,SM.INSTT_CODE
+        	,IM.INSTT_TY
+        	,IM.INSTT_NM
+        	,IM.INSTT_GRAD
+			,SM.SYS_NM
+			,SM.SYS_TY
+			,SM.SYS_STTUS
+			,SM.TMPLAT_ID
+			,SM.TMPLAT_TY
+			,SM.INTRO_AT
+			,SM.SYS_PRPOS
+			,SM.REG_ID
+			,SM.REG_NM
+			,SM.REG_IP
+			,TO_CHAR(SM.REG_DT,'YYYY/MM/DD') AS REG_DT
+			,TO_CHAR(SM.ESTBLDE,'YYYY/MM/DD') AS ESTBLDE
+        FROM 
+        	TAP_SM_SYS_MANAGE SM, TAP_IM_INSTT_MANAGE IM
+        WHERE
+        	SM.INSTT_CODE = IM.INSTT_CODE
+       	<if test="@MybatisUtils@isNotEmpty(sysId)">
+       		AND	SM.SYS_ID = #{sysId}
+       	</if>
+          
+    </select>
+    
+    <!-- 최상위기관 코드 조회-->
+    <select id="selectBestInstt" parameterType="map" resultType="egovMap">
+        SELECT MIN( SM.INSTT_CODE ) AS INSTT_CODE
+    	  FROM TAP_MM_MBER_TY MT, TAP_SM_SYS_MANAGE SM
+		 WHERE MT.INSTT_CODE = SM.INSTT_CODE
+		   AND MT.MBER_ID = #{mberId} 
+    </select>
+    
+    <!-- 시스템 조회 -->
+    <select id="selectSysListForManage" parameterType="map" resultType="egovMap">
+        SELECT *
+        FROM TAP_SM_SYS_MANAGE
+        WHERE
+        	SYS_ID IN (
+				SELECT
+					SYS_ID
+				FROM
+					TAP_AU_AUTHOR_MBER
+				WHERE
+					MBER_ID = #{mberId}
+					AND SYS_ID != 'apple'
+					AND AUTHOR_CODE IN (1,2)
+        	)
+        <if test='sysPrpos != null'>	
+    		AND	SYS_PRPOS = #{sysPrpos}
+    	</if>
+    		AND SYS_STTUS IN ('O','S','D')
+    </select>
+    
+    <!-- 시스템 단건 조회 -->
+    <select id="selectSysInfo" parameterType="map" resultType="egovMap">
+        SELECT 
+        	SM.SYS_ID
+			,SM.SYS_NM
+			,SM.SYS_TY
+			,SM.SYS_STTUS
+			,SM.TMPLAT_ID
+			,SM.TMPLAT_TY
+			,SM.INSTT_CODE
+			,SM.INTRO_AT
+			,SM.SYS_PRPOS
+			,SM.REG_ID
+			,SM.REG_NM
+			,SM.REG_IP
+			,SM.CHARGER
+			,SM.TELNO
+            ,IT.FOND
+            ,IT.UPPER_INSTT_NM
+	        ,IT.INSTT_GRAD
+			,TO_CHAR(SM.REG_DT,'YYYY/MM/DD') AS REG_DT
+			,TO_CHAR(SM.ESTBLDE,'YYYY/MM/DD') AS ESTBLDE
+			,TM.TMPLAT_MENU_ID
+			,SM.LOCATION_KEY1
+        	,SM.LOCATION_KEY2
+        	,SM.LOCATION_CNTNTS_ID
+        	,SM.LOCATION_CNTNTS_TY
+        	,SM.LOCATION_ADD_INFO1
+        	,SM.LOCATION_ADD_INFO2
+        	,SM.LOCATION_ADD_INFO3
+        	,SM.LOCATION_ADD_INFO4
+        	,SM.LOCATION_ADD_INFO5
+        	,SM.LOCATION_ADD_INFO6
+        	,SM.LOCATION_ADD_INFO7
+        	,SM.LOCATION_ADD_INFO8
+        	,SM.LOCATION_ADD_INFO9
+        	,SM.LOCATION_ADD_INFO10
+        	,SM.GRADE_GROUP
+        	,SM.HIGH_SPEED_MENU
+        	,SM.NTCN_NOTE
+        	<!-- 일정/식단 크롤링을 위해 필요한 정보(운영시, 주석적용) -->
+        	<!-- 2018-09-05 운영시, 변경 -->
+        	,SM.DIET_INSTT_CODE
+        	,SM.DIET_INSTT_SE_CODE
+        	,SM.SCHDUL_INSTT_CODE
+        	,SM.SCHDUL_INSTT_SE_CODE
+        	,SM.OPENAPI_CODE
+        	,SM.IN_INDVDL_BBS_ID
+			,SM.IN_INDVDL_MENU_ID
+			,SM.IN_VIDOPER_BBS_ID
+			,SM.IN_VIDOPER_MENU_ID
+			,SM.SYS_POPUP_CALL
+			,SM.SCHDUL_POPUP_CALL
+			,SM.TRANS_USE_AT
+			,SM.TRANSLATE_AT
+			,SM.TRANSLATE_SE
+			,COALESCE(SM.WEB_USE_AT, 'N') AS WEB_USE_AT
+			,(SELECT D.SYS_DOMN FROM TAP_SM_SYS_DOMN D WHERE D.SYS_ID = SM.SYS_ID AND D.USE_AT = 'Y' AND D.MAIN_DOMN_AT = 'Y' LIMIT 1) AS SYS_DOMM
+        FROM TAP_SM_SYS_MANAGE SM
+		LEFT OUTER JOIN TAP_TM_TMPLAT_MANAGE TM ON SM.TMPLAT_ID = TM.TMPLAT_ID
+		JOIN TAP_IM_INSTT_MANAGE IT ON IT.INSTT_CODE = SM.INSTT_CODE
+		WHERE SM.SYS_ID = #{sysId}
+    </select>
+    
+    <!-- 시스템  등록 -->
+    <insert id="insertSysInfo" parameterType="map" >
+    	INSERT INTO TAP_SM_SYS_MANAGE (
+    		SYS_ID
+    		,SYS_NM
+    		,SYS_TY
+    		,SYS_STTUS
+    		,TMPLAT_ID
+    		,TMPLAT_TY
+    		,INSTT_CODE
+    		,INTRO_AT
+    		,SYS_PRPOS
+    		,REG_ID
+    		,REG_NM
+    		,REG_IP
+    		,REG_DT
+    		,ESTBLDE
+    		,GRADE_GROUP
+    		,HIGH_SPEED_MENU
+    		,NTCN_NOTE
+    		,CHARGER
+			,TELNO
+			,TRANS_USE_AT
+			,TRANSLATE_AT
+    	) VALUES (
+    		#{sysId}
+    		,#{sysNm}
+    		,#{sysTy}
+    		,#{sysSttus}
+    		,#{tmplatId}
+    		,#{tmplatTy}
+    		,#{insttCode}
+    		,#{introAt}
+    		,#{sysPrpos}
+    		,#{regId}
+    		,#{regNm}
+    		,#{regIp}
+    		,CURRENT_TIMESTAMP
+    		,TO_DATE(#{estblde}, 'YYYY/MM/DD')
+    		,#{gradeGroup}
+    		,#{highSpeedMenu}
+    		,#{ntcnNote}
+    		,#{charger}
+    		,#{telno}
+    		,#{transUseAt}
+    		,#{translateAt}
+    	)
+    </insert>
+    
+    <!-- 시스템  수정 -->
+    <update id="updateSysInfo" parameterType="map" >
+    	UPDATE TAP_SM_SYS_MANAGE SET
+    		SYS_NM = #{sysNm}
+    		,SYS_TY = #{sysTy}
+    		,SYS_STTUS = #{sysSttus}
+    		,INSTT_CODE = #{insttCode}
+    		,INTRO_AT = #{introAt}
+    		,SYS_PRPOS = #{sysPrpos}
+    		,ESTBLDE = TO_DATE(#{estblde}, 'YYYY/MM/DD')
+    		,GRADE_GROUP = #{gradeGroup}
+    		,HIGH_SPEED_MENU= #{highSpeedMenu}
+    		,NTCN_NOTE= #{ntcnNote}
+    		,CHARGER = #{charger}
+    		,TELNO = #{telno}
+    		,TRANSLATE_AT = #{translateAt}
+    	WHERE
+    		SYS_ID = #{sysId}
+    </update>
+    
+    <!-- 시스템 템플릿 변경 -->
+    <update id="updateSysTmplat" parameterType="map" >
+    	UPDATE TAP_SM_SYS_MANAGE SET
+    		TMPLAT_ID = #{tmplatId}
+    		,TMPLAT_TY = #{tmplatTy}
+    	WHERE
+    		SYS_ID = #{sysId}
+    </update>
+    
+    <!-- 시스템  이력 등록 -->
+    <insert id="insertSysHist" parameterType="map" >
+    	INSERT INTO TAP_SM_SYS_MANAGE (
+    		HIST_SN
+			,HIST_TY
+			,HIST_COLUMN
+			,HIST_ID
+			,HIST_NM
+			,HIST_IP
+			,HIST_DT
+    		,SYS_ID
+    		,SYS_NM
+    		,SYS_TY
+    		,SYS_STTUS
+    		,TMPLAT_ID
+    		,TMPLAT_TY
+    		,INSTT_CODE
+    		,INTRO_AT
+    	) VALUES (
+    		#{histSn}
+    		,#{{histTy}
+    		,#{histColumn}
+    		,#{histId}
+    		,#{histNm}
+    		,#{histIp}
+    		,CURRENT_TIMESTAMP
+    		,#{sysId}
+    		,#{sysNm}
+    		,#{sysTy}
+    		,#{sysSttus}
+    		,#{tmplatId}
+    		,#{tmplatTy}
+    		,#{insttCode}
+    		,#{introAt}
+    	)
+    </insert>
+    
+    <!-- 시스템별 도메인 리스트 조회 -->
+    <select id="selectSysDomainList" parameterType="map" resultType="egovMap">
+        SELECT 
+        	*
+        FROM 
+        	TAP_SM_SYS_DOMN
+        WHERE
+        	SYS_ID = #{sysId}
+        ORDER BY
+        	DOMN_SN
+    </select>
+    
+    <!-- 시스템별 도메인 조회 -->
+    <select id="selectSysDomainInfo" parameterType="map" resultType="egovMap">
+        SELECT 
+        	*
+        FROM 
+        	TAP_SM_SYS_DOMN
+        WHERE
+        	SYS_DOMN = #{sysDomn}
+    </select>
+    
+    <!-- 시스템별 도메인 등록 -->
+    <insert id="insertSysDomainInfo" parameterType="map" >
+    	INSERT INTO TAP_SM_SYS_DOMN (
+    		DOMN_SN
+    		,SYS_ID
+    		,SYS_DOMN
+    		,USE_AT
+    		,MAIN_DOMN_AT
+    		,ADIT_SYS_INFO
+    	) VALUES (
+    		nextval('SEQ_DOMN_SN')
+    		,#{sysId}
+    		,#{sysDomn}
+    		,UPPER(#{useAt})
+    		,UPPER(#{mainDomnAt})
+    		,#{aditSysInfo}
+    	)
+    </insert>
+    
+    <!-- 시스템별 도메인 수정 -->
+    <update id="updateSysDomainInfo" parameterType="map" >
+    	UPDATE TAP_SM_SYS_DOMN SET 
+    		SYS_DOMN = #{sysDomn}
+    		,USE_AT = UPPER(#{useAt})
+    		,MAIN_DOMN_AT = UPPER(#{mainDomnAt})
+    		,ADIT_SYS_INFO = #{aditSysInfo}
+    	WHERE
+    		DOMN_SN = #{domnSn}::NUMERIC
+    </update>
+    
+    <!-- 시스템별 메인도메인 체크 -->
+    <select id="selectSysMainDomainCount" parameterType="map" resultType="int">
+    	SELECT 
+        	COUNT(*)
+        FROM 
+        	TAP_SM_SYS_DOMN
+        WHERE
+        	SYS_ID = #{sysId}
+        	AND MAIN_DOMN_AT = 'Y'
+        	AND USE_AT = 'Y'
+        	<if test="@MybatisUtils@isNotEmpty(domnSn)">
+        	AND DOMN_SN != #{domnSn}::NUMERIC
+        	</if>
+    </select>
+    
+    <!-- 시스템별 도메인 삭제 -->
+    <update id="deleteSysDomainInfo" parameterType="map" >
+    	DELETE FROM
+    		TAP_SM_SYS_DOMN 
+    	WHERE
+    		DOMN_SN = #{domnSn}::NUMERIC
+    </update>
+    
+    <!-- 시스템별 도메인 이력 등록 -->
+    <insert id="insertSysDomainHist" parameterType="map" >
+    	INSERT INTO TAP_SM_SYS_DOMN (
+    		HIST_SN
+			,HIST_TY
+			,HIST_COLUMN
+			,HIST_ID
+			,HIST_NM
+			,HIST_IP
+			,HIST_DT
+    		,DOMN_SN
+    		,SYS_ID
+    		,SYS_DOMN
+    		,USE_AT
+    	) VALUES (
+    		#{histSn}
+    		,#{histTy}
+    		,#{histColumn}
+    		,#{histId}
+    		,#{histNm}
+    		,#{histIp}
+    		,CURRENT_TIMESTAMP
+    		,#{domnSn}::NUMERIC
+    		,#{sysId}
+    		,#{sysDomn}
+    		,#{useAt}
+    	)
+    </insert>
+    
+    <!-- 개인정보처리방침 수정 -->
+    <update id="updateinIdInfo" parameterType="map" >
+    	UPDATE TAP_SM_SYS_MANAGE SET 
+    		IN_INDVDL_BBS_ID = #{indvdlBbsId}::NUMERIC
+    		,IN_INDVDL_MENU_ID = #{indvdlMenuId}::NUMERIC
+    		,IN_VIDOPER_BBS_ID = #{vidoperBbsId}::NUMERIC
+    		,IN_VIDOPER_MENU_ID = #{vidoperMenuId}::NUMERIC
+    	WHERE
+    		SYS_ID = #{sysId}
+    </update>
+    
+    <!-- 시스템 아이디 존재 확인 -->
+    <select id="selectSysIdDup" parameterType="map" resultType="int">
+    	SELECT
+    		COUNT(*)
+    	FROM
+    		TAP_SM_SYS_MANAGE
+    	WHERE
+    	<if test='dupType == "sysId"'>	
+    		SYS_ID = #{sysId}
+    	</if>
+    	<if test='dupType == "sysNm"'>	
+    		SYS_NM = #{sysNm}
+    		<if test="@MybatisUtils@isNotEmpty(oriSysNm)">
+	      		AND   SYS_NM NOT IN ( 
+	      								  SELECT 
+	      								  		SYS_NM
+	      								    FROM 
+	      								    	TAP_SM_SYS_MANAGE
+	      								   WHERE 
+	      								   		SYS_NM =  #{oriSysNm} 
+	      							 )
+	     	 </if>
+    	</if>
+    	<if test='dupType == "insttCode"'>	
+    		INSTT_CODE = #{insttCode}
+    		 <if test="@MybatisUtils@isNotEmpty(oriInsttCode)">
+	      		AND   INSTT_CODE NOT IN ( 
+	      								  SELECT 
+	      								  		INSTT_CODE
+	      								    FROM 
+	      								    	TAP_SM_SYS_MANAGE
+	      								   WHERE 
+	      								   		INSTT_CODE =  #{oriInsttCode} 
+	      								)
+	     	 </if>
+	     
+    	</if>
+    		AND SYS_STTUS IN ('O','S','D')
+    </select>
+    
+    <!-- 시스템  삭제 -->
+    <delete id="deleteSysInfo" parameterType="map" >
+    	DELETE FROM TAP_SM_SYS_MANAGE
+    	WHERE	SYS_ID = #{sysId}
+    </delete>
+    
+    <!-- 시스템 등록시 권한 초기화-->
+	<insert id="insertAuthorInfoBySysInsert" parameterType="map" >
+    <![CDATA[
+    	INSERT INTO TAP_AU_AUTHOR_MANAGE (
+	    	AUTHOR_SEQ
+	    	,AUTHOR_CODE  
+	    	,AUTHOR_NM
+	    	,SYS_ID
+    	) VALUES (
+	    	nextval('SEQ_AUTHOR_SN')
+	    	,#{authorSn}
+	   		,#{authorNm}
+	        ,#{sysId}
+        )
+    ]]>       	   
+    </insert>  
+    
+    <!-- 시스템 등록 오류 및 삭제시 권한삭제 -->
+	<delete id="deleteAuthorListBySysId" parameterType="map" >
+    	DELETE FROM TAP_AU_AUTHOR_MANAGE
+    	WHERE SYS_ID = #{sysId}
+    </delete> 
+    
+    <!-- 메뉴 시스템 리스트 조회 (sql) -->
+	<sql id="selectMenuSysList">
+        SELECT 
+        	   SM.SYS_ID,
+			   SM.SYS_NM,
+			   SM.SYS_TY,
+			   SM.SYS_STTUS,
+			   SM.TMPLAT_ID,
+			   SM.TMPLAT_TY,
+			   SM.INSTT_CODE,
+			   SM.INTRO_AT,
+			   SM.SYS_PRPOS,
+			   SM.REG_ID,
+			   SM.REG_NM,
+			   SM.REG_IP,
+			   SM.REG_DT,
+			   IM.UPPER_INSTT_NM,
+			   (SELECT COUNT(*) FROM TAP_MN_MENU_MANAGE WHERE SYS_ID = SM.SYS_ID) AS MENU_COUNT,
+			   (SELECT COUNT(*) FROM TAP_MN_MENU_MANAGE WHERE SYS_ID = SM.SYS_ID AND USE_AT = 'Y') AS MENU_USE_COUNT
+          FROM 
+          	   TAP_SM_SYS_MANAGE SM,TAP_IM_INSTT_MANAGE IM
+         WHERE 1 = 1
+          AND SM.INSTT_CODE = IM.INSTT_CODE
+		<include refid="sch_sm_sys.selectInsttInQry" />
+    	<if test="@MybatisUtils@isNotEmpty(srchSj)">
+    	   AND SYS_NM like '%'||#{srchSj}||'%'
+    	</if>		 
+	</sql>
+	
+	<!-- 메뉴 시스템 리스트 (페이징) -->
+    <select id="selectMenuSysListPaging" parameterType="map" resultType="egovMap">
+		SELECT PL.*
+		  FROM ( SELECT PO.* 
+		  		 	   ,ROW_NUMBER() OVER (ORDER BY SYS_ID) AS RSN
+		  		 	   <!-- ,CASE WHEN ROWNUM = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT -->
+		  		 	   ,COUNT(*) OVER() AS list_total_count
+		           FROM ( <include refid="selectMenuSysList" /> ) PO ) PL
+		 WHERE 1 = 1 
+		 <![CDATA[ 
+		   AND RSN <= #{maxSn}
+		   AND RSN > #{minSn} 
+		 ]]>		
+    </select>
+    
+    <!-- 메뉴 시스템 리스트 (페이징 전체 카운트) -->
+    <select id="selectMenuSysListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+          FROM TAP_SM_SYS_MANAGE
+         WHERE 1 = 1
+		<include refid="sch_sm_sys.selectInsttInQry" />
+    	<if test="@MybatisUtils@isNotEmpty(srchSj)">
+    	   AND SYS_NM like '%'||#{srchSj}||'%'
+    	</if>		    				   	  
+    </select>
+    
+    <!-- 게시판 시스템 목록 조회 -->
+    <sql id="selectBbsSysList">
+      SELECT SM.*,
+      		 IT.UPPER_INSTT_NM
+            
+        FROM TAP_SM_SYS_MANAGE SM,TAP_IM_INSTT_MANAGE IT
+       WHERE 1 = 1
+       AND IT.INSTT_CODE = SM.INSTT_CODE
+		<include refid="sch_sm_sys.selectInsttInQry" />
+    	<if test="@MybatisUtils@isNotEmpty(srchSj)">
+    	 AND SYS_NM LIKE '%'||#{srchSj}||'%'
+    	</if>		     
+    ORDER BY SYS_ID   		   	  
+    </sql>
+    
+	<!-- 게시판 시스템 목록 조회 (페이징) -->
+    <select id="selectBbsSysListPaging" parameterType="map" resultType="egovMap">
+		SELECT PL.*
+		, (SELECT COUNT(*) FROM TAP_BM_BBS_MANAGE WHERE SYS_ID = PL.SYS_ID AND BBS_TY = 'NORMAL' AND BBS_USE_AT = 'Y') AS NORMAL_COUNT,
+             (SELECT COUNT(*) FROM TAP_BM_BBS_MANAGE WHERE SYS_ID = PL.SYS_ID AND BBS_TY = 'GAL' AND BBS_USE_AT = 'Y') AS GAL_COUNT,
+             (SELECT COUNT(*) FROM TAP_BM_BBS_MANAGE WHERE SYS_ID = PL.SYS_ID AND BBS_TY = 'FAQ' AND BBS_USE_AT = 'Y') AS FAQ_COUNT,
+             (SELECT COUNT(*) FROM TAP_BM_BBS_MANAGE WHERE SYS_ID = PL.SYS_ID AND BBS_TY = 'VOD' AND BBS_USE_AT = 'Y') AS VOD_COUNT,
+             (SELECT COUNT(*) FROM TAP_BM_BBS_MANAGE WHERE SYS_ID = PL.SYS_ID AND BBS_TY = 'PIC' AND BBS_USE_AT = 'Y') AS PIC_COUNT,
+			 (SELECT COUNT(*) FROM TCO_NA_NTT_MANAGE WHERE BBS_ID IN (SELECT BBS_ID FROM TAP_BM_BBS_MANAGE WHERE SYS_ID = PL.SYS_ID AND STTUS_USE_AT = 'Y') AND NTT_STTUS = 'W') AS NTT_WAIT,
+             (SELECT COUNT(*) FROM TCO_NA_NTT_MANAGE WHERE BBS_ID IN (SELECT BBS_ID FROM TAP_BM_BBS_MANAGE WHERE SYS_ID = PL.SYS_ID AND STTUS_USE_AT = 'Y') AND NTT_STTUS = 'R') AS NTT_RCEPT,
+             (SELECT COUNT(*) FROM TCO_NA_NTT_MANAGE WHERE BBS_ID IN (SELECT BBS_ID FROM TAP_BM_BBS_MANAGE WHERE SYS_ID = PL.SYS_ID AND STTUS_USE_AT = 'Y') AND NTT_STTUS = 'C') AS NTT_COMPT,             
+             (SELECT COUNT(*) FROM TAP_BM_BBS_MANAGE WHERE SYS_ID = PL.SYS_ID AND BBS_USE_AT = 'Y') AS TOTAL_COUNT
+		  FROM ( SELECT PO.* 
+		  		 	   ,ROW_NUMBER() OVER() AS RSN
+		  		 	   ,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+		           FROM ( <include refid="selectBbsSysList" /> ) PO ) PL
+		 WHERE 1 = 1 
+		 <![CDATA[ 
+		   AND RSN <= #{maxSn}
+		   AND RSN > #{minSn} 
+		 ]]>		
+    </select>
+    
+    <!-- 게시판 시스템 목록 조회 (페이징 전체 카운트) -->
+    <select id="selectBbsSysListPagingCount" parameterType="map" resultType="int">
+      SELECT COUNT(*)
+        FROM TAP_SM_SYS_MANAGE
+       WHERE 1 = 1
+		<include refid="sch_sm_sys.selectInsttInQry" />
+    	<if test="@MybatisUtils@isNotEmpty(srchSj)">
+    	 AND SYS_NM LIKE '%'||#{srchSj}||'%'
+    	</if>	      
+    </select>  
+    
+    <!-- 사용자 정보(진급) 시스템 목록 조회 -->
+    <sql id="selectPrmotSysList">
+	  SELECT SM.*,
+	  		 IM.UPPER_INSTT_NM,
+	         (SELECT COUNT(*) FROM TAP_MM_MBER_TY WHERE INSTT_CODE = SM.INSTT_CODE AND MBER_TY = '5') AS STDNT_COUNT,
+	         (SELECT COUNT(*) FROM TAP_MM_MBER_TY WHERE INSTT_CODE = SM.INSTT_CODE AND MBER_TY = '7') AS GRDT_COUNT
+	    FROM TAP_SM_SYS_MANAGE SM,TAP_IM_INSTT_MANAGE IM
+       WHERE 1 = 1
+       AND SM.INSTT_CODE = IM.INSTT_CODE
+		<include refid="sch_sm_sys.selectInsttInQry" />
+    	<if test="@MybatisUtils@isNotEmpty(srchSj)">
+    	 AND SYS_NM LIKE '%'||#{srchSj}||'%'
+    	</if>		     
+    ORDER BY SYS_ID   		   	  
+    </sql>
+    
+	<!-- 사용자 정보(진급) 시스템 목록 조회 (페이징) -->
+    <select id="selectPrmotSysListPaging" parameterType="map" resultType="egovMap">
+		SELECT PL.*
+		  FROM ( SELECT PO.* 
+		  		 	   ,ROW_NUMBER() OVER() AS RSN
+		  		 	   ,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+		           FROM ( <include refid="selectPrmotSysList" /> ) PO ) PL
+		 WHERE 1 = 1 
+		 <![CDATA[ 
+		   AND RSN <= #{maxSn}
+		   AND RSN > #{minSn} 
+		 ]]>		
+    </select>
+    
+    <!-- 사용자 정보(진급) 시스템 목록 조회 (페이징 전체 카운트) -->
+    <select id="selectPrmotSysListPagingCount" parameterType="map" resultType="int">
+      SELECT COUNT(*)
+        FROM TAP_SM_SYS_MANAGE SM,TAP_IM_INSTT_MANAGE IM
+       WHERE 1 = 1
+       AND SM.INSTT_CODE = IM.INSTT_CODE
+       AND IM.INSTT_GRAD != 'spclschl'
+		<include refid="sch_sm_sys.selectInsttInQry" />
+    	<if test="@MybatisUtils@isNotEmpty(srchSj)">
+    	 AND SM.SYS_NM LIKE '%'||#{srchSj}||'%'
+    	</if>	      
+    ORDER BY SM.SYS_ID     	    		   	  
+    </select>           
+
+   	<!-- 시스템 오시는길 정보조회 -->
+    <select id="selectSysLocationInfo" parameterType="map" resultType="egovMap">
+        SELECT 
+        	 LOCATION_KEY1
+        	,LOCATION_KEY2
+        	,LOCATION_CNTNTS_ID
+        	,LOCATION_CNTNTS_TY
+        	,LOCATION_ADD_INFO1
+        	,LOCATION_ADD_INFO2
+        	,LOCATION_ADD_INFO3
+        	,LOCATION_ADD_INFO4
+        	,LOCATION_ADD_INFO5
+        	,LOCATION_ADD_INFO6
+        	,LOCATION_ADD_INFO7
+        	,LOCATION_ADD_INFO8
+        	,LOCATION_ADD_INFO9
+        	,LOCATION_ADD_INFO10
+        FROM 
+        	TAP_SM_SYS_MANAGE
+        WHERE
+        	SYS_ID = #{sysId}
+    </select>
+    
+	<!-- 시스템 오시는길 정보변경 -->
+    <update id="updateSysLocationInfo" parameterType="map">
+   	  	UPDATE TAP_SM_SYS_MANAGE SET
+			 LOCATION_KEY1  = #{locationKey1}
+			,LOCATION_KEY2     = #{locationKey2}
+		    ,LOCATION_CNTNTS_ID  = cast(#{locationCntntsId} as numeric)
+		    ,LOCATION_CNTNTS_TY = #{locationCntntsTy}
+		    ,LOCATION_ADD_INFO1 = #{locationAddInfo1}
+		    ,LOCATION_ADD_INFO2 = #{locationAddInfo2}
+		    ,LOCATION_ADD_INFO3 = #{locationAddInfo3}
+		    ,LOCATION_ADD_INFO4 = #{locationAddInfo4}
+		    ,LOCATION_ADD_INFO5 = #{locationAddInfo5}
+		    ,LOCATION_ADD_INFO6 = #{locationAddInfo6}
+		    ,LOCATION_ADD_INFO7 = #{locationAddInfo7}
+		    ,LOCATION_ADD_INFO8 = #{locationAddInfo8}
+		    ,LOCATION_ADD_INFO9 = #{locationAddInfo9}
+		    ,LOCATION_ADD_INFO10 = #{locationAddInfo10}
+    	WHERE
+    		SYS_ID = #{sysId}
+    </update>
+    
+    <!-- 시스템 연혁 정보조회 -->
+    <select id="selectSysHistInfo" parameterType="map" resultType="egovMap">
+        SELECT 
+        	 HIST_CNTNTS_TY
+			,HIST_CNTNTS_ID
+        FROM 
+        	TAP_SM_SYS_MANAGE
+        WHERE
+        	SYS_ID = #{sysId}
+    </select>
+    
+   	<!-- 시스템 연혁 정보변경 -->
+    <update id="updateSysHistInfo" parameterType="map">
+   	  	UPDATE TAP_SM_SYS_MANAGE SET
+			 HIST_CNTNTS_TY  = #{histCntntsTy}
+			,HIST_CNTNTS_ID    = #{histCntntsId}::numeric
+    	WHERE
+    		SYS_ID = #{sysId}
+    </update>
+    
+<!--     <select id="selectHighSpeedMenuList" parameterType="map" resultType="egovMap"> -->
+<!--     	SELECT -->
+<!-- 			A.* -->
+<!-- 		FROM -->
+<!-- 			TAP_CD_CMMNCODE_DETAIL A -->
+
+<!-- 			<if test="@MybatisUtils@isNotEmpty(cmmnCode)"> -->
+<!-- 		    	AND A.CMMN_CODE = #{cmmnCode} -->
+<!-- 		    </if> -->
+<!-- 			<if test="@MybatisUtils@isNotEmpty(srchTxt)"> -->
+<!-- 				<![CDATA[ -->
+<!-- 				AND (  -->
+<!-- 					A.CMMN_DETAIL_CODE LIKE CONCAT('%',#{srchTxt},'%')  -->
+<!-- 					OR A.CMMN_DETAIL_CODE_NM LIKE CONCAT('%',#{srchTxt},'%') -->
+<!-- 					) -->
+<!-- 				]]> -->
+<!-- 			</if> -->
+<!-- 		ORDER BY -->
+<!-- 			CMMN_CODE -->
+<!--     </select> -->
+    
+    <select id="selectInsttList" parameterType="map" resultType="egovMap">
+	    SELECT  
+	   		DISTINCT INSTT_CODE
+		    ,INSTT_NM
+	    FROM 
+	    	TAP_IM_INSTT_MANAGE
+	    WHERE
+		    INSTT_CODE LIKE 'GN%'
+	        AND INSTT_LEVEL = '1'
+	<if test="@MybatisUtils@isNotEmpty(noticeApplcAreaArr)">
+		AND INSTT_GRAD IN
+		<foreach collection="noticeTrgetSe" item="noticeApplcAreaArr" index="index" open="(" close=")" separator=",">
+			#{noticeTrgetSe}
+		</foreach>
+	</if>
+	ORDER BY INSTT_NM DESC
+    </select>
+    
+    <!-- 도메인 존재 확인 -->
+    <select id="selectDomnDup" parameterType="map" resultType="int">
+    	SELECT
+    		COUNT(*)
+    	FROM
+    		TAP_SM_SYS_DOMN
+    	WHERE
+    		DOMN_SN != CAST(NULLIF(#{domnSn}, '') AS NUMERIC)
+    	<if test='dupType == "sysDomn"'>	
+    		AND SYS_DOMN = #{sysDomn}
+    	</if>
+        <if test='dupType == "sysId"'>	
+            AND SYS_ID = #{sysId}
+        </if>
+    </select>
+	
+	<!-- 등록되어있는 기관 공/사/국립 리스트 표시 -->
+	<select id="selectFondList" parameterType="map" resultType="egovMap">
+	SELECT
+		DISTINCT(FOND) AS FOND
+	FROM TAP_IM_INSTT_MANAGE 
+	WHERE FOND IS NOT NULL
+	</select>
+	
+	<!-- 기관 조회 제외된 학교 -->
+	<select id="selectInsttExclList" parameterType="map" resultType="egovMap">
+       SELECT  IT.INSTT_CODE
+           ,IT.INSTT_NM
+           ,IT.INSTT_TY
+           ,IT.INSTT_GRAD
+           ,IT.INSTT_LEVEL
+           ,IT.UPPER_INSTT_CODE
+           ,IT.UPPER_INSTT_NM
+           ,IT.BSIS_INSTT_CODE
+           ,IT.BSIS_INSTT_NM
+           ,SM.SYS_ID
+           ,SM.SYS_NM
+           ,SM.SYS_TY
+           ,SM.SYS_STTUS
+           ,SM.TMPLAT_ID
+           ,SM.TMPLAT_TY
+           ,SM.INTRO_AT
+           ,SM.SYS_PRPOS
+           ,SM.REG_ID
+           ,SM.REG_NM
+           ,SM.REG_IP
+           ,SM.REG_DT
+           ,SM.ESTBLDE
+      FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+      WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+      AND SM.SYS_TY != 'ETC'
+         <if test="@MybatisUtils@isNotEmpty(srchPopAddInsttCode)">
+	    	AND IT.BSIS_INSTT_CODE = #{srchPopAddInsttCode}
+	    </if>
+         <if test="@MybatisUtils@isNotEmpty(srchPopAddTrgetInstt)">
+	    	AND IT.INSTT_GRAD = #{srchPopAddTrgetInstt}
+	    </if>
+	    
+	   <if test="@MybatisUtils@isNotEmpty(insttGradExclList) and @MybatisUtils@isNotEmpty(bsisInsttCodeExclList) and @MybatisUtils@isNotEmpty(fondExclList)">
+       AND IT.INSTT_CODE NOT IN ( SELECT  DISTINCT(INSTT_CODE) FROM TAP_IM_INSTT_MANAGE WHERE INSTT_GRAD  IN
+       <foreach collection="insttGradExclList" item="insttGradExclList" index="index" open="(" close=")" separator=",">
+       		#{insttGradExclList}
+       </foreach>
+       AND  BSIS_INSTT_CODE IN
+       <foreach collection="bsisInsttCodeExclList" item="bsisInsttCodeExclList" index="index" open="(" close=")" separator=",">
+       		#{bsisInsttCodeExclList}
+       </foreach>
+       AND  IT.FOND IN
+       <foreach collection="fondExclList" item="fondExclList" index="index" open="(" close=")" separator=",">
+       		#{fondExclList}
+       </foreach>
+       )
+       </if>
+	   ORDER BY   IT.INSTT_NM,IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</select>
+	
+	<select id="selectInsttCode" parameterType="map" resultType="egovMap">
+	SELECT UPPER_INSTT_CODE,
+  		   UPPER_INSTT_NM,
+  		   SYS_ID
+	FROM TAP_IM_INSTT_MANAGE IM,
+  		 TAP_SM_SYS_MANAGE SM
+	WHERE SYS_ID=#{sysId}
+  	AND SM.INSTT_CODE =IM.INSTT_CODE
+	</select>
+	
+	<select id="selectSysPopupCall" parameterType="map" resultType="egovMap">
+	SELECT SYS_POPUP_CALL
+	FROM TAP_SM_SYS_MANAGE
+	WHERE SYS_ID = #{sysId}	
+	</select>
+	
+	 <update id="updatePopupCall" parameterType="map" >
+    	UPDATE TAP_SM_SYS_MANAGE SET
+    		SYS_POPUP_CALL = #{sysPopupCall}    		
+    	WHERE
+    		SYS_ID = #{sysId}
+    </update>
+	
+</mapper> 

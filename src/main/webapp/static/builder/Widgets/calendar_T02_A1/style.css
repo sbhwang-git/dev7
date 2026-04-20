@@ -1,0 +1,130 @@
+/* Basic */
+.calendar_T02_A1 {
+
+  /* size */
+  --title-height: 1.3rem;
+  --gap: 1.1rem;
+
+  /* color */
+  --colorBackground: #d2edb3;
+  --colorText: #111;
+  --colorPoint: #008d1e;
+}
+.calendar_T02_A1 .title-group {display: flex; width: 100%; height: var(--title-height); font-size: 1.1rem; line-height: var(--title-height);}
+.calendar_T02_A1 .title-group * {line-height: inherit;}
+.calendar_T02_A1 .title-group h2 {flex: 1; color: #111; font-weight: 600; white-space: nowrap; overflow: hidden;}
+.calendar_T02_A1 .title-group .btn-more {color: #666; margin-left: 1rem; transition: 0.3s;}
+.calendar_T02_A1 .content-group {display: flex; flex-direction: column; align-items: flex-end; height: calc(100% - var(--title-height) - var(--gap)); margin-top: var(--gap); position: relative; z-index: 0;}
+.calendar_T02_A1 .content-group::before {content: ""; display: block; width: 100%; height: calc(100% - 0.8rem); border-radius: 1rem; border: 1px solid #ededed; background-color: #fff; position: absolute; left: 0; bottom: 0; z-index: -1;}
+.calendar_T02_A1 .month-group {display: flex; justify-content: center; align-items: center; width: 10.8em; height: 2.6em; border-radius: 1.3em 1.3em 0 1.3em; background-color: var(--colorBackground); font-size: 1rem; color: var(--colorText);}
+.calendar_T02_A1 .month-group button {transition: 0.3s;}
+.calendar_T02_A1 .month-group .month {margin: 0 1rem;}
+.calendar_T02_A1 .month-group .month strong {font-weight: 700;}
+.calendar_T02_A1 .content-wrap {flex: 1; display: flex; align-items: center; width: 100%; padding: 0 1.25rem;}
+.calendar_T02_A1 .content-wrap .content {width: 100%; height: 9em; font-size: 0.8rem; line-height: 1.8; letter-spacing: 0; overflow-y: auto;}
+.calendar_T02_A1 .content-wrap .content .content-item {display: flex; width: 100%; text-align: left;}
+.calendar_T02_A1 .content-wrap .content .content-item .date {flex-shrink: 0; width: 4rem; color: var(--colorPoint); font-weight: 700;}
+.calendar_T02_A1 .content-wrap .content .content-item .title {white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+
+/* Scroll */
+.calendar_T02_A1 .content-wrap .content.scroll {padding-right: 1.5rem;}
+
+/* No Data */
+.calendar_T02_A1 .content-wrap .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; font-size: var(--font-size-no-data); text-align: center;}
+
+/* Active */
+.calendar_T02_A1 .title-group .btn-more:hover,
+.calendar_T02_A1 .title-group .btn-more:focus-visible,
+.calendar_T02_A1 .month-group button:hover,
+.calendar_T02_A1 .month-group button:focus-visible {color: var(--colorPoint);}
+
+
+
+@media (min-width: 1281px) {
+
+  /* Basic */
+  .calendar_T02_A1 {
+
+    /* size */
+    --title-height: 1.8rem;
+    --gap: 0.6rem;
+  }
+  .calendar_T02_A1 .title-group {font-size: 1.5rem;}
+  .calendar_T02_A1 .title-group .btn-more {font-size: 1.1rem;}
+}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .calendar_T02_A1 {
+
+    /* size */
+    --gap: 0.5rem;
+  }
+  .calendar_T02_A1 .content-group::before {height: calc(100% - 1.35rem);}
+  .calendar_T02_A1 .month-group {height: 2.2em;}
+  .calendar_T02_A1 .content-wrap .content {height: 8.5em; line-height: 1.7;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .calendar_T02_A1 {
+
+    /* size */
+    --title-height: var(--mobile-height-title);
+  }
+  .calendar_T02_A1 .title-group {font-size: var(--mobile-font-size-title);}
+  .calendar_T02_A1 .content-group::before {border-top-right-radius: 0;}
+  .calendar_T02_A1 .month-group {font-size: var(--mobile-font-size-subTitle);}
+  .calendar_T02_A1 .content-wrap {padding: 0.75rem 1rem;}
+  .calendar_T02_A1 .content-wrap .content {height: 3.4em; font-size: var(--mobile-font-size-description);}
+
+  /* No Data */
+  .calendar_T02_A1 .content-wrap .no-data {font-size: var(--mobile-font-size-description);}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}
+
+
+
+/* Theme-05 - Basic */
+[theme="theme-05"] .calendar_T02_A1 .content-group::before {border-color: var(--colorBackground);}
+
+
+
+/* Theme-06 - Basic */
+[theme="theme-06"] .calendar_T02_A1 .month-group button {color: #facc15;}
+[theme="theme-06"] .calendar_T02_A1 .content-group::before {border-color: #facc15;}
+
+
+
+/* Theme-07 - Basic */
+[theme="theme-07"] .calendar_T02_A1 .month-group button {color: #facc15;}
+
+
+
+/* Theme-08 - Basic */
+[theme="theme-08"] .calendar_T02_A1 .month-group button {color: #87cfff;}

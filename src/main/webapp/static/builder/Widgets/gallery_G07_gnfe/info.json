@@ -1,0 +1,20 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "맞춤형",
+  "secondaryCategory": "gnfe",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "교육활동 갤러리"
+    },
+    {
+      "type": "form-list-gallery",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    }
+  ]
+}

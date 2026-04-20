@@ -1,0 +1,151 @@
+/* Animation */
+@keyframes progress {
+  0% {transform: scaleX(0);}
+  100% {transform: scaleX(1);}
+}
+
+/* Basic */
+.visual_G06 {height: 100%; position: relative; overflow: hidden; z-index: 0;
+
+  /* size */
+  --control-width: 23.55rem;
+  --control-height: 6.35rem;
+  --control-bg-width: 24.1rem;
+  --control-bg-height: 21.6rem;
+  --page-size: 1.6rem;
+  --bar-width: 4rem;
+  --bar-height: 3px;
+  --pause-size: 1.4rem;
+
+  /* color */
+  --colorPoint: #042299;
+  --pageColor: #fff;
+}
+.visual_G06 .slider-wrap {height: 100%;}
+.visual_G06 .slick-slider,
+.visual_G06 .slick-slider div {height: 100%;}
+.visual_G06 .slick-slide {font-size: 0; line-height: 0;}
+.visual_G06 .slick-slide div:has(> img) {display: inline-flex !important; justify-content: center; align-items: center; background-color: transparent;}
+.visual_G06 .slick-slide img {max-width: 100%; max-height: 100%; object-fit: contain;}
+
+.visual_G06 .control-group {display: flex; justify-content: center; align-items: flex-end; width: var(--control-width); height: calc(var(--control-height) + 5px); padding-bottom: 1.25rem; position: absolute; left: 50%; bottom: 0; transform: translateX(-60%); overflow: hidden; z-index: 0;}
+.visual_G06 .control-group::before {content: ""; display: block; width: var(--control-bg-width); height: var(--control-bg-height); background-color: #fff; border-radius: 50%; position: absolute; left: 50%; top: 5px; transform: translateX(-50%); z-index: -1; box-shadow: 5px -4px 3px rgba(0, 0, 0, 0.1);}
+.visual_G06 .control-group .page-wrap {display: flex; align-items: center; color: #000; gap: 0.75rem; margin-right: 1rem; font-size: 0.9rem; line-height: 1;}
+.visual_G06 .control-group .page-wrap .current {position: relative; width: var(--page-size); height: var(--page-size); font-size: 1.1rem; font-weight: 700; line-height: 1; color: var(--pageColor); display: inline-flex; align-items: center; justify-content: center;}
+.visual_G06 .control-group .page-wrap .current::before {position: absolute; content: ""; border-radius: 50%; z-index: -1; width: 100%; height: 100%; left: 0; top: 0; background-color: var(--colorPoint);}
+
+.visual_G06 .control-group .page-wrap .bar {width: var(--bar-width); height: var(--bar-height); background-color: #E2E2E2; border-radius: 3rem;}
+.visual_G06 .control-group .page-wrap .bar span {display: block; width: 100%; height: 100%; background-color: var(--colorPoint); transform: scaleX(0); transform-origin: left center; animation: none;}
+
+.visual_G06 .control-group .button-wrap {display: flex; align-items: center; column-gap: 0.15em; font-size: var(--pause-size);}
+.visual_G06 .control-group .button-wrap button {width: auto; height: var(--page-size); display: inline-flex; align-items: center; justify-content: center; transition: 0.3s;}
+.visual_G06 .control-group .button-wrap button.btn-pause-play {width: var(--pause-size); height: var(--pause-size); border-radius: 50%; background: #E6E6E6; color:#000; font-size: 0.85rem;}
+
+/* No Data */
+.visual_G06 .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%;  background-color: var(--color-no-data); font-size: var(--font-size-no-data); text-align: center;}
+
+/* Active */
+.visual_G06 .control-group .button-wrap button:hover,
+.visual_G06 .control-group .button-wrap button:focus {color: var(--colorPoint);}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .visual_G06 {height: calc((100vw - (var(--container-gap) / 3 * 4)) / 100 * 44.286) !important;
+
+    /* size */
+    --control-width: 15.85rem;
+    --control-height: 4.5rem;
+    --control-bg-width: 16.5rem;
+    --control-bg-height: 14.85rem;
+    --page-size: 1.1rem;
+    --bar-width: 2.75rem;
+    --bar-height: 2px;
+    --pause-size: 1.1rem;
+  }
+  .visual_G06 .control-group {padding-bottom: 1rem;} 
+  .visual_G06 .control-group .page-wrap {gap: 0.5rem; margin-right: 0.75rem; font-size: 0.7rem;}
+  .visual_G06 .control-group .page-wrap .current {font-size: 0.75rem;}
+  .visual_G06 .control-group .button-wrap button.btn-pause-play {font-size: 0.8rem;}
+}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .visual_G06 {height: calc((100vw - var(--container-gap)) / 100 * 44.286) !important;
+
+    /* size */
+    --control-width: 12rem;
+    --control-height: 3rem;
+    --control-bg-width: 12.5rem;
+    --control-bg-height: 11.25rem;
+    --page-size: 0.85rem;
+    --bar-width: 2rem;
+    --pause-size: 0.85rem;
+  }
+  .visual_G06 .control-group {padding-bottom: 0.75rem;} 
+  .visual_G06 .control-group .page-wrap {gap: 0.25rem; margin-right: 0.5rem; font-size: 0.6rem;}
+  .visual_G06 .control-group .page-wrap .current {font-size: 0.6rem;}
+  .visual_G06 .control-group .button-wrap button.btn-pause-play {font-size: 0.6rem;}
+}
+
+
+
+@media (max-width: 580px) {
+
+  /* Basic */
+  .visual_G06 {
+
+    /* size */
+    --control-width: 9.75rem;
+    --control-height: 2.5rem;
+    --control-bg-width: 10.25rem;
+    --control-bg-height: 9.375rem;
+    --page-size: 0.75rem;
+    --bar-width: 1.75rem;
+    --pause-size: 0.75rem;
+  }
+  .visual_G06 .control-group {padding-bottom: 0.5rem;} 
+  .visual_G06 .control-group .page-wrap {margin-right: 0.35rem; font-size: 0.5rem;}
+  .visual_G06 .control-group .page-wrap .current {font-size: 0.5rem;}
+  .visual_G06 .control-group .button-wrap button.btn-pause-play {font-size: 0.5rem;}
+}
+
+
+
+@media (max-width: 480px) {
+
+  /* Basic */
+  .visual_G06 {
+
+    /* size */
+    --control-width: 7.9rem;
+    --control-height: 2.2rem;
+    --control-bg-width: 8.25rem;
+    --control-bg-height: 7.4rem;
+    --page-size: 0.6rem;
+    --bar-width: 1.2rem;
+    --pause-size: 0.6rem;
+  }
+  .visual_G06 .control-group .page-wrap {margin-right: 0.25rem; font-size: 0.4rem;}
+  .visual_G06 .control-group .page-wrap .current {font-size: 0.4rem;}
+  .visual_G06 .control-group .button-wrap button.btn-pause-play {font-size: 0.4rem;}
+}
+
+
+
+@media (max-width: 380px) {
+
+  /* Basic */
+  .visual_G06 {
+
+    /* size */
+    --control-width: 7.3rem;
+    --control-height: 1.8rem;
+  }
+  .visual_G06 .control-group {padding-bottom: 0.35rem;} 
+}

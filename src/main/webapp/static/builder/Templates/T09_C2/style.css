@@ -1,0 +1,54 @@
+/* VAR */
+:root {
+
+  /* color : 아래 5개만 사용합니다. 그 이상 넘어갈 경우 디자이너에게 수정 요청해주세요. */
+  --colorUtilBackground: #5C5C5C;
+  --colorUtilText: #fff;
+  --colorMenuBackground: #fff;
+  --colorMenuText: #111;
+  --colorMenuTextActive: #736AEA;
+}
+
+
+
+/* header */
+header.forTemplate .header-top-search {display: flex; gap: 0.5rem; height: 2.5rem;}
+header.forTemplate .header-top-search .insert-group {width: 14.15rem; height: 100%; border-radius: 1.25rem; border: 3px solid #cdd1d5; background-color: #fff;}
+header.forTemplate .header-top-search .insert-group select {width: 4rem; border-radius: 1.25rem 0 0 1.25rem;}
+header.forTemplate .header-top-search .insert-group input {width: calc(100% - 4rem); border-radius: 0 1.25rem 1.25rem 0;}
+header.forTemplate .header-top-search button {width: 2.5rem; height: 100%; border-radius: 50%; background-color: var(--colorMenuTextActive); font-size: 1rem; color: var(--colorUtilText);}
+header.forTemplate .header-top-util button {border-radius: 0.25rem; background-color: var(--colorUtilBackground); color: var(--colorUtilText);}
+header.forTemplate .header-bottom-menu .depth-01 > li > a {transition: 0.3s;}
+header.forTemplate .header-bottom-menu .depth-01 > li > a span {position: relative; z-index: 0;}
+header.forTemplate .header-bottom-menu .depth-01 > li > a span::before {content: ""; display: block; width: 0; height: 0.45rem; border-radius: 0.225rem; background-color: var(--colorMenuTextActive); position: absolute; right: -0.1rem; bottom: 0; z-index: -1; opacity: 0; transition: 0.3s;}
+/* header : active */
+header.forTemplate .header-bottom-menu .depth-01 > li.on > a,
+header.forTemplate .header-bottom-menu .depth-01 > li.active > a {color: var(--colorMenuTextActive);}
+header.forTemplate .header-bottom-menu .depth-01 > li.on > a,
+header.forTemplate .header-bottom-menu .depth-01 > li.active > a span::before {width: calc(100% + 0.2rem); right: unset; left: -0.1rem; opacity: 0.2;}
+
+
+
+/* section */
+#section01,
+#section02 {position: relative;}
+#section01::before {content: ''; display: block; width: 100%; height: 30rem; background-color: #E2F9FF; position: absolute; top: calc(var(--container-gap) * -1); right: calc(60.6% - var(--container-gap)); z-index: -1;}
+#section02::before {content: ''; display: block; width: 300%; height: 29.1rem; background-color: #F4F7FE; position: absolute; top: 3rem; left: 50%; transform: translateX(-50%); z-index: -1;}
+
+@media (max-width: 1280px) {
+  
+  /* section */
+  #section01::before {display: none;}
+  #section02::before {height: 23.5rem; top: unset; bottom: -0.75rem;}
+
+  /* header */
+  header.forTemplate .header-util .btn-menu {background-color: var(--colorUtilBackground); color: var(--colorUtilText);}
+}
+
+@media (max-width: 768px) {
+  
+  /* section */
+  #section02::before {display: none;}
+  #section02 [data-gjs-type="column-wrap"] {position: relative;}
+  #section02 [data-gjs-type="column-wrap"]::before {content: ""; display: block; width: 100vw; height: calc(100% + var(--container-gap)); background-color: #e6f4f2; position: absolute; left: calc(50% - 50vw); top: calc(var(--container-gap) * -0.5); z-index: -1;}
+}

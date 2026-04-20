@@ -1,0 +1,91 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "비비드 핑크",
+          "labelColor": "rgba(226, 8, 99, 1)",
+          "colors": {
+            "colorActive": "rgba(226, 8, 99, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "에메랄드 그린",
+          "labelColor": "rgba(7, 146, 67, 1)",
+          "colors": {
+            "colorActive": "rgba(7, 146, 67, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "스카이 스틸",
+          "labelColor": "rgba(85, 134, 180, 1)",
+          "colors": {
+            "colorActive": "rgba(85, 134, 180, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "브릴리언트 블루",
+          "labelColor": "rgba(33, 113, 232, 1)",
+          "colors": {
+            "colorActive": "rgba(33, 113, 232, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "인디고 블루",
+          "labelColor": "rgba(96, 103, 235, 1)",
+          "colors": {
+            "colorActive": "rgba(96, 103, 235, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "다크 브라운",
+          "labelColor": "rgba(92, 64, 51, 1)",
+          "colors": {
+            "colorActive": "rgba(92, 64, 51, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "딥 민트",
+          "labelColor": "rgba(0, 160, 86, 1)",
+          "colors": {
+            "colorActive": "rgba(0, 160, 86, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "미드나이트 네이비",
+          "labelColor": "rgba(26, 62, 129, 1)",
+          "colors": {
+            "colorActive": "rgba(26, 62, 129, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 6
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "활성화 색상"
+    }
+  ]
+}

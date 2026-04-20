@@ -1,0 +1,130 @@
+/* Animation */
+@keyframes progress {
+  0% {transform: scaleX(0);}
+  100% {transform: scaleX(1);}
+}
+
+/* Basic */
+.visual_G01 {height: 100%; border-top-left-radius: var(--radius-big); border-top-right-radius: var(--radius-big); border-bottom-right-radius: var(--radius-big); border-bottom-left-radius: var(--radius-big); position: relative; overflow: hidden; z-index: 0;
+
+  /* size */
+  --control-width: 16.5rem;
+  --contorl-height: 3.5rem;
+  --radius-big: 2rem;
+  --radius-small: 1.75rem;
+
+  /* color */
+  --colorBackground: #f4f5f9;
+  --colorBar: #1187f5;
+}
+.visual_G01 .slider-wrap {height: 100%;}
+.visual_G01 .slick-slider,
+.visual_G01 .slick-slider div {height: 100%;}
+.visual_G01 .slick-slide {font-size: 0; line-height: 0;}
+.visual_G01 .slick-slide div:has(> img) {display: inline-flex !important; justify-content: center; align-items: center; background-color: var(--colorBackground);}
+.visual_G01 .slick-slide img {max-width: 100%; max-height: 100%; object-fit: contain;}
+.visual_G01 .control-group {display: flex; justify-content: center; align-items: center; column-gap: 2em; font-size: 0.75rem; position: absolute; left: 7em; bottom: 4em;}
+.visual_G01 .control-group .page-wrap {display: flex; align-items: center; column-gap: 1em; color: #111;}
+.visual_G01 .control-group .page-wrap .page{ display: flex; align-items: start; margin-top: 1em;}
+.visual_G01 .control-group .page-wrap .current{ min-width: 1.4em; font-size: 3em; font-weight: 700; line-height: 1;}
+.visual_G01 .control-group .page-wrap .total{ white-space: nowrap; line-height:1; font-size: 2em; font-weight: 600;}
+.visual_G01 .control-group .page-wrap .total:before{ content:"/"; display: inline-block; margin:0 0.5em 0 0.3em; font-weight: 200;}
+.visual_G01 .control-group .page-wrap .bar {width: 9.5em; height: 2px; background-color: rgba(255,255,255,0.6);}
+.visual_G01 .control-group .page-wrap .bar span {display: block; width: 100%; height: 100%; background-color: #fff; transform: scaleX(0); transform-origin: left center; animation: none;}
+.visual_G01 .control-group .button-wrap {display: flex; align-items: center; column-gap: 0.5em; font-size: 1.67em;}
+.visual_G01 .control-group .button-wrap button {transition: 0.3s;}
+.visual_G01 .control-group .button-wrap button.btn-pause-play { width:2.6em; height:2.6em; border-radius:50%; background:#1d1d1d; color:#fff; display: flex; align-items: center; justify-content: center; font-size: 0.72em;}
+
+/* width 최적화 */
+.visual_G01.w-75 .control-group { left: 5em;}
+.visual_G01.w-50 .control-group { left: 5em; font-size: 0.6rem;}
+.visual_G01.w-50 .control-group .page-wrap .bar{ width: 6em;}
+
+/* No Data */
+.visual_G01 .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; border-top-left-radius: var(--radius-big); border-top-right-radius: var(--radius-big); border-bottom-right-radius: var(--radius-big); border-bottom-left-radius: var(--radius-big); background-color: var(--color-no-data); box-shadow: 0.25rem 0.25rem 0.5rem rgba(0, 77, 178, 0.15); overflow: hidden;}
+
+/* Active */
+.visual_G01 .control-group .button-wrap button:hover,
+.visual_G01 .control-group .button-wrap button:focus-visible {color: var(--colorBar);}
+
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .visual_G01 {height: calc((100vw - (var(--container-gap) / 3 * 4)) / 100 * 44.286) !important;
+
+    /* size */
+    --control-width: 16.375rem;
+    --contorl-height: 2.875rem;
+    --radius-big: 1.5rem;
+    --radius-small: 1rem;
+  }
+
+  .visual_G01 .control-group{ font-size: 0.58rem;}
+}
+
+
+
+@media (max-width: 1024px) {
+
+  .visual_G01 .control-group{ font-size: 0.5rem !important;}
+  .visual_G01 .control-group .page-wrap .page{ margin-top:1.2em;}
+}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .visual_G01 {height: calc((100vw - var(--container-gap)) / 100 * 44.286) !important;
+
+    /* size */
+    --control-width: 10rem;
+    --contorl-height: 2rem;
+    --radius-big: 1rem;
+    --radius-small: 0.75rem;
+  }
+  
+  .visual_G01 .control-group {height: var(--contorl-height); column-gap: 1.5em; left: 5em !important; font-size: 0.5rem !important;}
+  .visual_G01 .control-group .page-wrap .page{ margin-top:0.7em;}
+  .visual_G01 .control-group .page-wrap .current{ font-size: 2.7em;}
+  .visual_G01 .control-group .page-wrap .total{ font-size: 1.8em; line-height:2;}
+  .visual_G01 .control-group .page-wrap .total::before{ margin-left:0.1em;}
+  .visual_G01 .control-group .page-wrap .bar {width: 5em !important;}
+  .visual_G01 .control-group .button-wrap {font-size: 1.5em;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {
+  
+  .visual_G01 .control-group{ left:3em !important; bottom:2em;}
+  .visual_G01 .control-group .page-wrap .current{ font-size: 2.4em;}
+  .visual_G01 .control-group .page-wrap .total{ line-height:1.2;}
+  .visual_G01 .control-group .page-wrap .bar {width: 4em !important;}
+}
+
+
+
+@media (max-width: 480px) {
+
+
+  .visual_G01 .control-group {font-size: 0.45rem !important; bottom:1em;}
+  .visual_G01 .control-group .page-wrap .current{ font-size: 2em;}
+  .visual_G01 .control-group .page-wrap .bar{ display: none;}
+}
+
+
+
+@media (max-width: 380px) {
+
+  .visual_G01 .control-group {font-size: 0.3rem !important; }
+  .visual_G01 .control-group .button-wrap{ font-size: 0.7rem;}
+  .visual_G01 .control-group .button-wrap button.btn-pause-play{ width:2em; height:2em;}
+}

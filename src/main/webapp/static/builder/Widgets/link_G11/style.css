@@ -1,0 +1,140 @@
+/* Basic */
+.link_G11 {
+
+  /* size */
+  --title-height: 1.65rem;
+  --btw-title-content: 1rem;
+  --content-item-gap: 1.8rem;
+  --content-item-radius: 1rem;
+  --content-item-icon-size: 3.75rem;
+
+  /* color */
+  --colorItemBorder: #edb39d;
+  --colorItemActive: #ff9b74;
+  --colorControlActiveBackground: #ffe7df;
+  --colorControlActiveText: #222;
+}
+.link_G11 .title-group {display: flex; justify-content: space-between; align-items: center;}
+.link_G11 .title-group h2 {display: inline-flex; gap: 0.6rem; line-height: var(--title-height); font-size: 1.5rem; white-space: nowrap; overflow: hidden;}
+.link_G11 .title-group h2 strong {color: #111; font-weight: 700;}
+.link_G11 .title-group h2 span {font-size: 0.6em; color: #888; letter-spacing: 0;}
+.link_G11 .title-group .control-group {display: flex; gap: 0.35rem; margin-left: 1rem;}
+.link_G11 .title-group .control-group button {display: flex; justify-content: center; align-items: center; width: var(--title-height); height: var(--title-height); border-radius: 50%; border: 1px solid #d5d5d5; background-color: #fff; font-size: 0.875rem; color: #666; transition: 0.3s;}
+.link_G11 .content-wrap {margin-top: var(--btw-title-content); overflow: hidden;}
+.link_G11 .content-wrap .link-wrap {display: flex; flex-direction: column; align-items: center; width: 100%;}
+.link_G11 .content-wrap .link-wrap .img {display: flex; justify-content: center; align-items: center; width: 100%; height: 7.2rem; position: relative; transition: 0.3s;}
+.link_G11 .content-wrap .link-wrap .img::before {content: ""; display: block; width: 100%; height: 100%; border-radius: var(--content-item-radius); border: 1px solid var(--colorItemBorder); background-color: #fff; position: absolute; left: 0; top: 0; z-index: -1; transition: 0.3s;}
+.link_G11 .content-wrap .link-wrap .img::after {content: "\ea70"; display: flex; justify-content: center; align-items: center; width: 2rem; height: 2rem; border-radius: 50%; border: 3px solid var(--colorItemActive); background-color: #fff; box-shadow: 0 0 2px rgba(141, 141, 141, 0.4); font-family: 'remixicon'; font-size: 0.9rem; position: absolute; right: 0; top: 0; transform: scale(0); opacity: 0; transition: 0.3s;}
+.link_G11 .content-wrap .link-wrap .img img {width: var(--content-item-icon-size); max-height: 55%; height: var(--content-item-icon-size); object-fit: contain;}
+.link_G11 .content-wrap .link-wrap .txt {max-height: 2.52em; font-size: 0.9rem; color: #222; font-weight: 500; text-align: center; line-height: 1.26; margin-top: 0.89em; overflow: hidden;}
+.link_G11 .content-wrap .link-wrap[target="_blank"] .txt span::after {content: "\ecaf"; font-family: 'remixicon'; color: #595656; margin-left: 0.3rem;}
+.link_G11 .content-wrap ul {display: flex; gap: var(--content-item-gap);}
+.link_G11 .content-wrap ul li {width: calc((100% - (var(--content-item-gap) * 7)) / 8);}
+
+/* Swiper */
+.link_G11 .content-wrap .swiper {margin: 0 calc(var(--content-item-gap) * -0.5);}
+.link_G11 .content-wrap .swiper .swiper-slide {padding: 0 calc(var(--content-item-gap) * 0.5);}
+
+/* No Data */
+.link_G11 .content-wrap:has(.no-data) {height: calc(100% - var(--title-height) - var(--btw-title-content));}
+.link_G11 .content-wrap:has(.no-data) .no-data {display: flex; justify-content: center; align-items: center; height: 100%; border-radius: var(--content-item-radius); background-color: var(--color-no-data); font-size: var(--font-size-no-data); text-align: center;}
+
+/* Active */
+.link_G11 .title-group .control-group button:hover,
+.link_G11 .title-group .control-group button:focus-visible {border-color: var(--colorItemBorder); background-color: var(--colorControlActiveBackground); color: var(--colorControlActiveText);}
+.link_G11 .content-wrap .link-wrap:hover .img::before,
+.link_G11 .content-wrap .link-wrap:focus-visible .img::before {border-top-right-radius: 3.3rem; border: 3px solid var(--colorItemActive);}
+.link_G11 .content-wrap .link-wrap:hover .img::after,
+.link_G11 .content-wrap .link-wrap:focus-visible .img::after {transform: scale(1); opacity: 1;}
+
+
+
+@media (min-width: 1480px) {
+
+  /* Responsive */
+  .link_G11.w-25 .title-group h2 span {display: none;}
+}
+
+
+
+@media (max-width: 1479px) and (min-width: 1281px) {
+
+  /* Responsive */
+  .link_G11.w-25 .title-group h2 span,
+  .link_G11.w-33 .title-group h2 span {display: none;}
+}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .link_G11 {
+
+    /* size */
+    --content-item-gap: 1.5rem;
+    --content-item-radius: 0.9rem;
+    --content-item-icon-size: 3.5rem;
+  }
+  .link_G11 .title-group h2 {font-size: 1.3rem;}
+  .link_G11 .title-group h2 span {font-size: 0.62em;}
+  .link_G11 .content-wrap .link-wrap .img {height: 7rem;}
+  .link_G11 .content-wrap .link-wrap .img::after {width: 1.9rem; height: 1.9rem;}
+  .link_G11 .content-wrap .link-wrap .img img {max-width: 52.5%;}
+  .link_G11 .content-wrap .link-wrap .txt {max-height: 2.32em; font-size: 0.85rem; line-height: 1.16; margin-top: 0.59em;}
+
+  /* Active */
+  .link_G11 .content-wrap .link-wrap:hover .img::before,
+  .link_G11 .content-wrap .link-wrap:focus-visible .img::before {border-top-right-radius: 2.9rem;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .link_G11 {
+
+    /* size */
+    --title-height: 1.4rem;
+    --btw-title-content: 0.75rem;
+    --content-item-gap: 1rem;
+    --content-item-radius: 0.6rem;
+    --content-item-icon-size: 2.5rem;
+  }
+  .link_G11 .title-group h2 {font-size: 1rem;}
+  .link_G11 .title-group h2 span {display: none;}
+  .link_G11 .title-group .control-group {gap: 0.25rem;}
+  .link_G11 .title-group .control-group button {font-size: 0.8rem;}
+  .link_G11 .content-wrap .link-wrap .img {height: 5.15rem;}
+  .link_G11 .content-wrap .link-wrap .img::after {width: 1.5rem; height: 1.5rem; font-size: 0.7rem;}
+  .link_G11 .content-wrap .link-wrap .img img {max-width: 45%;}
+  .link_G11 .content-wrap .link-wrap .txt {font-size: 0.75rem; margin-top: 0.5rem;}
+
+  /* No Data */
+  .link_G11 .content-wrap:has(.no-data) .no-data {height: 7.4rem;}
+
+  /* Active */
+  .link_G11 .content-wrap .link-wrap:hover .img::before,
+  .link_G11 .content-wrap .link-wrap:focus-visible .img::before {border-top-right-radius: 2.3rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

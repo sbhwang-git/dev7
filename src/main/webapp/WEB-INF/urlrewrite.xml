@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+  
+<urlrewrite use-query-string="true">
+
+   <rule>  
+      <from>^/([\-_0-9a-zA-Z]+)/?$</from>  
+      <to type="redirect">/$1/main.do</to>
+   </rule>
+   
+</urlrewrite>

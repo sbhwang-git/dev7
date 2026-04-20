@@ -1,0 +1,130 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "코랄 레드",
+          "labelColor": "rgba(244, 91, 105, 1)",
+          "colors": {
+            "colorDefaultBackground": "rgba(149, 161, 174, 1)",
+            "colorDefaultText": "rgba(255, 255, 255, 1)",
+            "colorActiveBackground": "rgba(244, 91, 105, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "브릴리언트 블루",
+          "labelColor": "rgba(0, 129, 221, 1)",
+          "colors": {
+            "colorDefaultBackground": "rgba(223, 231, 239, 1)",
+            "colorDefaultText": "rgba(85, 85, 85, 1)",
+            "colorActiveBackground": "rgba(0, 129, 221, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "티파니 그린",
+          "labelColor": "rgba(3, 166, 137, 1)",
+          "colors": {
+            "colorDefaultBackground": "rgba(241, 242, 174, 1)",
+            "colorDefaultText": "rgba(85, 85, 85, 1)",
+            "colorActiveBackground": "rgba(3, 166, 137, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "다크 청록",
+          "labelColor": "rgba(0, 116, 142, 1)",
+          "colors": {
+            "colorDefaultBackground": "rgba(255, 255, 255, 1)",
+            "colorDefaultText": "rgba(85, 85, 85, 1)",
+            "colorActiveBackground": "rgba(0, 116, 142, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "비비드 오렌지",
+          "labelColor": "rgba(255, 127, 80, 1)",
+          "colors": {
+            "colorDefaultBackground": "rgba(255, 236, 192, 1)",
+            "colorDefaultText": "rgba(85, 85, 85, 1)",
+            "colorActiveBackground": "rgba(255, 127, 80, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "딥 블루",
+          "labelColor": "rgba(6, 120, 197, 1)",
+          "colors": {
+            "colorDefaultBackground": "rgba(206, 233, 247, 1)",
+            "colorDefaultText": "rgba(85, 85, 85, 1)",
+            "colorActiveBackground": "rgba(6, 120, 197, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "네이비 블루",
+          "labelColor": "rgba(50, 108, 196, 1)",
+          "colors": {
+            "colorDefaultBackground": "rgba(238, 238, 238, 1)",
+            "colorDefaultText": "rgba(85, 85, 85, 1)",
+            "colorActiveBackground": "rgba(50, 108, 196, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(40, 141, 243, 1)",
+          "colors": {
+            "colorDefaultBackground": "rgba(234, 245, 255, 1)",
+            "colorDefaultText": "rgba(85, 85, 85, 1)",
+            "colorActiveBackground": "rgba(40, 141, 243, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 4
+    },
+    {
+      "type": "color",
+      "name": "colorDefaultBackground",
+      "label": "기본 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorDefaultText",
+      "label": "기본 텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveBackground",
+      "label": "활성화 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveText",
+      "label": "활성화 텍스트 색상"
+    }
+  ]
+}

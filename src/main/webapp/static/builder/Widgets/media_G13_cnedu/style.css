@@ -1,0 +1,48 @@
+/* Basic */
+.media_G13_cnedu {
+
+  /* size */
+  --title-font-size: 1.2rem;
+  --btw-title-content: 0.7rem;
+}
+.media_G13_cnedu h2 {max-height: 1.5em; font-size: var(--title-font-size); color: #000; font-weight: 700; line-height: 1.5; overflow: hidden;}
+.media_G13_cnedu .video-wrap {display: flex; justify-content: center; align-items: center; height: calc(100% - (var(--title-font-size) * 1.5) - var(--btw-title-content)); border-radius: 2rem; background-color: var(--color-no-data); margin-top: var(--btw-title-content); overflow: hidden;}
+.media_G13_cnedu .video-wrap video {width: 100%; height: 100%; object-fit: fill;}
+
+
+
+@media (max-width: 1280px) {}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .media_G13_cnedu {
+
+    /* size */
+    --title-font-size: 1rem;
+    --btw-title-content: 0.5rem;
+  }
+  .media_G13_cnedu .video-wrap {max-height: 10rem; border-radius: 1rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

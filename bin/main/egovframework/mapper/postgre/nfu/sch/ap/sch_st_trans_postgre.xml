@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_st_trans">
+    
+	<!-- 번역통계등록 -->
+	<insert id="insertTransInfo" parameterType="map">
+		INSERT INTO TAP_ST_TRANSLATE_STATS ( 
+			TRANS_SN,
+			SYS_ID,
+			TRANS_DT,
+			TRANS_TY 
+		)VALUES(
+			nextval('TRANSLATE_SEQ'),
+			#{sysId},
+			CURRENT_TIMESTAMP,
+			#{transTy}
+		)		
+	</insert>	
+	
+<!-- 	연도별 번역통계리스트 -->
+	<select id="selectTransList" parameterType="map" resultType="egovMap">
+		SELECT 
+			TRANS_TY,
+			COUNT(CASE WHEN TO_CHAR(TRANS_DT, 'FMMM') = '1' THEN 1 END) AS M1,
+			COUNT(CASE WHEN TO_CHAR(TRANS_DT, 'FMMM') = '2' THEN 1 END) AS M2,
+			COUNT(CASE WHEN TO_CHAR(TRANS_DT, 'FMMM') = '3' THEN 1 END) AS M3,
+			COUNT(CASE WHEN TO_CHAR(TRANS_DT, 'FMMM') = '4' THEN 1 END) AS M4,
+			COUNT(CASE WHEN TO_CHAR(TRANS_DT, 'FMMM') = '5' THEN 1 END) AS M5,
+			COUNT(CASE WHEN TO_CHAR(TRANS_DT, 'FMMM') = '6' THEN 1 END) AS M6,
+			COUNT(CASE WHEN TO_CHAR(TRANS_DT, 'FMMM') = '7' THEN 1 END) AS M7,
+			COUNT(CASE WHEN TO_CHAR(TRANS_DT, 'FMMM') = '8' THEN 1 END) AS M8,
+			COUNT(CASE WHEN TO_CHAR(TRANS_DT, 'FMMM') = '9' THEN 1 END) AS M9,
+			COUNT(CASE WHEN TO_CHAR(TRANS_DT, 'FMMM') = '10' THEN 1 END) AS M10,
+			COUNT(CASE WHEN TO_CHAR(TRANS_DT, 'FMMM') = '11' THEN 1 END) AS M11,
+			COUNT(CASE WHEN TO_CHAR(TRANS_DT, 'FMMM') = '12' THEN 1 END) AS M12
+		FROM 
+			TAP_ST_TRANSLATE_STATS
+		WHERE 
+			TO_CHAR(TRANS_DT , 'YYYY') = #{transYy} 
+		GROUP BY 
+		    TRANS_TY
+	</select>
+	
+<!-- 	급별 -->
+	<select id="selectInsttGradTransList" parameterType="map" resultType="egovMap">
+		SELECT 
+		    INSTT_GRAD,
+		    COUNT(CASE WHEN A.TRANS_TY = '한국어' THEN 1 END) AS TY1,
+		    COUNT(CASE WHEN A.TRANS_TY = '영어' THEN 1 END) AS TY2,
+		    COUNT(CASE WHEN A.TRANS_TY = '베트남어' THEN 1 END) AS TY3,
+		    COUNT(CASE WHEN A.TRANS_TY = '중국어' THEN 1 END) AS TY4,
+		    COUNT(CASE WHEN A.TRANS_TY = '필리핀어' THEN 1 END) AS TY5,
+		    COUNT(CASE WHEN A.TRANS_TY = '일본어' THEN 1 END) AS TY6,
+		    COUNT(CASE WHEN A.TRANS_TY = '러시아어' THEN 1 END) AS TY7,
+		    COUNT(CASE WHEN A.TRANS_TY = '태국어' THEN 1 END) AS TY8,
+		    COUNT(CASE WHEN A.TRANS_TY = '몽골어' THEN 1 END) AS TY9,
+		    CASE 
+		        WHEN INSTT_GRAD = 'kndrgr' THEN 1 
+		        WHEN INSTT_GRAD = 'elesch' THEN 2
+		        WHEN INSTT_GRAD = 'mskul' THEN 3  
+		        WHEN INSTT_GRAD = 'hgschl' THEN 4 
+		        ELSE 5
+		    END AS SORT_ORDR 
+		FROM 
+		    TAP_ST_TRANSLATE_STATS A
+		    JOIN TAP_SM_SYS_MANAGE B ON A.SYS_ID = B.SYS_ID
+		    JOIN TAP_IM_INSTT_MANAGE C ON B.INSTT_CODE = C.INSTT_CODE
+		WHERE 
+		    TO_CHAR(TRANS_DT, 'YYYY') = #{transYy}
+		GROUP BY 
+		    INSTT_GRAD
+		ORDER BY 
+		    SORT_ORDR
+	</select>
+	
+	 <select id="selectTransStatsYearList" resultType="egovMap">
+	  SELECT TO_CHAR(TRANS_DT, 'YYYY') TRANS_YY 
+	    FROM TAP_ST_TRANSLATE_STATS
+		GROUP BY TO_CHAR(TRANS_DT, 'YYYY')
+		ORDER BY TO_CHAR(TRANS_DT, 'YYYY') DESC
+		
+    </select>
+    
+    <sql id="selectTransSysListSql">
+        SELECT
+            SYS_NM,
+            COUNT(CASE WHEN A.TRANS_TY = '한국어' THEN 1 END) AS TY1,
+            COUNT(CASE WHEN A.TRANS_TY = '영어' THEN 1 END) AS TY2,
+            COUNT(CASE WHEN A.TRANS_TY = '베트남어' THEN 1 END) AS TY3,
+            COUNT(CASE WHEN A.TRANS_TY = '중국어' THEN 1 END) AS TY4,
+            COUNT(CASE WHEN A.TRANS_TY = '필리핀어' THEN 1 END) AS TY5,
+            COUNT(CASE WHEN A.TRANS_TY = '일본어' THEN 1 END) AS TY6,
+            COUNT(CASE WHEN A.TRANS_TY = '러시아어' THEN 1 END) AS TY7,
+            COUNT(CASE WHEN A.TRANS_TY = '태국어' THEN 1 END) AS TY8,
+            COUNT(CASE WHEN A.TRANS_TY = '몽골어' THEN 1 END) AS TY9,
+            (
+             COALESCE(COUNT(CASE WHEN A.TRANS_TY = '한국어' THEN 1 END), 0) +
+             COALESCE(COUNT(CASE WHEN A.TRANS_TY = '영어' THEN 1 END), 0) +
+             COALESCE(COUNT(CASE WHEN A.TRANS_TY = '베트남어' THEN 1 END), 0) +
+             COALESCE(COUNT(CASE WHEN A.TRANS_TY = '중국어' THEN 1 END), 0) +
+             COALESCE(COUNT(CASE WHEN A.TRANS_TY = '필리핀어' THEN 1 END), 0) +
+             COALESCE(COUNT(CASE WHEN A.TRANS_TY = '일본어' THEN 1 END), 0) +
+             COALESCE(COUNT(CASE WHEN A.TRANS_TY = '러시아어' THEN 1 END), 0) +
+             COALESCE(COUNT(CASE WHEN A.TRANS_TY = '태국어' THEN 1 END), 0) +
+             COALESCE(COUNT(CASE WHEN A.TRANS_TY = '몽골어' THEN 1 END), 0)
+            ) AS TOTAL
+        FROM 
+            TAP_ST_TRANSLATE_STATS A
+            JOIN TAP_SM_SYS_MANAGE B ON A.SYS_ID = B.SYS_ID
+            JOIN TAP_IM_INSTT_MANAGE C ON B.INSTT_CODE = C.INSTT_CODE
+		WHERE TO_CHAR(TRANS_DT , 'YYYY') = #{transYy} 
+	<if test="@MybatisUtils@isNotEmpty(srchSysId)">
+		AND B.SYS_ID = #{srchSysId}
+	</if>
+        GROUP BY 
+            SYS_NM
+		ORDER BY TOTAL DESC, SYS_NM 
+    </sql>
+    
+    
+    
+    <!-- 사용자관리 시스템  리스트(페이징) -->
+    <select id="selectTransSysListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectTransSysListSql" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    
+</mapper>
+

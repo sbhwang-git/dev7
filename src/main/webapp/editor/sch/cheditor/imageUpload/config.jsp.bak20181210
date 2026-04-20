@@ -1,0 +1,5 @@
+<%
+String SAVE_DIR = "D:\\solution-workspace\\klic.nForU_v3_gneSchl\\src\\main\\webapp\\upload\\editor\\";
+String SAVE_URL = "http://localhost:8102/upload/editor/";
+%>
+

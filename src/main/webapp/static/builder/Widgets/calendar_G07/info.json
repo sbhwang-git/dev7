@@ -1,0 +1,26 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "color",
+      "name": "colorActiveBackground",
+      "label": "강조 배경 색상",
+      "default": "rgba(31, 129, 196, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveText",
+      "label": "강조 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorToday",
+      "label": "오늘 날짜 라인 색상",
+      "default": "rgba(255, 148, 91, 1)"
+    }
+  ]
+}

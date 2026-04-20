@@ -1,0 +1,1049 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_rm_reqst">
+
+	<resultMap id="clobMap" type="egovMap">
+        <result property="REQST_CN" column="REQST_CN" jdbcType="LONGVARCHAR" javaType="java.lang.String"/>
+    </resultMap>
+
+	<!-- 온라인 신청 리스트 -->
+	<sql id="selectReqstList">
+		SELECT 
+			   A.REQST_NO
+			  ,A.SYS_ID
+			  ,A.REQST_TY
+			  ,A.REQST_SJ
+			  ,A.REQST_CN
+			  ,A.REQST_CONFM_STTUS
+			  ,A.REQST_NMPR
+			  ,A.REQST_TRGET
+			  ,A.REQST_AUTHOR
+			  ,A.REQST_PD_USE_AT
+			  ,TO_CHAR(A.REQST_BGNDE::DATE, 'YYYY/MM/DD') AS REQST_BGNDE
+              ,TO_CHAR(A.REQST_ENDDE::DATE, 'YYYY/MM/DD') AS REQST_ENDDE
+              ,A.OPER_PD_USE_AT
+			  ,TO_CHAR(A.OPER_BGNDE::DATE, 'YYYY/MM/DD') AS OPER_BGNDE
+			  ,TO_CHAR(A.OPER_ENDDE::DATE, 'YYYY/MM/DD') AS OPER_ENDDE
+			  ,A.CREAT_ID
+			  ,A.CREAT_IP
+			  ,TO_CHAR(A.CREAT_DT::DATE, 'YYYY/MM/DD HH24:MI:SS') AS CREAT_DT
+			  ,A.USE_AT
+  			  ,A.ETC
+			  ,A.REQST_BGNDE_TIME  
+			  ,A.REQST_ENDDE_TIME
+			  ,A.OPER_BGNDE_TIME
+			  ,A.OPER_ENDDE_TIME
+              ,B.MBER_NM
+			  ,COALESCE((SELECT COUNT(1) FROM TAP_RM_REQST_NMPR WHERE REQST_NO = A.REQST_NO AND REQST_AT = 'Y' GROUP BY REQST_NO),'0') AS NOW_REQST_NMPR
+		  FROM 
+		   	   TAP_RM_REQST_MANAGE A, TAP_MM_MBER_MANAGE B
+		 WHERE 1 = 1
+           AND A.CREAT_ID = B.MBER_ID
+		   AND A.SYS_ID = #{sysId}
+		   AND A.USE_AT != 'D'
+		   <if test="@MybatisUtils@isNotEmpty(reqstGroupId)">  
+		   AND REQST_GROUP_ID = #{reqstGroupId}
+		   </if>
+		   <if test="@MybatisUtils@isEmpty(reqstGroupId)">  
+		   AND (REQST_GROUP_ID IS NULL OR REQST_GROUP_ID NOT IN (SELECT REQST_GROUP_ID FROM TAP_RM_REQST_GROUP WHERE SYS_ID =#{sysId} ))
+		   </if>
+		<if test="@MybatisUtils@isNotEmpty(srchTxt)">           
+           AND A.REQST_SJ LIKE '%'||#{srchTxt}||'%'
+		</if>          		   
+      ORDER BY A.CREAT_DT DESC      
+	</sql>
+	
+	<!-- 온라인 신청 리스트 -->
+	<select id="selectReqstList" parameterType="map" resultType="egovMap">
+		<include refid="selectReqstList" />
+	</select>	
+	
+	<!-- 온라인 신청 리스트 (페이징) -->
+    <select id="selectReqstListPaging" parameterType="map" resultType="egovMap">
+		SELECT PL.*
+		  FROM ( SELECT PO.* 
+		  		 	   ,ROW_NUMBER() OVER() AS RSN
+		  		 	   ,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+		           FROM ( <include refid="selectReqstList" /> ) PO ) PL
+		 WHERE 1 = 1 
+		 <![CDATA[ 
+		   AND RSN <= #{maxSn}
+		   AND RSN > #{minSn} 
+		 ]]>		
+    </select>
+    
+    <!-- 온라인 신청 리스트 (페이징 전체 카운트) -->
+    <select id="selectReqstListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		  FROM TAP_RM_REQST_MANAGE
+		 WHERE 1 = 1
+		   AND SYS_ID = #{sysId}	
+		<if test="@MybatisUtils@isNotEmpty(srchTxt)">           
+           AND REQST_SJ LIKE '%'||#{srchTxt}||'%'
+		</if>			   	  
+    </select>
+    
+	<!-- 온라인 신청 정보 -->
+	<select id="selectReqstInfo" parameterType="map" resultMap="clobMap">
+		SELECT 
+			   REQST_NO
+			  ,SYS_ID
+			  ,REQST_TY
+			  ,REQST_SJ
+			  ,REQST_CN
+			  ,REQST_CONFM_STTUS
+			  ,REQST_NMPR
+			  ,REQST_TRGET
+			  ,REQST_AUTHOR
+			  ,REQST_PD_USE_AT
+			  ,TO_CHAR(REQST_BGNDE::DATE, 'YYYY/MM/DD') AS REQST_BGNDE
+              ,TO_CHAR(REQST_ENDDE::DATE, 'YYYY/MM/DD') AS REQST_ENDDE
+              ,OPER_PD_USE_AT
+			  ,TO_CHAR(OPER_BGNDE::DATE, 'YYYY/MM/DD') AS OPER_BGNDE
+			  ,TO_CHAR(OPER_ENDDE::DATE, 'YYYY/MM/DD') AS OPER_ENDDE            
+			  ,CREAT_ID
+			  ,CREAT_IP
+			  ,TO_CHAR(CREAT_DT::DATE, 'YYYY/MM/DD HH24:MI:SS') AS CREAT_DT
+			  ,USE_AT
+			  ,ETC
+			  ,REQST_BGNDE_TIME  
+			  ,REQST_ENDDE_TIME
+			  ,OPER_BGNDE_TIME
+			  ,OPER_ENDDE_TIME
+			  ,CASE					   
+                 WHEN (TO_CHAR(CURRENT_TIMESTAMP, 'YYYYMMDDHH24:MI:SS') BETWEEN TO_CHAR(REQST_BGNDE::DATE, 'YYYYMMDD') || REQST_BGNDE_TIME AND TO_CHAR(REQST_ENDDE::DATE, 'YYYYMMDD') || REQST_ENDDE_TIME)
+                   OR (REQST_BGNDE IS NULL AND REQST_ENDDE IS NULL)
+			     THEN 'Y'
+			     ELSE 'N'
+			   END AS TIME_CHECK		
+			  ,REQST_GROUP_ID	    
+		  FROM 
+		       TAP_RM_REQST_MANAGE
+		 WHERE 1 = 1
+		   AND REQST_NO = #{reqstNo}::NUMERIC
+	</select>	    
+    
+	<!-- 온라인 신청 정보 등록 -->
+    <insert id="insertReqstInfo" parameterType="map">
+		<selectKey keyProperty="reqstNo" resultType="java.lang.Integer" order="BEFORE">
+			SELECT COALESCE(MAX(REQST_NO + 1), '1') FROM TAP_RM_REQST_MANAGE
+		</selectKey>      
+			INSERT INTO TAP_RM_REQST_MANAGE
+				(
+					 REQST_NO
+					,SYS_ID
+					,REQST_TY
+					,REQST_SJ
+					,REQST_CN
+					,REQST_CONFM_STTUS
+					,REQST_NMPR
+					,REQST_TRGET
+					,REQST_AUTHOR
+					,REQST_PD_USE_AT
+					,REQST_BGNDE
+					,REQST_ENDDE
+					,OPER_PD_USE_AT
+					,OPER_BGNDE
+					,OPER_ENDDE
+					,CREAT_ID
+					,CREAT_IP
+					,CREAT_DT
+					,USE_AT
+					,ETC
+					,REQST_BGNDE_TIME  
+					,REQST_ENDDE_TIME
+					,OPER_BGNDE_TIME
+					,OPER_ENDDE_TIME
+					,REQST_GROUP_ID
+				)
+			VALUES
+				(
+					 CAST(#{reqstNo} as numeric)
+					,#{sysId}
+					,#{reqstTy}
+					,#{reqstSj}
+					,#{reqstCn}
+					,#{reqstConfmSttus}
+					,#{reqstNmpr}::NUMERIC
+					,#{reqstTrget}
+					,#{reqstAuthor}
+					,#{reqstPdUseAt}
+					,TO_DATE(#{reqstBgnde},'YYYY/MM/DD')
+					,TO_DATE(#{reqstEndde},'YYYY/MM/DD')
+					,#{operPdUseAt}
+					,TO_DATE(#{operBgnde},'YYYY/MM/DD')
+					,TO_DATE(#{operEndde},'YYYY/MM/DD')
+					,#{creatId}
+					,#{creatIp}
+					,CURRENT_TIMESTAMP
+					,'Y'
+					,#{etc}
+					,#{reqstBgndeTime } 
+					,#{reqstEnddeTime}
+					,#{operBgndeTime}
+					,#{operEnddeTime}
+					,#{reqstGroupId}
+				)    	
+    </insert>
+    
+	<!-- 온라인 신청 정보 수정 -->
+	<update id="updateReqstInfo" parameterType="map">
+		UPDATE TAP_RM_REQST_MANAGE
+		   SET REQST_TY = #{reqstTy}
+			  ,REQST_SJ = #{reqstSj}
+			  ,REQST_CN = #{reqstCn}
+			  ,REQST_NMPR = #{reqstNmpr}::NUMERIC
+			  ,REQST_TRGET = #{reqstTrget}
+			  ,REQST_AUTHOR = #{reqstAuthor}
+			  ,REQST_PD_USE_AT = #{reqstPdUseAt}
+			  ,REQST_BGNDE = TO_DATE(#{reqstBgnde},'YYYY/MM/DD')
+			  ,REQST_ENDDE = TO_DATE(#{reqstEndde},'YYYY/MM/DD')
+              ,OPER_PD_USE_AT = #{operPdUseAt}
+			  ,OPER_BGNDE = TO_DATE(#{operBgnde},'YYYY/MM/DD')
+			  ,OPER_ENDDE = TO_DATE(#{operEndde},'YYYY/MM/DD')
+			  ,UPDT_ID = #{updtId}
+			  ,UPDT_IP = #{updtIp}
+			  ,UPDT_DE = CURRENT_TIMESTAMP
+			  ,USE_AT = #{useAt}
+			  ,ETC = #{etc}
+  			  ,REQST_BGNDE_TIME = #{reqstBgndeTime } 
+			  ,REQST_ENDDE_TIME = #{reqstEnddeTime} 
+			  ,OPER_BGNDE_TIME  = #{operBgndeTime}  
+			  ,OPER_ENDDE_TIME  = #{operEnddeTime}  
+			  ,REQST_GROUP_ID = #{selreqstGroupId}
+    	 WHERE REQST_NO = #{reqstNo}::NUMERIC
+    </update>
+    
+    <!-- 온라인 신청 정보 삭제 -->
+    <update id="deleteReqstInfo" parameterType="map">
+		UPDATE TAP_RM_REQST_MANAGE
+		   SET USE_AT = #{useAt}
+    	 WHERE
+    	 <choose>
+    	 	<when test="@MybatisUtils@isNotEmpty(reqstNoList)">
+    	 		REQST_NO IN 
+		    	 <foreach collection="reqstNoList" item="item" index="index" open="(" close=")" separator=",">
+					#{item}
+				</foreach>
+    	 	</when>
+    	 	<otherwise>
+    	 		REQST_NO = #{reqstNo}::NUMERIC
+    	 	</otherwise>
+    	 </choose> 
+    	 
+    </update>
+    
+    <!-- 온라인 신청 정보 삭제 -->
+    <update id="deleteGroupReqst" parameterType="map">
+		UPDATE TAP_RM_REQST_MANAGE
+		   SET USE_AT = 'D'
+    	 WHERE REQST_GROUP_ID =#{reqstGroupId}
+	 </update>
+     
+	<delete id="deleteGroupIem" parameterType="map">
+		DELETE FROM TAP_RM_REQST_GROUP 
+    	 WHERE REQST_GROUP_ID = #{reqstGroupId}
+	</delete>
+	
+	 
+    <!-- 온라인 신청 정보 승인/취소 -->
+    <update id="updateReqstConfmSttus" parameterType="map">
+		UPDATE TAP_RM_REQST_MANAGE
+		   SET REQST_CONFM_STTUS = #{reqstConfmSttus}
+    	 WHERE REQST_NO = CAST(#{reqstNo} as numeric)
+    </update>
+    
+    <!-- 홈페이지 온라인 신청 리스트 [회원] -->
+    <sql id="selectMberReqstList">
+		SELECT 
+		  	   A.REQST_NO
+			  ,A.SYS_ID
+			  ,A.REQST_TY
+			  ,A.REQST_SJ
+			  ,A.REQST_CN
+			  ,A.REQST_CONFM_STTUS
+			  ,A.REQST_NMPR
+			  ,A.REQST_TRGET
+			  ,A.REQST_AUTHOR
+			  ,A.REQST_PD_USE_AT
+			  ,TO_CHAR(A.REQST_BGNDE::DATE, 'YYYY/MM/DD') AS REQST_BGNDE
+		      ,TO_CHAR(A.REQST_ENDDE::DATE, 'YYYY/MM/DD') AS REQST_ENDDE
+		      ,A.OPER_PD_USE_AT
+			  ,TO_CHAR(A.OPER_BGNDE::DATE, 'YYYY/MM/DD') AS OPER_BGNDE
+			  ,TO_CHAR(A.OPER_ENDDE::DATE, 'YYYY/MM/DD') AS OPER_ENDDE
+			  ,A.CREAT_ID
+			  ,A.CREAT_IP
+			  ,TO_CHAR(A.CREAT_DT::DATE, 'YYYY/MM/DD HH24:MI:SS') AS CREAT_DT
+			  ,A.USE_AT
+			  ,A.ETC
+			  ,A.REQST_BGNDE_TIME  
+			  ,A.REQST_ENDDE_TIME
+			  ,A.OPER_BGNDE_TIME
+			  ,A.OPER_ENDDE_TIME
+		      ,B.NMPR_NO
+		      ,COALESCE((SELECT COUNT(1) FROM TAP_RM_REQST_NMPR WHERE REQST_NO = A.REQST_NO AND REQST_AT = 'Y' GROUP BY REQST_NO),0) AS NOW_REQST_NMPR
+			  ,CASE
+				WHEN A.REQST_PD_USE_AT = 'N' THEN 'Y'
+				WHEN CURRENT_TIMESTAMP <![CDATA[<]]> TO_TIMESTAMP(TO_CHAR(A.REQST_BGNDE, 'YYYYMMDD') || TO_CHAR((A.REQST_BGNDE_TIME || ':00')::TIME, 'HH24MISS'), 'YYYYMMDDHH24MISS') THEN 'H'			   
+         	     	WHEN (
+		         		CURRENT_TIMESTAMP BETWEEN TO_TIMESTAMP(TO_CHAR(A.REQST_BGNDE, 'YYYYMMDD') || TO_CHAR((A.REQST_BGNDE_TIME || ':00')::TIME, 'HH24MISS'), 'YYYYMMDDHH24MISS') AND
+		         	                              TO_TIMESTAMP(TO_CHAR(A.REQST_ENDDE, 'YYYYMMDD') || TO_CHAR((A.REQST_ENDDE_TIME || ':00')::TIME, 'HH24MISS'), 'YYYYMMDDHH24MISS')
+               		)
+		            OR (REQST_BGNDE IS NULL AND REQST_ENDDE IS NULL)
+			     THEN 'Y'
+			     ELSE 'N'
+			   END AS TIME_CHECK
+		  FROM 
+		  	   TAP_RM_REQST_MANAGE A
+		       LEFT JOIN ( 
+					SELECT NMPR_NO
+						  ,REQST_NO
+						  ,REQST_USID
+						  ,REQST_USIP
+						  ,REQST_DT
+						  ,REQST_AT
+					  FROM TAP_RM_REQST_NMPR 
+					 WHERE 1 = 1
+					   AND REQST_USID = #{reqstUsid}
+					   AND REQST_AT = 'Y' 
+		       ) B ON A.REQST_NO = B.REQST_NO
+		 WHERE A.SYS_ID = #{sysId}
+		   AND A.REQST_GROUP_ID = #{reqstGroupId}
+		<choose>
+			<when test="@MybatisUtils@isNotEmpty(reqstAll)">
+				AND A.USE_AT = #{reqstAll}
+		  		AND A.REQST_CONFM_STTUS = 'C'
+			</when>
+			<when test="@MybatisUtils@isNotEmpty(reqstMange)">
+				AND A.USE_AT != 'D'
+			</when>
+		</choose>	   		   
+	  ORDER BY A.CREAT_DT DESC
+    </sql>
+    
+    <!-- 홈페이지 온라인 신청 리스트 [회원] -->
+    <select id="selectMberReqstList" parameterType="map" resultType="egovMap">
+    	<include refid="selectMberReqstList" />
+    </select>  
+    
+	<!-- 홈페이지 온라인 신청 리스트 [회원] (페이징) -->
+    <select id="selectMberReqstListPaging" parameterType="map" resultType="egovMap">
+		SELECT PL.*
+		  FROM ( SELECT PO.* 
+		  		 	   ,ROW_NUMBER() OVER() AS RSN
+		  		 	   ,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+		           FROM ( <include refid="selectMberReqstList" /> ) PO ) PL
+		 WHERE 1 = 1 
+		 <![CDATA[ 
+		   AND RSN <= #{maxSn}
+		   AND RSN > #{minSn} 
+		 ]]>		
+    </select>
+    
+    <!-- 홈페이지 온라인 신청 리스트 [회원] (페이징 전체 카운트) -->
+    <select id="selectMberReqstListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		  FROM 
+		  	   TAP_RM_REQST_MANAGE A, 
+		       ( 
+					SELECT NMPR_NO
+						  ,REQST_NO
+						  ,REQST_USID
+						  ,REQST_USIP
+						  ,REQST_DT
+						  ,REQST_AT
+					  FROM TAP_RM_REQST_NMPR 
+					 WHERE 1 = 1
+					   AND REQST_USID = #{reqstUsid} 
+					   AND REQST_AT = 'Y' 
+		       ) B
+		 WHERE 1 = 1
+		   AND A.REQST_NO = B.REQST_NO(+)
+		   AND A.SYS_ID = #{sysId}
+		<if test="@MybatisUtils@isNotEmpty(useAt)">           
+           AND A.USE_AT = #{useAt}
+		</if>	 
+		   AND A.REQST_CONFM_STTUS = 'C'
+    </select>    
+    
+    <!-- 홈페이지 온라인 신청 리스트 [비회원] -->
+    <sql id="selectNmbrReqstList">
+		SELECT A.REQST_NO
+			  ,A.SYS_ID
+			  ,A.REQST_TY
+			  ,A.REQST_SJ
+			  ,A.REQST_CN
+			  ,A.REQST_CONFM_STTUS
+			  ,A.REQST_NMPR
+			  ,A.REQST_TRGET
+			  ,A.REQST_AUTHOR
+			  ,A.REQST_PD_USE_AT
+			  ,TO_CHAR(A.REQST_BGNDE, 'YYYY/MM/DD') AS REQST_BGNDE
+		      ,TO_CHAR(A.REQST_ENDDE, 'YYYY/MM/DD') AS REQST_ENDDE
+		      ,A.OPER_PD_USE_AT
+			  ,TO_CHAR(A.OPER_BGNDE, 'YYYY/MM/DD') AS OPER_BGNDE
+			  ,TO_CHAR(A.OPER_ENDDE, 'YYYY/MM/DD') AS OPER_ENDDE
+			  ,A.CREAT_ID
+			  ,A.CREAT_IP
+			  ,TO_CHAR(A.CREAT_DT, 'YYYY/MM/DD HH24:MI:SS') AS CREAT_DT
+			  ,A.USE_AT
+			  ,A.ETC
+			  ,A.REQST_BGNDE_TIME  
+			  ,A.REQST_ENDDE_TIME
+			  ,A.OPER_BGNDE_TIME
+			  ,A.OPER_ENDDE_TIME
+			  ,0 AS NMPR_NO
+			  ,CASE
+			  	WHEN EXISTS (SELECT 1 FROM TAP_RM_REQST_NMPR WHERE REQST_NO = A.REQST_NO AND REQST_AT = 'Y')
+			  		THEN (SELECT COUNT(1) FROM TAP_RM_REQST_NMPR WHERE REQST_NO = A.REQST_NO AND REQST_AT = 'Y' GROUP BY REQST_NO)
+			  	ELSE 0
+			   END AS NOW_REQST_NMPR
+			   ,CASE
+					WHEN (TO_CHAR(CURRENT_TIMESTAMP, 'YYYYMMDDHH24:MI:SS') <![CDATA[<]]> CONCAT(TO_CHAR(A.REQST_BGNDE, 'YYYYMMDD'), TO_CHAR(COALESCE(NULLIF(A.REQST_BGNDE_TIME, ''), '00:00')::TIME, 'HH24MISS'))) THEN 'H'
+					WHEN (TO_CHAR(CURRENT_TIMESTAMP, 'YYYYMMDDHH24:MI:SS') BETWEEN CONCAT(TO_CHAR(A.REQST_BGNDE, 'YYYYMMDD'), COALESCE(NULLIF(A.REQST_BGNDE_TIME, ''), '00:00')::TIME) AND
+						CONCAT(TO_CHAR(A.REQST_ENDDE, 'YYYYMMDD'), COALESCE(NULLIF(A.REQST_ENDDE_TIME, ''), '00:00')::TIME))
+						OR (A.REQST_BGNDE IS NULL AND A.REQST_ENDDE IS NULL) THEN 'Y'
+					ELSE 'N'
+				END AS TIME_CHECK
+			   <!-- ,CASE
+			   	WHEN A.OPER_PD_USE_AT IS NOT NULL THEN 
+				   (CASE
+				  	 WHEN (TO_CHAR(CURRENT_TIMESTAMP, 'YYYYMMDDHH24:MI:SS') <![CDATA[<]]> TO_CHAR(CONCAT(A.REQST_BGNDE, COALESCE(NULLIF(A.REQST_BGNDE_TIME, ''), '00:00')::TIME), 'YYYYMMDDHH24MISS') THEN 'H'					   
+			          WHEN TO_CHAR(CURRENT_TIMESTAMP, 'YYYYMMDDHH24MISS') BETWEEN 
+			             TO_CHAR(A.REQST_BGNDE + COALESCE(NULLIF(A.REQST_BGNDE_TIME, ''), '00:00')::TIME, 'YYYYMMDDHH24MISS') AND 
+			             TO_CHAR(A.REQST_ENDDE + COALESCE(NULLIF(A.REQST_ENDDE_TIME, ''), '00:00')::TIME, 'YYYYMMDDHH24MISS')
+			             OR (A.REQST_BGNDE IS NULL AND A.REQST_ENDDE IS NULL)
+				     THEN 'Y'
+				     ELSE 'N'
+				   END)
+				   ELSE ''
+				 END AS TIME_CHECK -->
+		  FROM TAP_RM_REQST_MANAGE A
+		 WHERE 1 = 1
+		   AND A.SYS_ID = #{sysId}
+		<if test="@MybatisUtils@isNotEmpty(reqstAll)">           
+           AND A.USE_AT = #{reqstAll}
+		</if>	 
+			<if test="@MybatisUtils@isNotEmpty(reqstGroupId)">
+		  	 AND A.REQST_GROUP_ID = #{reqstGroupId}
+		   </if> 
+		   AND A.REQST_CONFM_STTUS = 'C'
+	  ORDER BY A.CREAT_DT DESC 
+    </sql>    
+    
+	<!-- 홈페이지 온라인 신청 리스트 [비회원] -->
+	<select id="selectNmbrReqstList" parameterType="map" resultType="egovMap">
+		<include refid="selectNmbrReqstList" />
+	</select>	
+	
+	<!-- 홈페이지 온라인 신청 리스트 [비회원] (페이징) -->
+    <select id="selectNmbrReqstListPaging" parameterType="map" resultType="egovMap">
+		SELECT PL.*
+		  FROM ( SELECT PO.* 
+		  		 	   ,ROW_NUMBER() OVER() AS RSN
+		  		 	   ,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+		           FROM ( <include refid="selectNmbrReqstList" /> ) PO ) PL
+		 WHERE 1 = 1 
+		 <![CDATA[ 
+		   AND RSN <= #{maxSn}
+		   AND RSN > #{minSn} 
+		 ]]>		
+    </select>
+    
+    <!-- 홈페이지 온라인 신청 리스트 [비회원] (페이징 전체 카운트) -->
+    <select id="selectNmbrReqstListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		  FROM TAP_RM_REQST_MANAGE A
+		 WHERE 1 = 1
+		   AND A.SYS_ID = #{sysId}
+		<if test="@MybatisUtils@isNotEmpty(useAt)">           
+           AND A.USE_AT = #{useAt}
+		</if>	 
+		   AND A.REQST_CONFM_STTUS = 'C'
+    </select>    
+    
+	<!-- 신청 (신규) -->
+    <insert id="insertReqstMberInfo" parameterType="map">
+		<selectKey keyProperty="nmprNo" resultType="java.lang.Integer" order="BEFORE">
+			SELECT COALESCE(MAX(NMPR_NO + 1), 1) FROM TAP_RM_REQST_NMPR
+		</selectKey>      
+			INSERT INTO TAP_RM_REQST_NMPR
+				(
+					 NMPR_NO
+					,REQST_NO
+					,REQST_USID
+					,REQST_USIP
+					,REQST_DT
+					,REQST_AT
+					,REQST_USNM
+					,REQST_PHONE	
+					,REQST_EMAIL	
+					,REQST_ETC1
+					,REQST_ETC2					         
+				)
+			VALUES
+				(
+					 CAST(#{nmprNo} as numeric)
+					,CAST(#{reqstNo} as numeric)
+					,#{reqstUsid}
+					,#{reqstUsip}
+					,CURRENT_TIMESTAMP
+					,#{reqstAt}
+					,#{reqstUsnm}
+					,#{reqstPhone}
+					,#{reqstEmail}
+					,#{etc1}
+					,#{etc2}
+					
+				)    	
+    </insert>
+    
+	<!-- 신청 (재신청) -->
+	<update id="updateReqstMberInfo" parameterType="map">
+		UPDATE TAP_RM_REQST_NMPR
+		   SET REQST_AT = #{reqstAt},
+		   	   REQST_USNM = #{reqstUsnm},
+		   	   REQST_PHONE = #{reqstPhone},
+		   	   REQST_EMAIL = #{reqstEmail},
+		   	   REQST_ETC1 = #{etc1},
+		   	   REQST_ETC2 = #{etc2}
+    	 WHERE 1 = 1
+		   AND REQST_NO = CAST(#{reqstNo} as numeric)
+		   AND REQST_USID = #{reqstUsid}
+    </update>    
+    
+	<!-- 신청 (취소) -->
+	<update id="deleteReqstMberInfo" parameterType="map">
+		UPDATE TAP_RM_REQST_NMPR
+		   SET REQST_AT = #{reqstAt}
+    	 WHERE 1 = 1
+    	   AND NMPR_NO = CAST(#{nmprNo} as numeric)
+    </update>
+    
+    <!-- 신청 인원 정보 (NMPR_NO) -->
+    <select id="selectReqstMberInfo" parameterType="map" resultType="egovMap">
+		SELECT NMPR_NO
+			  ,REQST_NO
+			  ,REQST_USID
+			  ,REQST_USIP
+			  ,REQST_DT
+			  ,REQST_AT
+			  ,pdb.dec('normal',REQST_USNM) AS REQST_USNM
+			  ,pdb.dec('normal',REQST_PHONE) AS REQST_PHONE
+		  FROM TAP_RM_REQST_NMPR 
+		 WHERE 1 = 1
+		   AND NMPR_NO = CAST(#{nmprNo} as numeric)
+    </select>  
+    
+    <!-- 신청 인원 정보 (REQST_NO, REQST_USID) -->
+    <select id="selectReqstMberInfoToCheck" parameterType="map" resultType="egovMap">
+		SELECT NMPR_NO
+			  ,REQST_NO
+			  ,REQST_USID
+			  ,REQST_USIP
+			  ,REQST_DT
+			  ,REQST_AT
+			  ,pdb.dec('normal',REQST_USNM) AS REQST_USNM
+			  ,pdb.dec('normal',REQST_PHONE) AS REQST_PHONE
+		  FROM TAP_RM_REQST_NMPR 
+		 WHERE 1 = 1
+		   AND REQST_NO = CAST(#{reqstNo} as numeric)
+		   AND REQST_USID = #{reqstUsid}
+    </select>
+    
+    <!-- 신청 인원 리스트 -->
+    <select id="selectReqstMberList" parameterType="map" resultType="egovMap">
+        SELECT RM.NMPR_NO
+              ,RM.REQST_NO
+              ,RM.REQST_USID
+              ,RM.REQST_USIP
+              ,TO_CHAR(RM.REQST_DT::DATE, 'YYYY/MM/DD HH24:MI:SS') AS REQST_DT
+              ,RM.REQST_AT
+              ,RM.REQST_USNM
+              ,pdb.dec('normal',RM.REQST_PHONE) AS REQST_PHONE
+              ,MM.MBER_NM
+              ,pdb.dec('normal',REQST_EMAIL) AS REQST_EMAIL
+			  ,REQST_ETC1
+			  ,REQST_ETC2
+          FROM TAP_RM_REQST_NMPR RM
+          LEFT JOIN TAP_MM_MBER_MANAGE MM ON RM.REQST_USID = MM.MBER_ID
+         WHERE RM.REQST_NO = #{reqstNo}::NUMERIC
+		<if test="@MybatisUtils@isNotEmpty(reqstAt)">           
+           AND RM.REQST_AT = #{reqstAt}
+		</if>	           
+      ORDER BY RM.REQST_DT    
+    </select>    
+    
+    <!-- 신청 설정 정보 -->
+    <select id="selectReqstOptnInfo" parameterType="map" resultType="egovMap">
+		SELECT SYS_ID,
+		       ATMC_CONFM_AT
+		  FROM TAP_RM_REQST_OPTN
+		 WHERE 1 = 1
+		   AND SYS_ID = #{sysId}
+    </select>
+    
+    <!-- 자동승인 설정 -->
+    <update id="updateReqstAutoConfm" parameterType="map">
+		MERGE INTO TAP_RM_REQST_OPTN 
+	    	 USING DUAL 
+	       		ON (SYS_ID = #{sysId})
+		WHEN MATCHED THEN
+		    UPDATE 
+		       SET ATMC_CONFM_AT = #{atmcConfmAt}
+		WHEN NOT MATCHED THEN
+		    INSERT
+		        (
+		             SYS_ID
+		            ,ATMC_CONFM_AT
+		        )
+		    VALUES
+		        (
+		             #{sysId}
+		            ,#{atmcConfmAt}
+		        )
+    </update>
+
+	<!-- 신청 가능 상태 체크 -->
+    <select id="selectReqstInsertCheck" parameterType="map" resultType="java.lang.String">
+		SELECT CASE
+			   	WHEN COALESCE((SELECT COUNT(1) FROM TAP_RM_REQST_NMPR WHERE REQST_AT = 'Y' AND REQST_NO = CAST(#{reqstNo} as numeric) GROUP BY REQST_NO),0) <![CDATA[<]]> REQST_NMPR
+			    THEN 'Y'
+		        ELSE 'N' 
+		       END AS CHECK_COUNT
+		  FROM TAP_RM_REQST_MANAGE
+		 WHERE 1 = 1
+		   AND REQST_NO = CAST(#{reqstNo} as numeric)
+    </select>
+    
+	<!-- 신청 가능 지원센터 상태 체크 -->
+    <select id="selectReqstInsertHelpCheck" parameterType="map" resultType="int">
+         SELECT 
+           COUNT(*)
+		 FROM TAP_RM_REQST_MANAGE MA, TAP_RM_REQST_NMPR NR
+		 WHERE 
+            MA.REQST_NO = NR.REQST_NO
+		   AND MA.SYS_ID = #{sysId}
+           AND NR.REQST_USID = #{reqstUsid}
+           AND NR.REQST_AT = 'Y'
+           AND MA.USE_AT = 'Y'
+           AND MA.REQST_GROUP_ID = #{reqstGroupId}
+           
+    </select>
+    
+    <!-- 신청 현황 리스트 -->
+    <sql id="selectUserReqstSttusList">
+		SELECT A.REQST_SJ, 
+		       A.REQST_TRGET, 
+		       COALESCE((SELECT COUNT(1) FROM TAP_RM_REQST_NMPR WHERE REQST_NO = A.REQST_NO AND REQST_AT = 'Y' GROUP BY REQST_NO),0) AS NOW_REQST_NMPR,
+		       A.REQST_NMPR,
+		       A.USE_AT,
+		       TO_CHAR(B.REQST_DT::DATE, 'YYYY/MM/DD HH24:MI') AS REQST_DT,
+		       B.REQST_AT,
+		       B.NMPR_NO,
+		       B.REQST_USNM,
+		       pdb.dec('normal',B.REQST_PHONE) AS REQST_PHONE,
+               CASE					   
+	             WHEN  (A.REQST_BGNDE IS NULL AND A.REQST_ENDDE IS NULL ) THEN 'Y'	 
+                 WHEN CURRENT_TIMESTAMP <![CDATA[<]]> TO_TIMESTAMP(TO_CHAR(A.REQST_BGNDE, 'YYYYMMDD') || TO_CHAR((A.REQST_BGNDE_TIME || ':00')::TIME, 'HH24MISS'), 'YYYYMMDDHH24MISS') THEN 'H'
+                 WHEN (
+                 	CURRENT_TIMESTAMP BETWEEN TO_TIMESTAMP(TO_CHAR(A.REQST_BGNDE, 'YYYYMMDD') || TO_CHAR((A.REQST_BGNDE_TIME || ':00')::TIME, 'HH24MISS'), 'YYYYMMDDHH24MISS') AND 
+             								  TO_TIMESTAMP(TO_CHAR(A.REQST_ENDDE, 'YYYYMMDD') || TO_CHAR((A.REQST_ENDDE_TIME || ':00')::TIME, 'HH24MISS'), 'YYYYMMDDHH24MISS')
+     	  		 ) 
+			     THEN 'Y'
+			     ELSE 'N'
+			   END AS TIME_CHECK  		       
+		  FROM TAP_RM_REQST_MANAGE A, (SELECT REQST_NO, REQST_AT, REQST_DT, NMPR_NO,REQST_USNM,REQST_PHONE FROM TAP_RM_REQST_NMPR WHERE REQST_USID = #{reqstUsid}) B
+		 WHERE 1 = 1
+		   AND A.REQST_NO = B.REQST_NO 
+		   AND A.SYS_ID =#{sysId}
+		   AND A.REQST_GROUP_ID = #{reqstGroupId}
+	  ORDER BY A.CREAT_DT  
+    </sql>
+    
+    <!-- 신청 현황 리스트 (페이징) -->    
+    <select id="selectUserReqstSttusListPaging" parameterType="map" resultType="egovMap">
+		SELECT PL.*
+		  FROM ( SELECT PO.* 
+		  		 	   ,ROW_NUMBER() OVER() AS RSN
+		  		 	   ,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+		           FROM ( <include refid="selectUserReqstSttusList" /> ) PO ) PL
+		 WHERE 1 = 1 
+		 <![CDATA[ 
+		   AND RSN <= #{maxSn}
+		   AND RSN > #{minSn} 
+		 ]]>		
+    </select>
+    
+    <!-- 신청 현황 리스트 (페이징 전체 카운트) -->
+    <select id="selectUserReqstSttusListPagingCount" parameterType="map" resultType="int">
+		SELECT COUNT(*)
+		  FROM TAP_RM_REQST_MANAGE A, (SELECT REQST_NO, REQST_AT, REQST_DT FROM TAP_RM_REQST_NMPR WHERE REQST_USID = #{reqstUsid}) B
+		 WHERE 1 = 1
+		   AND A.REQST_NO = B.REQST_NO 
+    </select>
+    
+    <!-- 방문통계 총관리자 리스트 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+    <!-- 방문통계 시스템 리스트 통계 sql -->
+	<sql id="selectReqstState">
+		SELECT COUNT(*) AS CNT
+		FROM TAP_RM_REQST_MANAGE A, TAP_MM_MBER_MANAGE B
+		WHERE A.CREAT_ID = B.MBER_ID
+		AND A.SYS_ID = SM.SYS_ID
+		AND A.USE_AT != 'D'
+	</sql>
+	
+	<!-- 방문통계 시스템 리스트 sql -->
+	<sql id="selectReqstSmList">
+		SELECT IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+			  ,SM.SYS_NM 
+			  ,( <include refid="selectReqstState" /> ) AS TOTAL_CNT                                                                
+			  FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+			 
+			 ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!-- 방문통계 시스템 리스트 -->
+	<select id="selectReqstSmList" parameterType="map" resultType="egovMap">
+		<include refid="selectReqstSmList"/>
+	</select>
+	
+	<!-- 방문통계 시스템 페이징 -->
+	<select id="selectReqstSmListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectReqstSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	<!-- 방문통계 시스템 페이징 카운트 -->
+	<select id="selectReqstSmListPagingCount" parameterType="map" resultType="int">
+		SELECT 
+			COUNT(*)
+			FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+	</select>
+    <!-- 방문통계 총관리자 리스트 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+	<sql id="selectMenuReqstList">
+    SELECT 
+	    SYS_ID
+		,SYS_NM
+		,UPPER_MENU_ID
+		,UPPER_MENU_NM
+		,MENU_ID
+		,MENU_NM
+		,MENU_LEVEL
+		,MENU_TY
+		,CNTNTS_ID
+		,MENU_LINK
+		,MENU_URL
+		,CNNC_MENU_ID
+		,USE_AT
+		,CONECT_AT
+		,CONECT_AUTHOR
+		,SORT_ORDR
+		,NEW_WIN_AT
+		,CNTNTS_AT
+		,RCLICK_AT
+		,LWPRT_RCLICK_AT
+		,CLSDR_AT
+		,TAB_AT
+			,CASE 
+        		WHEN UPPER_MENU_NM IS NOT NULL AND MENU_LEVEL ='2' 
+		    	THEN UPPER_MENU_NM ||' > '|| MENU_NM
+		    	WHEN UPPER_MENU_NM IS NOT NULL AND MENU_LEVEL ='3' 
+		        THEN (SELECT UPPER_MENU_NM FROM TAP_MN_MENU_MANAGE WHERE MENU_ID = MN.UPPER_MENU_ID) ||' > '|| UPPER_MENU_NM ||' > '|| MENU_NM
+                WHEN UPPER_MENU_NM IS NOT NULL AND MENU_LEVEL ='4' 
+		        THEN (SELECT UPPER_MENU_NM FROM TAP_MN_MENU_MANAGE WHERE MENU_ID = (SELECT UPPER_MENU_ID FROM TAP_MN_MENU_MANAGE WHERE MENU_ID = MN.UPPER_MENU_ID) )
+                	 ||' > '|| (SELECT UPPER_MENU_NM FROM TAP_MN_MENU_MANAGE WHERE MENU_ID = MN.UPPER_MENU_ID) ||' > '|| UPPER_MENU_NM ||' > '|| MENU_NM
+		        ELSE MENU_NM
+                END AS MENU_NAVI
+    FROM TAP_MN_MENU_MANAGE MN
+    WHERE 
+    	MENU_TY ='REQST' 
+    AND SYS_ID = #{sysId}
+   <if test="@MybatisUtils@isNotEmpty(reqstMenuId)">
+   AND MENU_ID = #{reqstMenuId}
+   </if>  
+    AND USE_AT = 'Y'
+</sql>
+
+
+	<select id="selectMenuReqstListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectMenuReqstList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	<sql id="selectGroupReqstList">
+    	SELECT  REQST_GROUP_ID,
+       		    REQST_GROUP_TITLE,
+       		    SYS_ID,
+       			COLCT_PUPRS,
+       			HOLD_PD,
+       			ETC1,
+		       ETC2,
+		       IEM_USE_AT1,
+		       IEM_USE_AT2,
+		       IEM_USE_AT3,
+		       IEM_USE_AT4,
+		       IEM_USE_AT5
+		FROM   TAP_RM_REQST_GROUP
+		WHERE SYS_ID = #{sysId} 
+</sql>
+
+
+	<select id="selectGroupReqstListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectGroupReqstList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+		<select id="selectMenuReqstList" parameterType="map" resultType="egovMap">
+		<include refid="selectMenuReqstList"/>
+	</select>
+	
+	<select id="selectGroupReqstList" parameterType="map" resultType="egovMap">
+		<include refid="selectGroupReqstList"/>
+	</select>
+	
+	
+	 <!-- 온라인 신청 항목관리 리스트-->
+    <select id="selectReqstGroup" parameterType="map" resultType="egovMap">
+		SELECT * FROM 
+			TAP_RM_REQST_GROUP
+		WHERE REQST_GROUP_ID = #{reqstGroupId}
+		AND SYS_ID = #{sysId} 		 
+    </select>
+    
+    
+    
+    <!-- 온라인 신청 항목 관리 등록-->
+    <insert id="insertReqstIem" parameterType="map">
+			INSERT INTO TAP_RM_REQST_GROUP
+				(
+				   REQST_GROUP_ID,
+				   REQST_GROUP_TITLE,
+				   SYS_ID,
+			       COLCT_PUPRS,
+			       HOLD_PD,
+			       ETC1,
+			       ETC2,
+			       IEM_USE_AT1,
+			       IEM_USE_AT2,
+			       IEM_USE_AT3,
+			       IEM_USE_AT4,
+			       IEM_USE_AT5,
+			       REQST_MULIT
+				)
+			VALUES
+				(
+				NEXTVAL('REQST_GROUP_SEQ'),
+				#{reqstGroupTitle},
+				#{sysId},
+				#{colctPuprs},
+				#{holdPd},
+				#{etc1},
+				#{etc2},
+				#{iemUseAt1},
+				#{iemUseAt2},
+				#{iemUseAt3},
+				#{iemUseAt4},
+				#{iemUseAt5},
+				#{reqstMulit}
+				)    	
+    </insert>
+    
+    
+    <!-- 온라인 신청 항목 관리 등록-->
+    <update id="updateReqstIem" parameterType="map">
+			UPDATE TAP_RM_REQST_GROUP SET  
+			       COLCT_PUPRS = #{colctPuprs},
+			       HOLD_PD = #{holdPd},
+			       ETC1 = #{etc1},
+			       ETC2 = #{etc2},
+			       IEM_USE_AT2 = #{iemUseAt2},
+			       IEM_USE_AT3 = #{iemUseAt3},
+			       IEM_USE_AT4 = #{iemUseAt4},
+			       IEM_USE_AT5 = #{iemUseAt5},
+			       REQST_MULIT = #{reqstMulit}
+			 WHERE REQST_GROUP_ID = #{reqstGroupId}
+			 AND  SYS_ID = #{sysId}
+    </update>
+	
+	
+	<select id="selectCountEmptyGroup"  parameterType="map" resultType="int">
+	SELECT COUNT(*)
+	FROM   TAP_RM_REQST_MANAGE
+	WHERE  SYS_ID = #{sysId}
+	AND   (REQST_GROUP_ID IS NULL OR REQST_GROUP_ID NOT IN (SELECT REQST_GROUP_ID FROM TAP_RM_REQST_GROUP WHERE SYS_ID =#{sysId} ))
+	AND USE_AT ='Y'
+	</select>
+	
+</mapper>

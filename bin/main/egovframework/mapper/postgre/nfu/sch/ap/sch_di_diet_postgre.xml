@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_di_diet">
+
+<!-- 식단관리 시스템  리스트 sql-->
+	<sql id ="selectDietSmList">
+	  SELECT   IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+	          ,SM.SYS_NM
+	          ,SM.SYS_TY
+              ,( <include refid="selectDietStats" /> AND DI.SYS_ID = SM.SYS_ID ) AS TOTAL_CNT
+	    FROM   TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+	   WHERE   IT.INSTT_CODE = SM.INSTT_CODE
+         AND   SM.SYS_STTUS = 'O'
+	   <include refid="srchDietSmList" /> 
+	ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!--  식단관리 시스템  리스트 통계 sql-->
+	<sql id ="selectDietStats">
+		SELECT COUNT(*)
+          FROM TAP_DI_DIET_MANAGE DI
+         WHERE 1=1 
+	</sql>
+	
+	 <!--  식단관리 시스템  리스트 검색조건 sql-->
+	<sql id ="srchDietSmList">
+	
+        <include refid="sch_sm_sys.selectInsttInQry_SM" />
+	     <if test="@MybatisUtils@isNotEmpty(srchSmTxt)">
+	       AND  (  		 
+	       				 SM.SYS_NM like '%'||#{srchSmTxt}||'%'
+	              	  OR SM.SYS_TY like '%'||#{srchSmTxt}||'%' 
+	              	 
+	            )
+	    </if>
+	    
+	</sql>
+	
+	<!--  식단관리 시스템  리스트  -->
+    <select id="selectDietSmList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectDietSmList" /> 
+	 </select>
+	 	
+	<!-- 식단관리 시스템  리스트(페이징) -->
+    <select id="selectDietSmListPaging" parameterType="map" resultType="egovMap">
+    	SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS rsn
+        		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectDietSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 식단관리 시스템  리스트 (페이징 전체 카운트) -->
+    <select id="selectDietSmListPagingCount" parameterType="map" resultType="int">
+    	SELECT   COUNT(*)
+	      FROM  ( <include refid="selectDietSmList" /> ) A
+    </select>
+    
+	<!-- 식단 구분 관리 시퀀스 획득 -->
+	<select id="selectSeqDietTy" parameterType="map" resultType="egovMap">
+        SELECT currval('seq_diet_ty_sn');
+    </select>
+    
+   <!--식단관리 리스트 -->
+    <sql id="selectDietList" >
+        SELECT   A.DIET_SEQ
+	            ,A.SYS_ID
+		        ,TO_CHAR(A.DIET_DATE, 'YYYY/MM/DD') as DIET_DATE
+		        ,A.DIET_CN
+		        ,A.DIET_CAL
+		        ,A.ORGPLCE
+		        ,A.IMAGE_ID
+		        ,B.DIET_TY_SEQ
+		        ,B.DIET_TY
+		        ,B.DIET_ORDR
+	      FROM   TAP_DI_DIET_MANAGE A, TAP_DI_DIET_TY B
+	     WHERE   A.SYS_ID = #{sysId}
+	       AND   A.DIET_TY_SEQ = B.DIET_TY_SEQ
+	       
+	<if test="@MybatisUtils@isNotEmpty(dietTy)">
+	       AND   B.DIET_TY = #{dietTy}
+	</if>
+	
+	<if test="@MybatisUtils@isNotEmpty(dietTySeq)">
+	  	   AND   B.DIET_TY_SEQ = #{dietTySeq}::numeric
+	</if>
+    <if test="@MybatisUtils@isNotEmpty(monthFirst)">
+        <![CDATA[
+          AND  ( ( DIET_DATE >= TO_DATE(#{monthFirst}, 'YYYY/MM/DD') AND  DIET_DATE <= TO_DATE(#{monthEnmt}, 'YYYY/MM/DD') ) )  
+         ]]>
+     </if>
+    </sql>
+    
+    
+    <select id="selectDetailList" parameterType="map" resultType="egovMap">
+     SELECT   A.DIET_SEQ
+	            ,A.SYS_ID
+		        ,TO_CHAR(A.DIET_DATE, 'YYYY/MM/DD') as DIET_DATE
+		        ,A.DIET_CN
+		        ,A.DIET_CAL
+		        ,A.ORGPLCE
+		        ,A.IMAGE_ID
+		        ,B.DIET_TY_SEQ
+		        ,B.DIET_TY
+		        ,B.DIET_ORDR
+	      FROM   TAP_DI_DIET_MANAGE A, TAP_DI_DIET_TY B
+	     WHERE   A.SYS_ID = #{sysId}
+	       AND   A.DIET_TY_SEQ = B.DIET_TY_SEQ
+    	AND   DIET_DATE = TO_DATE(#{dietDate}, 'YYYY/MM/DD')  
+    	ORDER BY DIET_TY_SEQ
+    </select>
+    <!--식단관리 리스트 조회 -->
+    <select id="selectDietList" parameterType="map" resultType="egovMap">
+    	<include refid="selectDietList" /> 
+    </select>
+    
+    <!--식단관리 구분값 리스트 조회 -->
+    <select id="selectDietTyList" parameterType="map" resultType="egovMap">
+	    SELECT   DIET_TY_SEQ
+		        ,SYS_ID
+		        ,DIET_TY
+		        ,DIET_ORDR
+		  FROM   TAP_DI_DIET_TY
+		 WHERE   SYS_ID = #{sysId}
+      ORDER BY   DIET_ORDR ASC
+    </select>
+    
+    <!--식단관리 상세 조회 -->
+    <select id="selectDietInfo" parameterType="map" resultType="egovMap">
+    	<include refid="selectDietList" />
+    	   AND   DIET_SEQ = #{dietSeq}::numeric 
+    </select>
+    
+  	<!--식단관리 입력 -->
+	<insert id="insertDietInfo" parameterType="map" >
+        INSERT INTO TAP_DI_DIET_MANAGE (
+		    DIET_SEQ
+		   ,DIET_TY_SEQ
+		   ,SYS_ID
+		   ,DIET_DATE
+		   ,DIET_CN
+		   ,DIET_CAL
+		   ,ORGPLCE
+		   ,IMAGE_ID	           	
+	     ) VALUES (
+			nextval('seq_diet_sn')
+		   ,cast(#{dietTySeq} as numeric)
+		   ,#{sysId} 
+		   ,cast(#{dietDate} as date)
+		   ,#{dietCn} 
+		   ,#{dietCal} 
+		   ,#{orgplce}  
+		   ,#{fileGrpKey}                                                                  
+	      )
+		 </insert>
+		 
+    <!--식단구분 입력 -->
+	<insert id="insertDietTyInfo" parameterType="map" >
+		 INSERT INTO TAP_DI_DIET_TY (
+			 DIET_TY_SEQ
+			,SYS_ID
+			,DIET_TY
+			,DIET_ORDR                                	
+	     ) VALUES (
+		     NEXTVAL('SEQ_DIET_TY_SN')
+			,#{sysId} 
+			,#{dietTy} 
+			,(SELECT COALESCE(MAX(DIET_ORDR)+1, 1) FROM  TAP_DI_DIET_TY)
+	     )
+		 </insert>
+		 
+     <!-- 식단관리 수정 -->
+    <update id="updateDietInfo" parameterType ="map">
+		 UPDATE  TAP_DI_DIET_MANAGE	
+	  	    SET  DIET_DATE   = CAST(#{dietDate} AS DATE)
+			    ,DIET_CN     = #{dietCn}
+			    ,DIET_CAL    = #{dietCal}
+	            ,ORGPLCE     = #{orgplce}
+	            ,IMAGE_ID    = #{fileGrpKey}
+    	        ,DIET_TY_SEQ = #{dietTySeq}::numeric 
+		  WHERE  DIET_SEQ    = #{dietSeq}::numeric 
+	</update>
+	
+     <!-- 식단관리 구분 수정 -->
+    <update id="updateDietTyInfo" parameterType ="map">
+	    UPDATE  TAP_DI_DIET_TY	
+		   SET  DIET_TY     = #{dietTy}
+	     WHERE  DIET_TY_SEQ = #{dietTySeq}::numeric  
+    </update>
+    
+    <!--식단관리 구분 정렬순서 수정 -->
+    <update id="updateDietTyOrdr" parameterType ="map">
+	    UPDATE  TAP_DI_DIET_TY	
+		   SET  DIET_ORDR 	= #{dietOrdr}::numeric 
+	     WHERE  DIET_TY_SEQ = #{dietTySeq}::numeric  
+    </update>
+    
+    <!--식단구분 삭제 -->
+    <delete id="deleteDietTyInfo" parameterType="map" >
+	     DELETE FROM TAP_DI_DIET_TY
+	     WHERE  DIET_TY_SEQ = #{dietTySeq}::numeric   
+    </delete>
+    
+	<!--식단 삭제  SQL-->
+    <sql id="deleteDietInfo">
+        DELETE  FROM  TAP_DI_DIET_MANAGE 
+    </sql>
+    	
+    <!--식단 삭제 -->
+    <delete id="deleteDietInfo" parameterType="map" >
+	 <include refid="deleteDietInfo" />
+	     WHERE  DIET_SEQ = #{dietSeq}::numeric 
+    </delete>
+    
+    <!--식단 구분 삭제 시 해당 식단 전체 삭제 -->
+    <delete id="deleteDietAllInfo" parameterType="map" >
+	 <include refid="deleteDietInfo" />
+	     WHERE  DIET_TY_SEQ = #{dietTySeq}::numeric  
+    </delete>  
+      	 
+    <!-- 시스템별 식단 조회 SQL -->
+    <sql id="selectDietListBySysId" >
+      SELECT   A.*
+    		  ,B.DIET_TY
+    		  ,B.DIET_ORDR
+    		  ,C.FILE_STRE_COURS
+           	  ,C.ORIGNL_FILE_NM 
+    	FROM   TAP_DI_DIET_MANAGE A
+    		    LEFT OUTER JOIN 
+           	   TSA_ATCH_FILE_DETAIL C 
+          ON 
+           	   A.IMAGE_ID = C.FILE_ID 
+    	  	  ,TAP_DI_DIET_TY B
+		WHERE  A.DIET_TY_SEQ = B.DIET_TY_SEQ
+	      AND  A.SYS_ID = #{sysId}  
+    </sql>
+    
+    <!-- 시스템별 식단 조회  -->
+    <select id="selectDietListBySysId" parameterType="map" resultType="egovMap">
+   		  <include refid="selectDietListBySysId" />
+   		  AND A.DIET_TY_SEQ = #{dietTySeq}::numeric 
+     ORDER BY B.DIET_ORDR , A.DIET_SEQ 
+    </select> 
+    
+    <!-- 오늘의식단 조회 -->
+    <select id="selectDietTodayListBySysId" parameterType="map" resultType="egovMap">
+   		  <include refid="selectDietListBySysId" />
+		  AND  A.DIET_DATE = TO_DATE(TO_CHAR(CURRENT_TIMESTAMP, 'YYYY/MM/DD') || ' 00:00:00','YYYY/MM/DD HH24:MI:SS')
+<!-- 		  <if test="@MybatisUtils@isNotEmpty(dietPM)">
+		 	 AND (B.DIET_TY LIKE '%중식%'or B.DIET_TY LIKE '%점심%' or B.DIET_TY LIKE '%중간%' )
+		  </if> -->
+<!-- 		  AND B.DIET_ORDR =1 -->
+     ORDER BY  B.DIET_ORDR , A.DIET_SEQ  	
+    </select>
+    
+        <!-- 시스템별 식단 크롤링 데이터 삭제 -->
+    <delete id="deleteDietCrawling" parameterType="map">
+    	DELETE FROM TAP_DI_DIET_MANAGE
+    	 WHERE SYS_ID = #{sysId}
+    	   AND TO_CHAR(DIET_DATE, 'YYYY/MM') = #{year} || '/' || #{month} 
+    </delete>
+    
+    <!-- 시스템별 식단 크롤링 데이터 삽입 -->
+    <update id="insertDietCrawling" parameterType="map">
+		INSERT INTO TAP_DI_DIET_MANAGE (
+		  DIET_SEQ
+		, DIET_TY_SEQ
+		, SYS_ID
+		, DIET_DATE
+		, DIET_CN
+		, DIET_CAL
+		, ORGPLCE
+		, IMAGE_ID
+		) VALUES (
+		  nextval('seq_diet_sn')
+		,(SELECT DIET_TY_SEQ 
+		    FROM TAP_DI_DIET_TY 
+		   WHERE 1=1 
+		     AND SYS_ID = #{sysId} 
+		     AND DIET_TY LIKE '%' || #{dietTypeNm} || '%')
+		, #{sysId}
+		, TO_DATE(#{dietDate}, 'YYYY/MM/DD')
+		, #{dietCn}
+		, #{dietCal}
+		, #{orgplce}
+		, #{fileId}
+		)
+		ON CONFLICT (sys_id, diet_date, diet_cn, diet_cal, orgplce, diet_ty_seq) DO NOTHING
+    </update>
+    
+    
+   <!-- 20190513추가 : 식단 엑셀 다운로드 -->
+	<select id="selectDietExcel" parameterType="map" resultType="egovMap">
+		SELECT TO_CHAR(DIET_DATE,'yyyy/mm/dd') as DIET_DATE
+			   ,DIET_CN
+		       ,ORGPLCE
+		       ,DIET_CAL
+		       ,DI.DIET_TY_SEQ
+	    FROM TAP_DI_DIET_MANAGE DI
+	         ,TAP_DI_DIET_TY TY
+		WHERE DI.DIET_TY_SEQ = TY.DIET_TY_SEQ
+			  AND DI.SYS_ID = #{sysId}
+		<if test="@MybatisUtils@isNotEmpty(dietTySeq)">
+ 			  AND DI.DIET_TY_SEQ = #{dietTySeq}::numeric      		
+   		</if>
+	 	   <![CDATA[
+        	  AND  ( ( DIET_DATE >= TO_DATE(#{monthFirst}, 'YYYY/MM/DD') AND  DIET_DATE <= TO_DATE(#{monthEnmt}, 'YYYY/MM/DD') ) )  
+         	]]>
+     	ORDER BY DIET_DATE, DI.DIET_TY_SEQ 
+	</select>   
+	
+	<!--20190513추가 :식단 일괄 업로드시 삭제-->
+     <delete id="deleteDietInfoAll" parameterType="map" >
+      <include refid="deleteDietInfo" />
+      	WHERE DIET_SEQ IN
+    		(SELECT DI.DIET_SEQ
+			 FROM TAP_DI_DIET_MANAGE DI
+			 	 ,TAP_DI_DIET_TY TY
+			 WHERE DI.DIET_TY_SEQ = TY.DIET_TY_SEQ
+				   AND DI.SYS_ID = #{sysId}        
+				   AND DI.DIET_TY_SEQ = #{dietTySeq}::numeric )
+        	<![CDATA[ 
+        	       AND ( ( DIET_DATE >= TO_DATE(#{monthFirst}, 'YYYY/MM/DD') AND  DIET_DATE <= TO_DATE(#{monthEnmt}, 'YYYY/MM/DD') ) )
+        	 ]]>
+      </delete>
+      
+	<select id="selectDietWeekDayData" parameterType="map" resultType="egovMap">
+		SELECT TO_CHAR(DD, 'YYYY/MM/DD') AS TODAY,
+		       TO_CHAR(DATE_TRUNC('week', DD) - INTERVAL '1 day', 'YYYY/MM/DD') AS SUN,
+		       TO_CHAR(DATE_TRUNC('week', DD) + INTERVAL '0 day', 'YYYY/MM/DD') AS MON,
+		       TO_CHAR(DATE_TRUNC('week', DD) + INTERVAL '1 day', 'YYYY/MM/DD') AS TUE,
+		       TO_CHAR(DATE_TRUNC('week', DD) + INTERVAL '2 day', 'YYYY/MM/DD') AS WED,
+		       TO_CHAR(DATE_TRUNC('week', DD) + INTERVAL '3 day', 'YYYY/MM/DD') AS THU,
+		       TO_CHAR(DATE_TRUNC('week', DD) + INTERVAL '4 day', 'YYYY/MM/DD') AS FRI,
+		       TO_CHAR(DATE_TRUNC('week', DD) + INTERVAL '5 day', 'YYYY/MM/DD') AS SAT,
+		       TO_CHAR(DATE_TRUNC('week', DD) + INTERVAL '7 day', 'YYYY/MM/DD') AS NEXT_DT,
+		       TO_CHAR(DATE_TRUNC('week', DD) - INTERVAL '2 day', 'YYYY/MM/DD') AS PREV_DT
+		FROM (
+		    SELECT TO_DATE(#{schDt}, 'YYYY/MM/DD') AS DD
+		) sub
+	</select>  
+
+	<select id="selectWeekDietList" parameterType="map" resultType="egovMap">
+        SELECT   A.DIET_SEQ
+	            ,A.SYS_ID
+		        ,TO_CHAR(A.DIET_DATE, 'YYYY/MM/DD') as DIET_DATE
+		        ,A.DIET_CN
+		        ,A.DIET_CAL
+		        ,A.ORGPLCE
+		        ,A.IMAGE_ID
+		        ,B.DIET_TY_SEQ
+		        ,B.DIET_TY
+		        ,B.DIET_ORDR
+	      FROM   TAP_DI_DIET_MANAGE A, TAP_DI_DIET_TY B
+	     WHERE   A.SYS_ID = #{sysId}
+            AND TO_CHAR(A.DIET_DATE, 'YYYY/MM/DD') BETWEEN #{schStDt} AND #{schEdDt}
+            AND   A.DIET_TY_SEQ = B.DIET_TY_SEQ
+	</select> 
+	
+	<delete id="deleteWeekDietInfo" parameterType="map" >
+		<include refid="deleteDietInfo" />
+		WHERE  TO_CHAR(DIET_DATE, 'YYYY/MM/DD') BETWEEN #{schStDt} AND #{schEdDt}
+		AND		DIET_TY_SEQ = #{dietTySeq}::numeric 
+    </delete>
+</mapper>

@@ -1,0 +1,46 @@
+@charset "utf-8";
+
+
+table { border-collapse:collapse; border-spacing:0; width:100%; }
+input, select { color:inherit; font:inherit; line-height:100%; }
+img, fieldset,input[type="image"] {border:0;}
+img, select, input, button { vertical-align:middle; }
+figcaption { display:none; }
+input { margin:0; padding:0; font-family:Dotum; font-size:inherit; color:#333; line-height:19px; vertical-align:middle; -webkit-border-radius:0; }
+input[type="text"], input[type="password"] { height:19px; line-height:19px; padding:0px; border:1px solid #dfdfdf; border-left-color:#bcbcbc; border-top-color:#bcbcbc; -webkit-appearance:none; }
+input.tR { padding-left:0 !important; padding-right:7px !important; }
+select { padding: 0; height:23px; *height:23px; font-size:1em; color:#333; line-height:23px; *line-height:23px; vertical-align:middle; font-family:Dotum;*margin-top:1px; }
+input, select, button{vertical-align:middle;}
+
+#title_area{background:#4a7cbe; height:60px; width:100%;}
+	#title_area h1{position:relative; float:left; padding:15px 0 0 10px; width:536px; }
+	#title_area .close{position:relative; float:left; top:8px;}
+		#title_area .close img{ width:45px; height:45px;}
+
+
+#select_area {position:relative; padding:0; margin: 0; height:45px; font-size:13px;}	
+
+	.search {margin-top:5px;}
+	.search select,
+	.search input[type=text]{    background-color: transparent;    border-style: none;    padding: 10px 15px;    margin-right: 3px;    border-radius: 3px;    width: 520px;    height: 20px;    font-size: 14px;    color: #aaa;}
+	.search input[type=button]{padding:2px 7px;}
+
+#list{position:relative; padding:0; margin:0px 0 20px; width:100%; border-top:2px solid #7f7f7f;}
+
+	/* 테이블 01 */
+	.table_01{border-bottom:1px solid #d2d2d2;table-layout:fixed;width:100%}
+	.table_01 caption{display:none;}
+	.table_01 th{padding:10px 8px; border-bottom:1px solid #e1e1e1; background:#f8f8f8; color:#333; font-size:14px;}
+	.table_01 td{text-align:center; padding:5px 0; height:40px;border-top:1px solid #d2d2d2;border-bottom:1px solid #d2d2d2;color:#333;font-size:13px; line-height:18px;}
+	.table_01 td b{font-size:13px;}
+	.table_01 td.align-left p{overflow:hidden;padding:0 0 0 10px;max-width:580px}
+	
+	
+	
+	/* 테이블 02 */				
+	.table_02 {width:100%; margin:0 auto; border-top:1px solid #aaa; text-align:center; clear:both; }
+	.table_02 th{ padding:10px 8px; border-bottom:1px solid #e1e1e1; background:#f8f8f8; color:#333; }
+	.table_02 td{ padding:10px 8px; border-bottom:1px solid #ededed; }
+
+.pasing{position:relative; padding:0; margin:0; width:100%; text-align:center;}
+.pasing  input[type=text]{background-color:transparent; border-style:none; width:23px; text-align:right; padding:5px; background-color:#fff; font-weight:bold; color:#06C;}

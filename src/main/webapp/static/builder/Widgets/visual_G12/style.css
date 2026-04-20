@@ -1,0 +1,195 @@
+/* Basic */
+.visual_G12 {height: 100%; position: relative; z-index: 0;
+
+  /* size */
+  --control-width: 19.25rem;
+  --control-basic-height: 1.65rem;
+  --radius-big: 2.5rem;
+  --radius-small: 1.35rem;
+
+  --mask-moving-x: 0rem;
+
+  /* color */
+  --colorBackground: #f4f5f9;
+  --colorActive: 0, 50, 121;
+  --colorActiveText: #fff;
+}
+.visual_G12::before {content: ''; display: block; width: 146px; height: 76px; background: url('/static/builder/Widgets/visual_G12/image/img01.png') no-repeat; background-size: contain; position: absolute; bottom: 0; right: calc(var(--radius-big) - var(--mask-moving-x)); z-index: 1;}
+.visual_G12 .slider-wrap {width: 100%; height: 100%; font-size: 0; line-height: 0;}
+.visual_G12 .slider-wrap * {height: 100%; line-height: inherit;}
+.visual_G12 .slick-slider {border-top-left-radius: var(--radius-big); border-top-right-radius: var(--radius-big); border-bottom-right-radius: var(--radius-big); border-bottom-left-radius: var(--radius-big); background-color: var(--colorBackground); overflow: hidden;
+  mask-image:
+    conic-gradient(from 90deg at calc(100% - var(--radius-big)) calc(100% - var(--radius-big)), #0000 25%, #000 0),
+    conic-gradient(from 180deg at calc(100% - var(--radius-big)) calc(100% - var(--radius-big)), #0000 25%, #000 0),
+    conic-gradient(from 90deg at 0 calc(100% - var(--radius-big) - var(--radius-small) - var(--control-basic-height)), #0000 25%, #000 0),
+    radial-gradient(#000 69.71%, #0000 71.71%),
+    radial-gradient(#000 69.71%, #0000 71.71%),
+    radial-gradient(var(--radius-small) at 100% 100%, #0000 99%, #000 101%),
+    radial-gradient(var(--radius-small) at 0 100%, #0000 99%, #000 101%);
+  -webkit-mask-position-x:
+    calc(100% - var(--control-width) - var(--radius-big) * 2 + var(--mask-moving-x)),
+    calc(100%),
+    0,
+    calc(100% - var(--control-width) - var(--radius-big) * 2 + var(--mask-moving-x)),
+    calc(100% + var(--mask-moving-x)),
+    calc(100% - var(--control-width) - var(--radius-big) * 2 + var(--radius-small) + var(--mask-moving-x)),
+    calc(100%);
+  -webkit-mask-position-y:
+    0,
+    0,
+    0,
+    calc(100%),
+    calc(100%),
+    calc(100% - var(--radius-big) - var(--control-basic-height)),
+    calc(100% - var(--radius-big) - var(--control-basic-height));
+  mask-size:
+    auto,
+    calc(var(--radius-big) * 2 - var(--mask-moving-x)) 100%,
+    auto,
+    calc(var(--radius-big) * 2) calc(var(--radius-big) * 2),
+    calc(var(--radius-big) * 2) calc(var(--radius-big) * 2),
+    auto,
+    calc(var(--radius-big) * 2 + var(--radius-small) - var(--mask-moving-x)) 100%;
+  mask-repeat: no-repeat;
+}
+.visual_G12 .slick-slide div:has(> img) {display: inline-flex !important; justify-content: center; align-items: center;}
+.visual_G12 .slick-slide img {width: 100%; height: 100%; object-fit: contain;}
+
+.visual_G12 .control-group {display: flex; justify-content: center; align-items: center; column-gap: 1.1em; width: calc(var(--control-width) * 0.611); font-size: 1rem; position: absolute; right: calc(var(--control-width) + var(--radius-big) * 2 - var(--radius-small) - 0.25rem - var(--mask-moving-x)); bottom: calc((var(--radius-big) + var(--radius-small) + var(--control-basic-height)) / 2); transform: translate(100%, 50%); z-index: 2;}
+.visual_G12 .control-group .page-wrap {display: flex; align-items: center;}
+.visual_G12 .control-group .page-wrap .current {font-size: 1.2em; font-weight: 600; color: rgba(var(--colorActive), 1); position: relative;}
+.visual_G12 .control-group .page-wrap .current::before {content: ""; display: block; width: 0.25em; height: 0.25em; position: absolute; top: -0.1em; left: 50%; transform: translate(-50%, 0); background-color: rgba(var(--colorActive), 0.4); border-radius: 50%;}
+.visual_G12 .control-group .page-wrap .total {padding-left: 1.667em; font-size: 0.9em; color: #555; position: relative;}
+.visual_G12 .control-group .page-wrap .total::before {content: ""; display: block; width: 2px; height: 0.65em; position: absolute; right: 1.333em; top: 50%; transform: translateY(-50%) rotate(45deg); background: #cfcfcf;}
+.visual_G12 .control-group .button-wrap {display: flex; align-items: center; column-gap: 0.25em;}
+.visual_G12 .control-group .button-wrap button {display: inline-flex; align-items: center; justify-content: center; width: 1.667em; height: 1.667em; border-radius: 0.6em; font-size: 1.5em; transition: 0.3s; background-color: #616161; color: var(--colorActiveText);}
+.visual_G12 .control-group .button-wrap .btn-pause-play {background-color: #fff; border: 1px solid #c2c2c2; color: #4D4D4D;}
+
+/* No Controls */
+.visual_G12 .slider-wrap.no-controls .slick-slider {mask-image: none;}
+
+/* No Data */
+.visual_G12 .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; border-top-left-radius: var(--radius-big); border-top-right-radius: var(--radius-big); border-bottom-right-radius: var(--radius-big); border-bottom-left-radius: var(--radius-big); background-color: var(--color-no-data); box-shadow: 0.25rem 0.25rem 0.5rem rgba(0, 77, 178, 0.15); overflow: hidden;}
+
+/* Active */
+.visual_G12 .control-group .button-wrap button:hover,
+.visual_G12 .control-group .button-wrap button:focus-visible {background-color: rgba(var(--colorActive), 1);}
+.visual_G12 .control-group .button-wrap .btn-pause-play:hover,
+.visual_G12 .control-group .button-wrap .btn-pause-play:focus-visible {color: #fff; border-color: rgba(var(--colorActive), 1);}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .visual_G12 {height: calc((100vw - (var(--container-gap) / 3 * 4)) / 100 * 44.286) !important;
+
+    /* size */
+    --control-width: 17.35rem;
+    --control-basic-height: 1rem;
+    --radius-big: 2.5rem;
+    --radius-small: 1.25rem;
+
+    --mask-moving-x: 1rem;
+  }
+  .visual_G12::before {width: 128px; height: 66px;}
+  .visual_G12 .control-group .page-wrap .current {font-size: 1.1em;}
+  .visual_G12 .control-group .page-wrap .total {font-size: 0.8em;}
+  .visual_G12 .control-group .button-wrap button {font-size: 1.25em;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 1024px) and (min-width: 769px) {
+  
+    /* Basic */
+    .visual_G12 {
+
+      /* size */
+      --control-basic-height: 0.5rem;
+    }
+}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .visual_G12 {height: calc((100vw - var(--container-gap)) / 100 * 44.286) !important;
+
+    /* size */
+    --control-width: 12rem;
+    --control-basic-height: 0.5rem;
+    --radius-big: 1.5rem; 
+    --radius-small: 0.9rem;
+
+    --mask-moving-x: 0.75rem;
+  }
+  .visual_G12::before {width: 84px; height: 44px;}
+  .visual_G12 .control-group {column-gap: 0.9em;}
+  .visual_G12 .control-group .page-wrap .current {font-size: 0.75em;}
+  .visual_G12 .control-group .page-wrap .total {font-size: 0.8em;}
+  .visual_G12 .control-group .button-wrap button {font-size: 0.75em;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {
+
+  /* Basic */
+  .visual_G12 {
+
+    /* size */
+    --radius-big: 1.35rem; 
+    --radius-small: 0.8rem;
+  }
+  .visual_G12 .control-group .button-wrap {gap: 0.2em;}
+}
+
+
+
+@media (max-width: 480px) {
+
+  /* Basic */
+  .visual_G12 {
+
+    /* size */
+    --control-width: 7.5rem;
+    --control-basic-height: 0.4rem;
+    --radius-big: 1.1rem; 
+    --radius-small: 0.7rem;
+  }
+  .visual_G12::before {width: 54px; height: 28px;}
+  .visual_G12 .control-group {column-gap: 0.5em; width: calc(var(--control-width) * 0.65);}
+  .visual_G12 .control-group .page-wrap .current {font-size: 0.6em;}
+  .visual_G12 .control-group .page-wrap .total {font-size: 0.55em;}
+  .visual_G12 .control-group .button-wrap {gap: 0.2em;}
+  .visual_G12 .control-group .button-wrap button {font-size: 0.5em;}
+}
+
+
+
+@media (max-width: 380px) {
+
+  /* Basic */
+  .visual_G12 {
+
+    /* size */
+    --control-width: 7rem;
+    --control-basic-height: 0.2rem;
+    --radius-big: 1rem;
+    --radius-small: 0.7rem;
+  }
+  .visual_G12 .control-group .page-wrap {line-height: 0.9rem;}
+  .visual_G12 .control-group .page-wrap .total {padding-left: 1.5em;}
+  .visual_G12 .control-group .page-wrap .total::before {right: 1.13em;}
+  .visual_G12 .control-group .button-wrap {gap: 0.1em;}
+}

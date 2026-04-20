@@ -1,0 +1,97 @@
+{
+  "target": "중학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "그레이 스톤(2px)",
+          "labelColor": "rgba(173, 173, 173, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "페일 모브",
+          "labelColor": "rgba(255, 239, 249, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 239, 249, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "화이트 실버",
+          "labelColor": "rgba(210, 212, 216, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "민트 아이스",
+          "labelColor": "rgba(186, 192, 255, 1)",
+          "colors": {
+            "colorBackground": "rgba(186, 192, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "베이비 블루",
+          "labelColor": "rgba(219, 237, 255, 1)",
+          "colors": {
+            "colorBackground": "rgba(219, 237, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "페일 민트",
+          "labelColor": "rgba(244, 244, 244, 1)",
+          "colors": {
+            "colorBackground": "rgba(244, 244, 244, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "그레이 스톤(1px)",
+          "labelColor": "rgba(173, 173, 173, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "페일 그레이",
+          "labelColor": "rgba(217, 217, 217, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 3
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "우리 학교 바로가기 서비스"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상"
+    }
+  ]
+}

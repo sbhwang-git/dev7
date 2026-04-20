@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_dt_dta">
+
+	<!-- 자료관리자 시스템 리스트 sql -->
+	<sql id ="selectDtaSmList">
+		SELECT   
+			  IT.INSTT_CODE
+			, IT.INSTT_NM
+			, IT.INSTT_TY
+			, SM.SYS_ID
+			, SM.SYS_NM
+			, SM.SYS_TY
+			, ( <include refid="selectPopupStats" />  ) AS TOTAL_CNT
+		FROM
+			TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+		WHERE
+			IT.INSTT_CODE = SM.INSTT_CODE
+			AND SM.SYS_STTUS = 'O'
+		<include refid="srchDtaSmList" /> 
+		ORDER BY IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!-- 자료관리자 시스템 리스트 자료관리 통계 sql -->
+	<sql id ="selectPopupStats">
+		SELECT 
+			COUNT(*)
+		FROM 
+			TAP_DT_DTA_MANAGER DT
+		WHERE 1=1  
+			AND DT.SYS_ID = SM.SYS_ID
+	</sql>
+	
+	<!-- 자료관리자 시스템 리스트 검색조건 sql -->
+	<sql id ="srchDtaSmList">
+		<include refid="sch_sm_sys.selectInsttInQry_SM" />
+		<if test="@MybatisUtils@isNotEmpty(srchDtaSmTxt)">
+			AND (  		 
+				SM.SYS_NM like '%'||#{srchDtaSmTxt}||'%'
+				OR SM.SYS_TY like '%'||#{srchDtaSmTxt}||'%' 
+				)
+		</if>
+	</sql>
+	
+	<!-- 자료관리자 시스템 리스트 -->
+    <select id="selectDtaSmList" parameterType="egovMap" resultType="egovMap">
+	 	<include refid="selectDtaSmList" /> 
+	 </select>
+	 	
+	<!-- 자료관리자 시스템 리스트(페이징) -->
+    <select id="selectDtaSmListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+			PL.*
+		FROM (
+			SELECT 
+				  PO.*
+				, ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS rsn
+				, CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+				<include refid="selectDtaSmList" /> 
+			) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 자료관리자 시스템 리스트 (페이징 전체 카운트) -->
+    <select id="selectDtaSmListPagingCount" parameterType="map" resultType="int">
+		SELECT
+			COUNT(*)
+		FROM
+			TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM
+		WHERE
+			IT.INSTT_CODE = SM.INSTT_CODE
+			AND SM.SYS_STTUS = 'O'
+		<include refid="srchDtaSmList" /> 
+    </select>
+    
+	<!-- 자료관리자 메뉴리스트 -->
+    <select id="selectDtaMenuList" parameterType="map" resultType="egovMap">
+   		<![CDATA[
+   		WITH RECURSIVE MENU_TREE AS (
+		  SELECT
+		    MENU_ID,
+		    MENU_NM,
+		    MENU_LEVEL,
+		    USE_AT,
+		    UPPER_MENU_ID,
+		    NULL::VARCHAR AS UPPER_MENU_NM,
+		    MENU_NM::VARCHAR AS MENU_PATH,
+		    SORT_ORDR
+		  FROM TAP_MN_MENU_MANAGE
+		  WHERE SYS_ID = #{sysId}
+		    AND MENU_LEVEL = '1'
+		
+		  UNION ALL
+		
+		  SELECT
+		    M.MENU_ID,
+		    M.MENU_NM,
+		    M.MENU_LEVEL,
+		    M.USE_AT,
+		    M.UPPER_MENU_ID,
+		    P.MENU_NM AS UPPER_MENU_NM,
+		    (P.MENU_PATH || ' > ' || M.MENU_NM)::VARCHAR,
+		    M.SORT_ORDR
+		  FROM TAP_MN_MENU_MANAGE M
+		  JOIN MENU_TREE P ON P.MENU_ID = M.UPPER_MENU_ID
+		  WHERE M.SYS_ID = #{sysId}
+		)
+		SELECT
+		  SORT_ORDR,
+		  MENU_ID,
+		  MENU_NM,
+		  MENU_LEVEL,
+		  USE_AT,
+		  UPPER_MENU_ID,
+		  UPPER_MENU_NM,
+		  MENU_PATH
+		FROM MENU_TREE
+		ORDER BY SORT_ORDR
+		]]>
+    </select>
+    
+    <!-- 자료관리자 리스트 sql-->
+	<sql id ="selectDtaList">
+		<![CDATA[
+		WITH RECURSIVE MENU_PATH AS (
+		  SELECT 
+		    MENU_ID,
+		    UPPER_MENU_ID,
+		    MENU_NM,
+		    MENU_NM::VARCHAR AS PATH
+		  FROM TAP_MN_MENU_MANAGE
+		  WHERE MENU_LEVEL = '1'
+		  
+		  UNION ALL
+		  
+		  SELECT 
+		    M.MENU_ID,
+		    M.UPPER_MENU_ID,
+		    M.MENU_NM,
+		    MP.PATH || ' > ' || M.MENU_NM
+		  FROM TAP_MN_MENU_MANAGE M
+		  JOIN MENU_PATH MP ON MP.MENU_ID = M.UPPER_MENU_ID
+		)
+	    SELECT  
+	    	  A.DTA_SN
+			, A.SYS_ID
+			, A.DTA_PSITN
+			, A.DTA_NM
+			, A.DTA_TELNO
+			, A.MENU_ID
+			, B.MENU_NM
+			, B.MENU_TY
+			, C.SYS_NM
+			, D.PATH AS MENU_PATH
+		FROM TAP_DT_DTA_MANAGER A, 
+			TAP_MN_MENU_MANAGE B, 
+			TAP_SM_SYS_MANAGE C,
+			MENU_PATH D
+		WHERE A.MENU_ID = B.MENU_ID 
+			AND A.SYS_ID = C.SYS_ID
+			AND A.MENU_ID = D.MENU_ID
+			AND A.SYS_ID = #{sysId}
+		]]>
+		<if test="@MybatisUtils@isNotEmpty(srchMenuNm)">
+			AND B.MENU_NM like '%'||#{srchMenuNm}||'%'
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(menuId)">
+			AND B.MENU_ID = #{menuId}
+		</if>
+		ORDER BY B.SORT_ORDR
+	</sql>
+	
+	<!--자료관리자 리스트 -->
+    <select id="selectDtaList" parameterType="map" resultType="egovMap">
+   		<include refid="selectDtaList" /> 
+    </select>
+    
+    <!-- 자료관리자 리스트 (페이징) -->
+    <select id="selectDtaListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+			PL.*
+		FROM (
+			SELECT 
+				  PO.*
+				, ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS rsn
+				, CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+				<include refid="selectDtaList" /> 
+			) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+    </select>
+    
+    <!-- 자료관리자 리스트 (페이징 전체 카운트) -->
+    <select id="selectDtaListPagingCount" parameterType="map" resultType="int">
+		SELECT
+			COUNT(*)
+		FROM  ( <include refid="selectDtaList" /> )
+    </select>
+    
+    <!-- 사이트 메뉴별 자료관리자 리스트 -->
+    <select id="selectDtaListBySite" parameterType="map" resultType="egovMap">
+		<![CDATA[
+		SELECT
+			  DTA_SN
+			, SYS_ID
+			, DTA_PSITN
+			, DTA_NM
+			, DTA_TELNO
+			, MENU_ID
+		FROM 
+			TAP_DT_DTA_MANAGER
+		WHERE 
+			MENU_ID = #{menuId}::numeric
+		ORDER BY DTA_SN DESC
+		]]>	
+    </select>
+    
+    <!-- 자료관리자 엑셀다운로드 : 전체메뉴 자료관리자 정보 조회 -->
+    <select id="selectDtaExcelList" parameterType="map" resultType="egovMap">
+		<![CDATA[
+		WITH RECURSIVE MENU_TREE AS (
+			  SELECT
+			    B.MENU_ID,
+			    B.UPPER_MENU_ID,
+			    B.MENU_NM,
+			    B.SORT_ORDR,
+			    B.SYS_ID,
+			    B.USE_AT,
+			    B.MENU_NM::VARCHAR AS PATH
+			  FROM TAP_MN_MENU_MANAGE B
+			  WHERE B.SYS_ID = #{sysId}
+			    AND B.USE_AT = 'Y'
+			    AND B.MENU_LEVEL = '1'
+			
+			  UNION ALL
+			
+			  SELECT
+			    M.MENU_ID,
+			    M.UPPER_MENU_ID,
+			    M.MENU_NM,
+			    M.SORT_ORDR,
+			    M.SYS_ID,
+			    M.USE_AT,
+			    (MT.PATH || ' > ' || M.MENU_NM)::VARCHAR
+			  FROM TAP_MN_MENU_MANAGE M
+			  JOIN MENU_TREE MT ON MT.MENU_ID = M.UPPER_MENU_ID
+			  WHERE M.SYS_ID = #{sysId}
+			    AND M.USE_AT = 'Y'
+		)
+		SELECT
+			  MT.MENU_ID,
+			  MT.PATH AS MENU_NM,
+			  A.DTA_PSITN,
+			  A.DTA_NM,
+			  A.DTA_TELNO,
+			  A.DTA_SN,
+			  MT.MENU_NM AS MENU
+			FROM MENU_TREE MT
+			LEFT JOIN TAP_DT_DTA_MANAGER A
+			  ON A.SYS_ID = MT.SYS_ID AND A.MENU_ID = MT.MENU_ID
+			ORDER BY MT.SORT_ORDR
+		]]>
+	</select>
+    
+	<!--자료관리자 상세조회 -->
+    <select id="selectDtaInfo" parameterType="map" resultType="egovMap">
+   		<![CDATA[
+   		WITH RECURSIVE MENU_PATH AS (
+		  SELECT
+		    MENU_ID,
+		    UPPER_MENU_ID,
+		    MENU_NM,
+		    MENU_NM::VARCHAR AS PATH
+		  FROM TAP_MN_MENU_MANAGE
+		  WHERE MENU_LEVEL = '1'
+		
+		  UNION ALL
+		
+		  SELECT
+		    M.MENU_ID,
+		    M.UPPER_MENU_ID,
+		    M.MENU_NM,
+		    (MP.PATH || ' > ' || M.MENU_NM)::VARCHAR
+		  FROM TAP_MN_MENU_MANAGE M
+		  JOIN MENU_PATH MP ON MP.MENU_ID = M.UPPER_MENU_ID
+		)
+		SELECT
+			  A.DTA_SN
+			, A.SYS_ID
+			, A.DTA_PSITN
+			, A.DTA_NM
+			, A.DTA_TELNO
+			, A.MENU_ID
+			, B.MENU_NM
+			, B.MENU_TY
+			, C.SYS_NM
+			, MP.PATH AS MENU_PATH
+		FROM TAP_DT_DTA_MANAGER A
+		JOIN TAP_MN_MENU_MANAGE B ON A.MENU_ID = B.MENU_ID
+		JOIN TAP_SM_SYS_MANAGE C ON A.SYS_ID = C.SYS_ID
+		LEFT JOIN MENU_PATH MP ON A.MENU_ID = MP.MENU_ID
+		WHERE A.DTA_SN = #{dtaSn}::numeric
+		]]>
+    </select>
+  
+  	<!-- 자료관리자 등록 -->
+	<insert id="insertDtaInfo" parameterType="map" >
+    	INSERT INTO TAP_DT_DTA_MANAGER (
+			  DTA_SN
+			, SYS_ID
+			, DTA_PSITN
+			, DTA_NM
+			, DTA_TELNO
+			, MENU_ID
+        ) VALUES (
+			  nextval('seq_dta_sn')
+			, #{sysId} 
+			, #{dtaPsitn} 
+			, #{dtaNm} 
+			, #{dtaTelno} 
+			, cast(#{menuId} as numeric)
+        )
+	</insert>
+
+    <!-- 자료관리자 수정 -->
+    <update id="updateDtaInfo" parameterType ="map">
+		UPDATE
+			TAP_DT_DTA_MANAGER	
+		SET 
+			  DTA_PSITN  = #{dtaPsitn}
+			, DTA_NM     = #{dtaNm}
+			, DTA_TELNO  = #{dtaTelno}
+			, MENU_ID    = cast(#{menuId} as numeric)
+		WHERE DTA_SN = #{dtaSn}::numeric
+	</update>
+	
+	<!-- 자료관리자 일괄 변경 (팝업) -->
+	<update id="updateDtaAllInfo" parameterType ="map">
+		UPDATE
+			TAP_DT_DTA_MANAGER
+		SET
+			  DTA_PSITN  	= #{afterDtaPsitn}
+			, DTA_NM  		= #{afterDtaNm}
+			, DTA_TELNO 	= #{afterDtaTelno}			
+		WHERE 
+			SYS_ID 			= #{sysId}
+			AND DTA_PSITN 	= #{beforeDtaPsitn}
+			AND DTA_NM 		= #{beforeDtaNm}
+			AND DTA_TELNO 	= #{beforeDtaTelno}
+	</update>
+	
+	<!-- 자료관리자 삭제 -->
+	<delete id="deleteDtaInfo" parameterType="map" >
+    	DELETE FROM TAP_DT_DTA_MANAGER
+        WHERE DTA_SN = #{dtaSn}::numeric
+   	</delete>
+   	
+   	<!-- 자료관리자 전체 삭제 (엑셀 일괄 등록 작업) -->
+	<delete id="deleteAllDtaInfo" parameterType ="map">
+		DELETE FROM TAP_DT_DTA_MANAGER
+		WHERE SYS_ID = #{sysId}
+	</delete>
+
+</mapper>

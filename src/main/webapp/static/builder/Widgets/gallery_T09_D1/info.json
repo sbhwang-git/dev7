@@ -1,0 +1,134 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "갤러리",
+  "width": "75%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "피치 오렌지",
+          "labelColor": "rgba(255, 225, 190, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 225, 190, 1)",
+            "colorActive": "rgba(219, 117, 0, 1)",
+            "colorTextTitle": "rgba(17, 17, 17, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "코랄 핑크",
+          "labelColor": "rgba(255, 147, 161, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 147, 161, 1)",
+            "colorActive": "rgba(205, 27, 50, 1)",
+            "colorTextTitle": "rgba(255, 255, 255, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(97, 190, 255, 1)",
+          "colors": {
+            "colorBackground": "rgba(97, 190, 255, 1)",
+            "colorActive": "rgba(0, 92, 161, 1)",
+            "colorTextTitle": "rgba(255, 255, 255, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "라일락 퍼플",
+          "labelColor": "rgba(151, 127, 242, 1)",
+          "colors": {
+            "colorBackground": "rgba(151, 127, 242, 1)",
+            "colorActive": "rgba(102, 61, 255, 1)",
+            "colorTextTitle": "rgba(255, 255, 255, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "차콜 그레이",
+          "labelColor": "rgba(86, 86, 86, 1)",
+          "colors": {
+            "colorBackground": "rgba(86, 86, 86, 1)",
+            "colorActive": "rgba(255, 255, 255, 1)",
+            "colorTextTitle": "rgba(255, 255, 255, 1)",
+            "colorActiveText": "rgba(17, 17, 17, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "라이트 코랄",
+          "labelColor": "rgba(255, 167, 167, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 167, 167, 1)",
+            "colorActive": "rgba(216, 100, 100, 1)",
+            "colorTextTitle": "rgba(255, 255, 255, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "딥 스카이 블루",
+          "labelColor": "rgba(7, 138, 205, 1)",
+          "colors": {
+            "colorBackground": "rgba(7, 138, 205, 1)",
+            "colorActive": "rgba(1, 43, 86, 1)",
+            "colorTextTitle": "rgba(255, 255, 255, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "포레스트 그린",
+          "labelColor": "rgba(117, 176, 111, 1)",
+          "colors": {
+            "colorBackground": "rgba(117, 176, 111, 1)",
+            "colorActive": "rgba(0, 128, 84, 1)",
+            "colorTextTitle": "rgba(255, 255, 255, 1)",
+            "colorActiveText": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "포토갤러리"
+    },
+    {
+      "type": "form-list-gallery",
+      "name": "target",
+      "label": "게시판"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorTextTitle",
+      "label": "제목 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "강조 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveText",
+      "label": "강조 텍스트 색상"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+﻿@charset "utf-8";
+
+#container {position:relative;}
+#container:after {content:""; display:block; clear:both;}
+
+.main_content {position:relative; z-index:2; width:1200px; margin:-270px auto 0 } /* 180927 수정 */
+.main_content:after {content:""; display:block; clear:both;}
+
+.MC_box1 {position:relative; width:100%; height:440px;} /* 비주얼 180927 수정 */
+.MC_box2 {position:relative; width:700px; height:210px; float:left; } /* 게시판 */
+.MC_box3 {position:relative; width:340px; height:210px; float:right;} /* 팝업 */
+.MC_box4 {position:relative; width:760px; height:190px; float:left; margin:20px 0 20px; } /* 사진 180927 수정 */
+.MC_box5 {position:relative; width:400px; height:190px; float:right; margin:20px 0 20px;} /* 바로가기2 180927 수정 */
+.MC_box6 {position:relative; width:100%; height:132px; float:left; margin:0 0 20px} /* 바로가기 180927 수정 */
+.MC_box7 {position:relative; width:240px; height:219px; float:left;} /* 부서홈페이지 */
+.MC_box8 {position:relative; width:240px; height:219px; float:left; margin-left:20px;} /* 관내교육기관안내 */
+.MC_box9 {position:relative; width:680px; height:219px; float:right;} /* 사용자별 */
+.MC_box10 {position:relative; width:1200px; height:80px; margin:0 auto;}/* 배너모음 */
+
+@media screen and (max-width:1019px) {
+	
+	#container,
+	.main_content,
+	.MC_box1, .MC_box2, .MC_box3, .MC_box4, .MC_box5, .MC_box6, .MC_box7, .MC_box8, .MC_box9, .MC_box10, 
+	.MC_box11, .MC_box12, .MC_box13, .MC_box14, .MC_box15 {-webkit-box-sizing:border-box; -moz-box-sizing:border-box; -ms-box-sizing:border-box; box-sizing:border-box}
+	
+	.MC_box1, .MC_box2, .MC_box3, .MC_box4, .MC_box5, .MC_box6, .MC_box7, .MC_box8, .MC_box9, .MC_box10, 
+	.MC_box11, .MC_box12, .MC_box13, .MC_box14, .MC_box15 { -webkit-transition:all 0.3s ease; -moz-transition:all 0.3s ease; -ms-transition:all 0.3s ease; transition:all 0.3s ease }
+	
+	#container {width:100%; padding-top:80px;}
+	.main_content { width:95%; height:100%; margin:-140px auto 0  }
+	
+	.MC_box1 {width:100%; height:380px;}
+	.MC_box2 {width:100%; } /* 게시판 */
+	.MC_box3 {width:100%; height:auto; margin-top:3%;} /* 팝업 */
+	.MC_box4 {width:100%; margin:3% 0 3%;} /* 사진 */
+	.MC_box5 {width:100%; margin:0 0 3%; } /* 바로가기2 */
+	.MC_box6 {height:auto; margin:0 0 3%} /* 바로가기 */
+	.MC_box7 {width:49%;} /* 부서홈페이지 */
+	.MC_box8 {width:49%; float:right; margin-left:0;} /* 관내교육기관안내 */
+	.MC_box9 {width:100%; margin-top:3%;} /* 사용자별 */
+	.MC_box10 {width:100%;}	/* 배너모음 */
+	
+
+}
+
+@media screen and (max-width: 680px) {	
+
+	.main_content {margin:-180px auto 0  }
+
+	.MC_box3 {margin:5% 0 0;} /* 팝업 */
+	.MC_box4 {height:auto; margin:5% 0 5%;} /* 사진 */
+	.MC_box5 {margin:0 0 5%; } /* 바로가기2  */
+	.MC_box6 {margin:0 0 5%} /* 바로가기 */
+	.MC_box9 {margin:5% 0 0;} /* 사용자별 */
+
+}
+
+@media screen and (max-width: 580px) {	
+
+	#container {width:100%; padding-top:60px;}
+
+	.MC_box2 {height:auto } /* 게시판 */
+	.MC_box4 {height:auto} /* 사진 */
+	.MC_box5 {height:auto} /* 바로가기2  */
+	.MC_box7 {width:100%;} /* 부서홈페이지 */
+	.MC_box8 {width:100%; margin:5% 0 0} /* 관내교육기관안내 */
+	.MC_box9 {height:auto} /* 사용자별 */
+
+
+		
+}
+
+@media screen and (max-width: 480px) {		
+	
+
+}
+
+@media screen and (max-width: 380px) {
+	
+	.MC_box3 {margin:8% 0 0;} /* 팝업 */
+	.MC_box4 {margin:8% 0 8%;} /* 사진 */
+	.MC_box5 {margin:0 0 8%; } /* 바로가기2  */
+	.MC_box6 {margin:0 0 8%} /* 바로가기 */
+	.MC_box8 {margin:8% 0 0} /* 관내교육기관안내 */
+	.MC_box9 {margin:8% 0 0;} /* 사용자별 */
+	
+
+}

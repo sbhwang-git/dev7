@@ -1,0 +1,21 @@
+User-agent: Googlebot
+Disallow: /*/na/ntt
+
+User-agent: *
+Disallow: /common/nttFileDownload.do
+Disallow: /common/nttFileDownloadForSynap.do
+Disallow: /*%EB%8F%84%EB%B0%95*
+Disallow: /*%ED%86%A0%ED%86%A0*
+Disallow: /*%EB%B0%94%EC%B9%B4%EB%9D%BC*
+Disallow: /*%EC%B9%B4%EC%A7%80%EB%85%B8*
+Disallow: /*%EC%8A%AC%EB%A1%AF*
+Disallow: /*%ED%99%80%EB%8D%A4*
+Disallow: /*%EB%A8%B9%ED%8A%80*
+Disallow: /*%EC%82%AC%EC%84%A4*
+Disallow: /*%EC%8A%A4%ED%8F%AC%EC%B8%A0%EC%A4%91%EA%B3%84*
+Disallow: /*%EC%97%90%EB%B3%BC%EB%A3%A8%EC%85%98*
+Disallow: /*%ED%8C%8C%EC%9B%8C%EB%B3%BC*
+Disallow: /*%EB%A1%9C%EB%98%90%EC%A1%B0%EC%9E%91*
+Disallow: /*%EB%A7%88%EC%95%BD*
+
+Sitemap: https://dreameon.gne.go.kr/dreameon-sitemap.xml

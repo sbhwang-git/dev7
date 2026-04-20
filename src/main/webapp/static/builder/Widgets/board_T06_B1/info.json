@@ -1,0 +1,97 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "코랄 레드",
+          "labelColor": "rgba(244, 91, 105, 1)",
+          "colors": {
+            "colorSelectedTab": "rgba(244, 91, 105, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "브릴리언트 블루",
+          "labelColor": "rgba(0, 129, 221, 1)",
+          "colors": {
+            "colorSelectedTab": "rgba(0, 129, 221, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "티파니 그린",
+          "labelColor": "rgba(3, 166, 137, 1)",
+          "colors": {
+            "colorSelectedTab": "rgba(3, 166, 137, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "다크 청록",
+          "labelColor": "rgba(0, 116, 142, 1)",
+          "colors": {
+            "colorSelectedTab": "rgba(0, 116, 142, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "비비드 오렌지",
+          "labelColor": "rgba(255, 127, 80, 1)",
+          "colors": {
+            "colorSelectedTab": "rgba(255, 127, 80, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "딥 블루",
+          "labelColor": "rgba(4, 91, 150, 1)",
+          "colors": {
+            "colorSelectedTab": "rgba(4, 91, 150, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "미드나이트 블루",
+          "labelColor": "rgba(16, 75, 135, 1)",
+          "colors": {
+            "colorSelectedTab": "rgba(16, 75, 135, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(40, 141, 243, 1)",
+          "colors": {
+            "colorSelectedTab": "rgba(40, 141, 243, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "학교소식",
+      "maxLength": 4
+    },
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorSelectedTab",
+      "label": "선택된 탭 색상"
+    }
+  ]
+}

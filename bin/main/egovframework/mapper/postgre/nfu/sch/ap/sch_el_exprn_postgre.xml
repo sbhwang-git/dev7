@@ -1,0 +1,817 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_el_exprn">
+
+	<select id="selectExprnSeq" resultType="string">
+        SELECT nextval('seq_exprn_sn')
+    </select>
+    
+    <select id="selectExprnCloseSeq" resultType="string">
+        SELECT nextval('seq_close_sn')
+    </select>
+    
+    <select id="selectExprnNmprSeq" resultType="string">
+    	SELECT nextval('seq_exprn_reqst_sn')
+    </select>
+    
+	<sql id="selectExprnList">
+		 <![CDATA[ SELECT	
+				EXPRN_SN
+				,SYS_ID
+				,EXPRN_SJ
+				,EXPRN_CN
+				,USE_AT
+				,EXPRN_NMPR
+				,EXPRN_TRGET
+				,TO_CHAR(REQST_BGNDE,'YYYY/MM/DD') AS REQST_BGNDE
+				,TO_CHAR(REQST_ENDDE,'YYYY/MM/DD') AS REQST_ENDDE
+				,REQST_BGNDE_TIME
+				,REQST_ENDDE_TIME
+				,CASE WHEN TO_CHAR(REQST_BGNDE,'YYYY/MM/DD') <= TO_CHAR(CURRENT_TIMESTAMP,'YYYY/MM/DD') AND TO_CHAR(REQST_ENDDE,'YYYY/MM/DD') >= TO_CHAR(CURRENT_TIMESTAMP,'YYYY/MM/DD') THEN 0
+				      WHEN TO_CHAR(REQST_BGNDE,'YYYY/MM/DD') > TO_CHAR(CURRENT_TIMESTAMP,'YYYY/MM/DD') THEN 1 
+				      ELSE 2
+				END ORDR
+				,CASE 
+					 WHEN CURRENT_TIMESTAMP BETWEEN 
+						  TO_TIMESTAMP(TO_CHAR(REQST_BGNDE, 'YYYYMMDD') || REPLACE(REQST_BGNDE_TIME, ':', ''), 'YYYYMMDDHH24MI')
+						  AND 
+						  TO_TIMESTAMP(TO_CHAR(REQST_ENDDE, 'YYYYMMDD') || REPLACE(REQST_ENDDE_TIME, ':', ''), 'YYYYMMDDHH24MI')
+					  THEN 'Y'
+                     WHEN CURRENT_TIMESTAMP > 
+       					  TO_TIMESTAMP(TO_CHAR(REQST_ENDDE, 'YYYYMMDD') || REPLACE(REQST_ENDDE_TIME, ':', ''), 'YYYYMMDDHH24MI')
+  					 THEN 'N'
+  				     ELSE 'B'
+				 END AS TIME_CHECK
+				,TO_CHAR(OPER_BGNDE,'YYYY/MM/DD') AS OPER_BGNDE
+				,TO_CHAR(OPER_ENDDE,'YYYY/MM/DD') AS OPER_ENDDE
+				,OPER_BGNDE_TIME
+				,OPER_ENDDE_TIME
+				,EXPRN_AUTHOR
+				,REG_ID
+				,REG_NM
+				,REG_DT
+				,IMAGE_ID
+				,OPER_DAY
+		FROM TAP_EL_EXPRN_LRN_MANAGE
+		WHERE SYS_ID = #{sysId}
+		]]>
+		<if test="@MybatisUtils@isNotEmpty(srchTxt)">           
+           AND EXPRN_SJ LIKE '%'||#{srchTxt}||'%'
+		</if>	
+		<if test="@MybatisUtils@isNotEmpty(hmpgUseAt)">           
+           AND USE_AT = 'Y'
+		</if>	
+		
+		ORDER BY ORDR,EXPRN_SN
+	</sql>
+	
+	<select id="selectExprnList" parameterType="map" resultType="egovMap">
+		<include refid="selectExprnList" /> 
+		
+	</select>
+
+	<!-- 체험학습 시스템 페이징 -->
+	<select id="selectExprnListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS RSN
+        		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectExprnList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+
+
+
+    <!-- 체험학습 시스템 리스트 통계 sql -->
+	<sql id="selectExprnState">
+		SELECT COUNT(*) AS CNT
+		FROM TAP_EL_EXPRN_LRN_MANAGE A
+		WHERE  A.SYS_ID = SM.SYS_ID
+	</sql>
+	
+	<!-- 체험학습 시스템 리스트 sql -->
+	<sql id="selectExprnSmList">
+		SELECT IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+			  ,SM.SYS_NM 
+			  ,( <include refid="selectExprnState" /> ) AS TOTAL_CNT                                                                
+			  FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+			 
+			 ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!-- 체험학습 시스템 리스트 -->
+	<select id="selectExprnSmList" parameterType="map" resultType="egovMap">
+		<include refid="selectExprnSmList"/>
+	</select>
+	
+	<!-- 체험학습 시스템 페이징 -->
+	<select id="selectExprnSmListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS RSN
+        		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectExprnSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	<!-- 체험학습 시스템 페이징 카운트 -->
+
+	<sql id="closeExprnList">
+		SELECT	
+				 CLOSE_SN
+				,EXPRN_SN
+				,SYS_ID
+				,(SELECT B.EXPRN_SJ FROM TAP_EL_EXPRN_LRN_MANAGE B WHERE EXPRN_SN = A.EXPRN_SN) AS EXPRN_SJ
+				,CLOSE_SJ
+				,TO_CHAR(BGNDE,'YYYY/MM/DD') AS BGNDE
+				,TO_CHAR(ENDDE,'YYYY/MM/DD') AS ENDDE
+				,ALL_AT
+		FROM TAP_EL_EXPRN_LRN_CLOSE A
+		WHERE SYS_ID = #{sysId}
+		<if test="@MybatisUtils@isNotEmpty(srchTxt)">           
+           AND CLOSE_SJ LIKE '%'||#{srchTxt}||'%'
+		</if>	
+	</sql>
+	
+	<select id="closeExprnList" parameterType="map" resultType="egovMap">
+		<include refid="closeExprnList" /> 
+	</select>
+
+	<!-- 체험학습 시스템 페이징 -->
+	<select id="closeExprnListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,rownum as rsn
+        		,CASE WHEN ROWNUM = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="closeExprnList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+
+	
+	<!-- 	체험학습 정보 등록  -->
+	<insert id="insertExprnInfo" parameterType="map">
+		INSERT INTO TAP_EL_EXPRN_LRN_MANAGE 
+			(
+				 EXPRN_SN
+				,SYS_ID
+				,EXPRN_SJ
+				,EXPRN_CN
+				,USE_AT
+				,EXPRN_NMPR
+				,EXPRN_TRGET
+				,REQST_BGNDE
+				,REQST_ENDDE
+				,REQST_BGNDE_TIME
+				,REQST_ENDDE_TIME
+				,OPER_BGNDE
+				,OPER_ENDDE
+				,OPER_BGNDE_TIME
+				,OPER_ENDDE_TIME
+				,EXPRN_AUTHOR
+				,REG_ID
+				,REG_NM
+				,REG_DT
+				,IMAGE_ID
+				,OPER_DAY
+				,REQST_YN_DATE
+				,REQST_CANCEL_DATE
+			)VALUES (
+				CAST(#{exprnSn} AS numeric)
+			   ,#{sysId}
+			   ,#{exprnSj}
+			   ,#{exprnCn}
+			   ,#{useAt}
+			   ,CAST(#{exprnNmpr} AS numeric)
+			   ,#{exprnTrget}
+			   ,to_date(#{reqstBgnde},'YYYY/MM/DD')
+			   ,to_date(#{reqstEndde},'YYYY/MM/DD')
+			   ,#{reqstBgndeTime}
+			   ,#{reqstEnddeTime}
+			   ,to_date(#{operBgnde},'YYYY/MM/DD') 
+			   ,to_date(#{operEndde},'YYYY/MM/DD')
+			   ,#{operBgndeTime}
+			   ,#{operEnddeTime}
+			   ,#{exprnAuthor}
+			   ,#{regId}
+			   ,#{regNm}
+			   ,CURRENT_TIMESTAMP
+			   ,#{imageId}
+			   ,#{operDay}		
+			   ,#{reqstYnDate}
+			   ,#{reqstCancelDate}	   
+			)
+	</insert>    
+	
+	<delete id="deleteExprnInfo"  parameterType="map">
+		DELETE FROM TAP_EL_EXPRN_LRN_MANAGE WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+	</delete>
+	
+	<delete id="deleteExprnNmpr"  parameterType="map">
+		DELETE FROM TAP_EL_EXPRN_LRN_NMPR WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+	</delete>
+	
+	
+	<select id="selectExprnInfo" parameterType="map" resultType="egovMap">
+		SELECT	
+				EXPRN_SN
+				,SYS_ID
+				,EXPRN_SJ
+				,EXPRN_CN
+				,USE_AT
+				,EXPRN_NMPR
+				,EXPRN_TRGET
+				,TO_CHAR(REQST_BGNDE,'YYYY/MM/DD' ) AS REQST_BGNDE
+				,TO_CHAR(REQST_ENDDE,'YYYY/MM/DD' ) AS REQST_ENDDE
+				,REQST_BGNDE_TIME
+				,REQST_ENDDE_TIME
+				,TO_CHAR(OPER_BGNDE,'YYYY/MM/DD') AS OPER_BGNDE
+				,TO_CHAR(OPER_ENDDE,'YYYY/MM/DD') AS OPER_ENDDE
+				,OPER_BGNDE_TIME
+				,OPER_ENDDE_TIME
+				,EXPRN_AUTHOR
+				,REG_ID
+				,REG_NM
+				,REG_DT
+				,IMAGE_ID
+				,(SELECT FILE_STRE_COURS FROM TSA_ATCH_FILE_DETAIL WHERE IMAGE_ID=FILE_ID) AS FILE_PATH
+				,OPER_DAY
+				,REQST_YN_DATE
+				,REQST_CANCEL_DATE
+		FROM TAP_EL_EXPRN_LRN_MANAGE
+		WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+	</select>
+	
+	<update id="updateExprnInfo" parameterType="map">
+		UPDATE TAP_EL_EXPRN_LRN_MANAGE SET
+			 EXPRN_SJ = #{exprnSj}
+			,EXPRN_CN = #{exprnCn}
+			,USE_AT   = #{useAt}
+			,EXPRN_NMPR  = CAST(#{exprnNmpr} AS numeric)
+			,EXPRN_TRGET = #{exprnTrget}
+			,REQST_BGNDE = to_date(#{reqstBgnde},'YYYY/MM/DD')
+			,REQST_ENDDE = to_date(#{reqstEndde},'YYYY/MM/DD')
+			,REQST_BGNDE_TIME = #{reqstBgndeTime}
+			,REQST_ENDDE_TIME = #{reqstEnddeTime}
+			,OPER_BGNDE  = to_date(#{operBgnde},'YYYY/MM/DD')
+			,OPER_ENDDE  = to_date(#{operEndde},'YYYY/MM/DD')
+			,OPER_BGNDE_TIME = #{operBgndeTime}
+			,OPER_ENDDE_TIME = #{operEnddeTime}
+			,EXPRN_AUTHOR   = #{exprnAuthor}
+			,IMAGE_ID = #{imageId}
+			,OPER_DAY = #{operDay}
+			,REQST_YN_DATE  = #{reqstYnDate}
+			,REQST_CANCEL_DATE = #{reqstCancelDate}
+		WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+	
+	</update>
+	
+	<insert id="insertCloseExprn" parameterType="map">
+		INSERT INTO TAP_EL_EXPRN_LRN_CLOSE
+			(
+				 CLOSE_SN
+				,EXPRN_SN
+				,SYS_ID
+				,CLOSE_SJ
+				,BGNDE
+				,ENDDE
+				,ALL_AT
+			)
+		VALUES
+			(
+				 CAST(#{closeSn} AS numeric)
+				,CAST(#{exprnSn} AS numeric)
+				,#{sysId}
+				,#{closeSj}
+				,#{bgnde}
+				,#{endde}
+				,#{allAt}
+			)
+	
+	</insert>
+	
+	<delete id="exprnCloseDelete" parameterType="map">
+		DELETE FROM TAP_EL_EXPRN_LRN_CLOSE 
+		WHERE CLOSE_SN = CAST(#{closeSn} AS numeric)
+	</delete>
+	
+	<select id="selectExprnCloseInfo" parameterType="map" resultType="egovMap">
+		SELECT  
+			 	CLOSE_SN
+				,EXPRN_SN
+				,SYS_ID
+				,CLOSE_SJ
+				,TO_CHAR(BGNDE,'YYYY/MM/DD') AS BGNDE
+				,TO_CHAR(ENDDE,'YYYY/MM/DD') AS ENDDE
+				,ALL_AT
+		FROM TAP_EL_EXPRN_LRN_CLOSE
+ 		WHERE CLOSE_SN = CAST(#{closeSn} AS numeric)
+	</select>
+	
+	<update id="updateExprnClose" parameterType="map">
+		UPDATE TAP_EL_EXPRN_LRN_CLOSE SET
+			EXPRN_SN = CAST(#{exprnSn} AS numeric)
+		   ,CLOSE_SJ =#{closeSj}
+		   ,BGNDE  = #{bgnde}
+		   ,ENDDE  = #{endde}
+		   ,ALL_AT = #{allAt}
+		WHERE CLOSE_SN = CAST(#{closeSn} AS numeric)
+		   
+	
+	</update>
+	
+	
+	<select id="selectSchdulList" parameterType="map" resultType="egovMap">
+	 <![CDATA[
+		SELECT A.EXPRN_SN,
+		       A.EXPRN_SJ,
+		       A.EXPRN_NMPR,
+		       C.DATES,
+		       (
+		         SELECT COUNT(*)
+		           FROM TAP_EL_EXPRN_LRN_NMPR
+		          WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+		            AND TO_DATE(C.DATES, 'YYYY/MM/DD') = REQST_DT
+		            AND REQST_AT IN ('Y','N')
+		       ) AS NMPR_CNT,
+		
+		       CASE
+		         WHEN (
+		           SELECT COUNT(*)
+		             FROM TAP_EL_EXPRN_LRN_CLOSE
+		            WHERE (EXPRN_SN = CAST(#{exprnSn} AS numeric) OR ALL_AT = 'Y')
+		              AND TO_DATE(C.DATES, 'YYYY/MM/DD') BETWEEN BGNDE AND ENDDE
+		         ) > 0 THEN 'I'
+		         ELSE
+		           CASE
+		             WHEN (
+		               SELECT COUNT(*)
+		                 FROM TAP_EL_EXPRN_LRN_NMPR
+		                WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+		                  AND TO_DATE(C.DATES, 'YYYY/MM/DD') = REQST_DT
+		                  AND REQST_AT IN ('Y','N')
+		             ) >= EXPRN_NMPR THEN 'N'
+		             WHEN TO_DATE(C.DATES, 'YYYY/MM/DD') <= CURRENT_DATE
+		                  OR (
+		                    TO_DATE(C.DATES, 'YYYY/MM/DD') - CURRENT_DATE > CAST(REQST_YN_DATE AS integer)
+		                    AND REQST_YN_DATE != '0'
+		                  )
+		             THEN 'C'
+		             ELSE 'Y'
+		           END
+		       END AS REQST_TY,
+		
+		       CASE
+		         WHEN (
+		           SELECT COUNT(*)
+		             FROM TAP_EL_EXPRN_LRN_CLOSE
+		            WHERE (EXPRN_SN = CAST(#{exprnSn} AS numeric) OR ALL_AT = 'Y')
+		              AND TO_DATE(C.DATES, 'YYYY/MM/DD') BETWEEN BGNDE AND ENDDE
+		         ) > 0 THEN (
+		           SELECT CLOSE_SJ
+		             FROM TAP_EL_EXPRN_LRN_CLOSE
+		            WHERE (EXPRN_SN = CAST(#{exprnSn} AS numeric) OR ALL_AT = 'Y')
+		              AND TO_DATE(C.DATES, 'YYYY/MM/DD') BETWEEN BGNDE AND ENDDE
+		            LIMIT 1
+		         )
+		         ELSE
+		           CASE
+		             WHEN (
+		                (SELECT COUNT(*)
+		                  FROM TAP_EL_EXPRN_LRN_NMPR
+		                 WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+		                   AND TO_DATE(C.DATES, 'YYYY/MM/DD') = REQST_DT
+		                   AND REQST_AT IN ('Y','N')
+						) >= EXPRN_NMPR
+		                OR TO_DATE(C.DATES, 'YYYY/MM/DD') <= CURRENT_DATE
+		             ) THEN
+		               '예약마감 (' 
+					   ||
+		               (SELECT COUNT(*)
+		                  FROM TAP_EL_EXPRN_LRN_NMPR
+		                 WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+		                   AND TO_DATE(C.DATES, 'YYYY/MM/DD') = REQST_DT
+		                   AND REQST_AT IN ('Y','N')
+						) 
+						|| '/' 
+						|| EXPRN_NMPR 
+						|| ')'
+		             WHEN TO_DATE(C.DATES, 'YYYY/MM/DD') - CURRENT_DATE > CAST(REQST_YN_DATE AS integer)
+		              AND REQST_YN_DATE != '0'
+		             THEN REQST_YN_DATE || '일 전 예약가능'
+		             ELSE
+		               '예약가능 (' 
+					   ||
+		               (SELECT COUNT(*)
+		                  FROM TAP_EL_EXPRN_LRN_NMPR
+		                 WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+		                   AND TO_DATE(C.DATES, 'YYYY/MM/DD') = REQST_DT
+		                   AND REQST_AT IN ('Y','N')
+						) 
+						|| '/' 
+						|| EXPRN_NMPR 
+						|| ')'
+		           END
+		       END AS REQST_TITLE
+		
+		FROM
+		  (SELECT *
+		     FROM TAP_EL_EXPRN_LRN_MANAGE
+		    WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+		  ) A,
+		  (
+		    SELECT TO_CHAR(make_dates, 'YYYY/MM/DD') AS DATES
+		      FROM generate_series(
+					   TO_DATE(#{monthFirst}, 'YYYY-MM-DD'),
+					   (DATE_TRUNC('month', TO_DATE(#{monthFirst}, 'YYYY/MM/DD')) + INTERVAL '1 month' - INTERVAL '1 day'),
+					   INTERVAL '1 day'
+		           ) AS make_dates
+		  ) C
+		WHERE TO_DATE(C.DATES, 'YYYY/MM/DD') BETWEEN A.OPER_BGNDE AND A.OPER_ENDDE
+		]]>
+		  AND C.DATES NOT IN <include refid="selectHolidayList" />
+		ORDER BY DATES
+
+	</select>
+	
+<!-- 	휴일 제거  -->
+	<sql id="selectHolidayList">
+		<![CDATA[ 	
+		(
+			SELECT DATES
+		      FROM (
+		      -- 공휴일 및 기타 제외 날짜 조회 서브쿼리 시작
+		      -- 설날
+		      SELECT TO_CHAR(TO_DATE(SF_LUNAR_TO_SOLAR(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '0101'), 'YYYYMMDD') - INTERVAL '1 day', 'YYYY/MM/DD') AS DATES
+		      UNION ALL
+		      SELECT TO_CHAR(TO_DATE(SF_LUNAR_TO_SOLAR(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '0101'), 'YYYYMMDD') + INTERVAL '1 day', 'YYYY/MM/DD')
+		      UNION ALL
+		      -- 추석
+		      SELECT TO_CHAR(TO_DATE(SF_LUNAR_TO_SOLAR(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '0815'), 'YYYYMMDD') - INTERVAL '1 day', 'YYYY/MM/DD')
+		      UNION ALL
+		      SELECT TO_CHAR(TO_DATE(SF_LUNAR_TO_SOLAR(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '0815'), 'YYYYMMDD') + INTERVAL '1 day', 'YYYY/MM/DD')
+		      UNION ALL
+		      -- 석가탄신일
+		      SELECT TO_CHAR(TO_DATE(SF_LUNAR_TO_SOLAR(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '0408'), 'YYYYMMDD'), 'YYYY/MM/DD')
+		      UNION ALL
+		      -- 신정
+		      SELECT TO_CHAR(TO_DATE(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '0101', 'YYYYMMDD'), 'YYYY/MM/DD')
+		      UNION ALL
+		      -- 삼일절
+		      SELECT TO_CHAR(TO_DATE(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '0301', 'YYYYMMDD'), 'YYYY/MM/DD')
+		      UNION ALL
+		      -- 어린이날
+		      SELECT TO_CHAR(TO_DATE(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '0505', 'YYYYMMDD'), 'YYYY/MM/DD')
+		      UNION ALL
+		      -- 현충일
+		      SELECT TO_CHAR(TO_DATE(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '0606', 'YYYYMMDD'), 'YYYY/MM/DD')
+		      UNION ALL
+		      -- 광복절
+		      SELECT TO_CHAR(TO_DATE(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '0815', 'YYYYMMDD'), 'YYYY/MM/DD')
+		      UNION ALL
+		      -- 개천절
+		      SELECT TO_CHAR(TO_DATE(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '1003', 'YYYYMMDD'), 'YYYY/MM/DD')
+		      UNION ALL
+		      -- 한글날
+		      SELECT TO_CHAR(TO_DATE(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '1009', 'YYYYMMDD'), 'YYYY/MM/DD')
+		      UNION ALL
+		      -- 성탄절
+		      SELECT TO_CHAR(TO_DATE(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '1225', 'YYYYMMDD'), 'YYYY/MM/DD')
+		      UNION ALL
+		      -- 주말(토요일, 일요일) 제외
+		      (
+			      SELECT TO_CHAR(YYYYMMDD, 'YYYY/MM/DD') AS DATES
+			        FROM (
+			        	SELECT GENERATE_SERIES(
+			                 TO_DATE(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '0101', 'YYYYMMDD'),
+			                 TO_DATE(SUBSTRING(#{monthFirst} FROM 1 FOR 4) || '1231', 'YYYYMMDD'),
+			                 INTERVAL '1 day'
+		                ) AS YYYYMMDD
+			      	) dates_all
+			       WHERE TO_CHAR(YYYYMMDD, 'D') IN ('1', '7')
+			         AND TO_CHAR(YYYYMMDD, 'D') NOT IN (
+				          SELECT DISTINCT UNNEST(STRING_TO_ARRAY(OPER_DAY, ',')) AS OPER_DAY
+				            FROM TAP_EL_EXPRN_LRN_MANAGE
+		 		           WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+			         )
+		      )
+		    ) AS excluded_dates
+      	)
+      ]]>
+	
+	</sql>
+	
+	<!-- 신청일자에 정원 체크  -->
+	<select id="selectReqstInsertCheck" parameterType="map" resultType="string">
+	<![CDATA[ 		
+		SELECT CASE	WHEN (SELECT COUNT(*) FROM TAP_EL_EXPRN_LRN_NMPR 
+						   WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+						   AND REQST_DT = TO_DATE(#{reqstDt} ,'YYYY/MM/DD')
+						   AND REQST_AT ='Y') < EXPRN_NMPR THEN 'Y'
+            		ELSE 'N'
+        	   END RESULT
+		FROM TAP_EL_EXPRN_LRN_MANAGE WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+	]]>
+	</select>
+	
+	
+	<!-- 등록시 해당 아이디 중복검사  -->
+	<select id="selectReqstMberInfoToCheck" parameterType="map" resultType="int">
+		SELECT COUNT(*) FROM TAP_EL_EXPRN_LRN_NMPR
+		WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+		AND REQST_ID = #{reqstId}
+		AND REQST_DT = TO_DATE(#{reqstDt} ,'YYYY/MM/DD')
+		AND REQST_AT IN ('Y','N')
+	</select>
+	
+	<insert id="insertReqstMberInfo" parameterType="map">
+		INSERT INTO TAP_EL_EXPRN_LRN_NMPR 
+		(
+			NMPR_SN
+			,EXPRN_SN
+			,REQST_ID
+			,REQST_NM
+			,REQST_PHONE
+			,REQST_EMAIL
+			,REQST_ETC
+			,REQST_DT
+			,REG_DT
+			,REQST_AT
+		)VALUES(
+			CAST(#{nmprSn} AS numeric),
+			CAST(#{exprnSn} AS numeric),
+			#{reqstId},
+			#{reqstNm},
+			#{reqstPhone},
+			#{reqstEmail},
+			#{reqstEtc},
+			TO_DATE(#{reqstDt} ,'YYYY/MM/DD'),
+			CURRENT_TIMESTAMP,
+			'N'
+		)
+	
+	</insert>
+	
+	<sql id="selectReqstList"  >
+		SELECT 
+			 NMPR_SN
+			,EXPRN_SN
+			,REQST_ID
+			,REQST_NM
+			,pdb.dec('normal',REQST_PHONE) AS REQST_PHONE
+			,pdb.dec('normal',REQST_EMAIL) AS REQST_EMAIL
+			,REQST_ETC
+			,TO_CHAR(REQST_DT,'YYYY/MM/DD') AS REQST_DT
+			,TO_CHAR(REG_DT,'YYYY/MM/DD HH24:MI') AS REG_DT
+			,REQST_AT
+		FROM TAP_EL_EXPRN_LRN_NMPR
+		WHERE EXPRN_SN = CAST(#{exprnSn} AS numeric)
+		AND REQST_AT IN ('Y','N','C')
+		<if test="@MybatisUtils@isNotEmpty(srchTxt)">
+			AND (REQST_ID LIKE  '%'||#{srchTxt}||'%' OR REQST_NM LIKE '%'||#{srchTxt}||'%')
+		</if> 
+		<if test="@MybatisUtils@isNotEmpty(bgnde) and @MybatisUtils@isNotEmpty(endde) ">
+			AND REQST_DT BETWEEN TO_DATE(#{bgnde}, 'YYYY/MM/DD') AND TO_DATE(#{endde}, 'YYYY/MM/DD')
+		</if>
+		<if test="@MybatisUtils@isNotEmpty(comfmTy)">
+			AND REQST_AT = #{comfmTy} 
+		</if>
+		ORDER BY REQST_DT,REQST_AT,NMPR_SN
+	</sql>
+	
+	<select id="selectMberReqstList" parameterType="map" resultType="egovMap">
+		SELECT 
+			 A.NMPR_SN
+			,A.EXPRN_SN
+			,A.REQST_ID
+			,A.REQST_NM AS REQST_NM 
+			,pdb.dec('normal',A.REQST_PHONE) AS REQST_PHONE
+			,pdb.dec('normal',A.REQST_EMAIL) AS REQST_EMAIL
+			,A.REQST_ETC
+			,TO_CHAR(A.REQST_DT,'YYYY/MM/DD') AS REQST_DT
+			,TO_CHAR(A.REG_DT,'YYYY/MM/DD HH:MI') AS REG_DT
+			,A.REQST_AT
+			,B.EXPRN_SJ
+			,CASE WHEN (CAST(B.REQST_CANCEL_DATE AS INTEGER) > DATE_PART('day', A.REQST_DT - CURRENT_TIMESTAMP)
+			       AND REQST_CANCEL_DATE !='0'
+			      ) THEN 'N'
+        		  ELSE 'Y'
+		     END CANCEL_YN
+		FROM TAP_EL_EXPRN_LRN_NMPR A, TAP_EL_EXPRN_LRN_MANAGE B
+		WHERE REQST_ID = #{reqstId}
+		AND A.EXPRN_SN = B.EXPRN_SN
+		ORDER BY REQST_DT,NMPR_SN
+		
+	</select>
+	
+	<!-- 체험학습 신청 리스트  페이징 -->
+	<select id="selectReqstListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER (ORDER BY (SELECT 1)) AS RSN
+        		,CASE WHEN ROW_NUMBER() OVER (ORDER BY (SELECT 1)) = #{minSn} + 1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectReqstList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	
+	<update id="updateReqstAt" parameterType="map">
+		UPDATE TAP_EL_EXPRN_LRN_NMPR SET
+		REQST_AT= #{reqstAt}
+		WHERE NMPR_SN = #{nmprSn}::numeric 
+	</update>
+	
+	<!--예약조회 -->
+	<select id="selectReqstInfo" parameterType="map" resultType="egovMap">
+		SELECT 
+			 A.NMPR_SN
+			,A.EXPRN_SN
+			,A.REQST_ID
+			,A.REQST_NM
+			,pdb.dec('normal',A.REQST_PHONE) AS REQST_PHONE
+			,pdb.dec('normal',A.REQST_EMAIL) AS REQST_EMAIL
+			,A.REQST_ETC
+			,A.REQST_DT
+			,A.REG_DT
+			,A.REQST_AT
+			,B.EXPRN_SJ
+			,B.OPER_BGNDE_TIME
+			,B.OPER_ENDDE_TIME
+			,B.REQST_CANCEL_DATE
+			,B.REQST_YN_DATE
+		FROM TAP_EL_EXPRN_LRN_NMPR A, TAP_EL_EXPRN_LRN_MANAGE B
+		WHERE NMPR_SN = CAST(#{nmprSn} AS numeric)
+		AND A.EXPRN_SN = B.EXPRN_SN
+	</select>
+	
+	<!-- 	예약수정 -->
+	<update id="updateReqstInfo" parameterType="map">
+		UPDATE TAP_EL_EXPRN_LRN_NMPR SET 
+			REQST_PHONE = #{reqstPhone}
+		   ,REQST_EMAIL = #{reqstEmail}
+		   ,REQST_ETC = #{reqstEtc}
+		WHERE NMPR_SN = CAST(#{nmprSn} AS numeric)
+	</update>
+	
+	<!--예약 이력등록  -->
+	<select id="insertReqstHist" parameterType="map">
+		INSERT INTO TAP_EL_EXPRN_LRN_NMPR_HIST
+		(	 NMPR_SN
+			,EXPRN_SN
+			,REQST_ID
+			,REQST_NM
+			,REQST_PHONE
+			,REQST_EMAIL
+			,REQST_ETC
+			,REQST_DT
+			,REG_DT
+			,REQST_AT
+			,HIST_SEQ
+			,HIST_USER_ID
+			,HIST_USER_NM
+			,HIST_USER_IP
+			,HIST_DATE
+			,HIST_TY 
+		) 
+			SELECT 
+				 NMPR_SN
+				,EXPRN_SN
+				,REQST_ID
+				,REQST_NM
+				,REQST_PHONE
+				,REQST_EMAIL
+				,REQST_ETC
+				,REQST_DT
+				,REG_DT
+				,REQST_AT
+				,nextval('seq_reqst_hist_sn')
+				,#{histUserId}
+				,#{histUserNm}
+				,#{histUserIp}
+				,CURRENT_TIMESTAMP
+				,#{histTy}
+			FROM TAP_EL_EXPRN_LRN_NMPR
+			WHERE NMPR_SN = CAST(#{nmprSn} AS numeric)
+	
+	</select>
+	
+	
+	<select id="selectReqstCancelYn" parameterType="map" resultType="string">
+		<![CDATA[
+		SELECT  CASE WHEN (CAST(B.REQST_CANCEL_DATE AS INTEGER) > DATE_PART('day', A.REQST_DT - CURRENT_TIMESTAMP) AND REQST_CANCEL_DATE !='0')
+			    THEN 'N'
+        		ELSE 'Y'
+		        END CANCEL_YN
+	    FROM TAP_EL_EXPRN_LRN_NMPR A, TAP_EL_EXPRN_LRN_MANAGE B  
+	    WHERE NMPR_SN=CAST(#{nmprSn} AS numeric) AND A.EXPRN_SN = B.EXPRN_SN
+	    ]]> 
+	</select>
+	
+	
+</mapper>

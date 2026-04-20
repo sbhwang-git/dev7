@@ -1,0 +1,92 @@
+/* Basic */
+.popupzone_G10 {display: flex; flex-direction: column;
+
+  /* size */
+  --title-height: 1.6rem;
+  --title-between-content: 0.4rem;
+  --item-radius: 1rem;
+
+  /* color */
+  --colorBackground: #d8e9ff;
+}
+.popupzone_G10 .titWrap {display: flex; width: 100%; height: var(--title-height); line-height: var(--title-height);}
+.popupzone_G10 .titWrap * {height: 100%; line-height: inherit;}
+.popupzone_G10 .titWrap h2 {color: #222; white-space: nowrap; overflow: hidden; font-size: 1.2rem; font-weight: bold; flex: 1; letter-spacing: 0.5px;}
+.popupzone_G10 .control-group {display: flex; align-items: center; gap: 0.2rem; margin-left: 1rem;}
+.popupzone_G10 .control-group .page {display: flex; font-size: 0.85rem; letter-spacing: 0;}
+.popupzone_G10 .control-group .page strong {font-weight: 700;}
+.popupzone_G10 .control-group .page span {padding-left: 1.529em; position: relative;}
+.popupzone_G10 .control-group .page span::before {width: 0.9411em; height: 1px; left: 0.2529em; top: 50%; transform: translateY(-50%); position: absolute; content: ""; background-color: #ccc;}
+.popupzone_G10 .control-group .control {display: flex; font-size: 1rem; gap: 0.25rem;}
+.popupzone_G10 .control-group .control button {color: #888; font-size: 1.5rem;}
+.popupzone_G10 .control-group .control .btn-pause-play {display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; width: var(--title-height); height: var(--title-height); background-color: #fff; border: 1px solid #cecece; font-size: 1.3rem; color: #333;}
+.popupzone_G10 .control-group .control button i {height: auto; line-height: unset; transition: 0.3s;}
+.popupzone_G10 .control-group .control .btn-more {font-size: 0.8rem; color: #333;}
+.popupzone_G10 .slick-slider {width: 100%; height: calc(100% - var(--title-height) - var(--title-between-content)); margin-top: var(--title-between-content); border-top-left-radius: var(--item-radius); border-top-right-radius: var(--item-radius); border-bottom-left-radius: var(--item-radius); border-bottom-right-radius: var(--item-radius); background-color: var(--colorBackground); overflow: hidden;}
+.popupzone_G10 .slick-slider div {height: 100%;} 
+.popupzone_G10 .slick-slide {font-size: 0; line-height: 0;}
+.popupzone_G10 .slick-slide a {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; outline: none; position: relative;}
+.popupzone_G10 .slick-slide a:focus-visible::after {content: ""; position: absolute; inset: 0; border: 2px solid #111; border-radius: var(--item-radius); pointer-events: none;}
+.popupzone_G10 .slick-slide a img {width: 100%; height: 100%;}
+
+/* type2 */
+.popupzone_G10.type2 .titWrap h2 {display: none;}
+.popupzone_G10.type2 .control-group {width: 100%; margin-left: 0;justify-content: space-between;}
+
+/* No Data */
+.popupzone_G10 .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; background-color: var(--colorBackground); font-size: var(--font-size-no-data); text-align: center; padding: 0 1rem;}
+
+/* Active */
+.popupzone_G10 .control-group .control button:hover i,
+.popupzone_G10 .control-group .control button:focus-visible i {color: #333;}
+
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .popupzone_G10 {
+
+    /* size */
+    --title-height: 1.4rem;
+    --title-between-content: 0.6rem;
+    --item-radius: 0.8rem;
+  }
+  .popupzone_G10 .titWrap h2 {font-size: 1.05rem;}
+  .popupzone_G10 .control-group .page {font-size: 0.75rem;}
+  .popupzone_G10 .control-group .control button {font-size: 1rem;}
+  .popupzone_G10 .control-group .control .btn-pause-play {font-size: 1rem;}
+  .popupzone_G10 .control-group .control .btn-more {font-size: 0.75rem;} 
+}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .popupzone_G10 {
+
+    /* size */
+    --title-height: 1.2rem;
+    --title-between-content: 0.5rem;
+    --item-radius: 0.6rem;
+  }
+  .popupzone_G10 .titWrap h2 {font-size: 0.9rem;}
+  .popupzone_G10 .control-group .page {font-size: 0.65rem;}
+  .popupzone_G10 .control-group .control .btn-more {font-size: 0.7rem;} 
+  .popupzone_G10 .slick-slider {height: auto;}
+  .popupzone_G10 .slick-slide a img {height: var(--mobile-popupzone-image-height);}
+
+  /* No Data */
+  .popupzone_G10 .no-data {height: var(--mobile-popupzone-image-height);}
+}
+
+
+
+
+@media (max-width: 380px) {
+
+  /* Basic */
+  .popupzone_G10 .titWrap h2 {display: none;}
+}

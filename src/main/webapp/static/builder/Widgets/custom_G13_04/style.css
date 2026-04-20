@@ -1,0 +1,73 @@
+/* Basic */
+.custom_G13_04 {border-radius: var(--radius); background-color: var(--colorBackground); padding: 1.5rem 2rem; color: var(--colorText);
+
+  /* radius */
+  --radius: 2rem;
+
+  /* color */
+  --colorBackground: #01143f;
+  --colorText: #fff;
+}
+.custom_G13_04 .title {font-size: 1.2rem; font-weight: 700; white-space: nowrap; overflow: hidden;}
+.custom_G13_04 .content-wrap {display: flex; flex-direction: column; align-items: center; margin-top: 1.9rem;}
+.custom_G13_04 .content-wrap .address {line-height: 1.1;}
+.custom_G13_04 .content-wrap .address span {display: flex; align-items: center; font-size: 1.5rem; position: relative; z-index: 1;}
+.custom_G13_04 .content-wrap .address span::after {content: ""; flex: 1; height: 2px; background-color: #fff; margin-left: 0.75rem;}
+.custom_G13_04 .content-wrap .address strong {display: block; font-size: 2.225rem; font-weight: 700; white-space: nowrap; overflow: hidden;}
+.custom_G13_04 .content-wrap .info {max-height: 3em; font-size: 0.9rem; margin-top: 1.15rem; overflow: hidden;}
+.custom_G13_04 .content-wrap .info strong {font-weight: 700;}
+
+
+
+@media (max-width: 1479px) and (min-width: 1281px) {
+
+  /* Basic */
+  .custom_G13_04.w-25 .content-wrap {display: block;}
+  .custom_G13_04.w-25 .content-wrap .address strong {font-size: 1.775rem;}
+}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .custom_G13_04 .content-wrap {display: block; margin-top: 1.1rem;}
+  .custom_G13_04 .content-wrap .address strong {font-size: 2.3rem;}
+  .custom_G13_04 .content-wrap .info {margin-top: 0.6rem;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .custom_G13_04 {padding: 1rem 1.5rem;
+
+    /* radius */
+    --radius: 1rem;
+  }
+  .custom_G13_04 .title {font-size: 1rem;}
+  .custom_G13_04 .content-wrap {margin-top: 0.6rem;}
+  .custom_G13_04 .content-wrap .address strong {white-space: unset; overflow: unset;}
+  .custom_G13_04 .content-wrap .info {font-size: 0.7rem; margin-top: 0.4rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

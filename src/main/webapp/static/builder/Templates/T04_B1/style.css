@@ -1,0 +1,45 @@
+/* VAR */
+:root {
+
+  /* color : 아래 5개만 사용합니다. 그 이상 넘어갈 경우 디자이너에게 수정 요청해주세요. */
+  --colorUtilBackground: #5a8039;
+  --colorUtilText: #fff;
+  --colorMenuBackground: #fff;
+  --colorMenuText: #111;
+  --colorMenuTextActive: #5a8039;
+}
+
+
+
+/* header */
+header.forTemplate .header-top-search {height: 2.5rem; border-radius: 1.25rem; border-width: 1px; border-style: solid; border-top-color: var(--colorUtilBackground); border-right-color: var(--colorUtilBackground); border-bottom-color: var(--colorUtilBackground); border-left-color: var(--colorUtilBackground); background-color: #fff; padding-right: 0.3rem;}
+header.forTemplate .header-top-search button {width: 1.5rem; height: 1.5rem; border-radius: 0.75rem; background-color: var(--colorUtilBackground); font-size: 0.75rem; color: var(--colorUtilText); margin-left: 0.5rem;}
+header.forTemplate .header-top-util button {border-radius: 0.25rem; background-color: var(--colorUtilBackground); color: var(--colorUtilText);}
+header.forTemplate .header-bottom {border-top-color: #eeeff1; border-bottom-color: #eeeff1; background-color: var(--colorMenuBackground);}
+header.forTemplate .header-bottom-menu .depth-01 > li > a {color: var(--colorMenuText); transition: 0.3s;}
+header.forTemplate .header-bottom-menu .depth-01 > li > a span {padding: 0 2px; position: relative; z-index: 0;}
+header.forTemplate .header-bottom-menu .depth-01 > li > a span::after {content: ""; display: block; width: 0; height: 0.45em; border-radius: 0.225em; background-color: var(--colorMenuTextActive); opacity: 0.2; position: absolute; right: 0; bottom: 0; z-index: -1; transition: 0.3s;}
+/* header : active */
+header.forTemplate .header-bottom-menu .depth-01 > li.on > a,
+header.forTemplate .header-bottom-menu .depth-01 > li.active > a {color: var(--colorMenuTextActive);}
+header.forTemplate .header-bottom-menu .depth-01 > li.on > a,
+header.forTemplate .header-bottom-menu .depth-01 > li.active > a span::after {width: 100%; left: 0; right: unset;}
+
+/* main */
+main {position: relative; z-index: 0; overflow: hidden; background: #eff8ff;}
+
+/* section */
+main::before {content: ""; display: block; width: 100%; height: 100%; background: url('/static/builder/Templates/T04_B1/image/background_top.png') center top / contain no-repeat; position: absolute; left: 0; top: 0; z-index: -1;}
+main::after {content: ""; display: block; width: 100%; height: 100%; background: url('/static/builder/Templates/T04_B1/image/background_bottom.png') center bottom / contain no-repeat; position: absolute; right: 0; bottom: 0; z-index: -1;}
+
+
+
+@media (max-width: 1280px) {
+
+  /* header */
+  header.forTemplate .header-util .btn-menu {background-color: var(--colorUtilBackground); color: var(--colorUtilText);}
+
+  /* main */
+  main::before,
+  main::after {display: none;}
+}

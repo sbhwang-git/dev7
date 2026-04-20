@@ -1,0 +1,97 @@
+{
+  "target": "유치원",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "파스텔 그린",
+          "labelColor": "rgba(210, 237, 179, 1)",
+          "colors": {
+            "colorActive": "rgba(210, 237, 179, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "선샤인 옐로우",
+          "labelColor": "rgba(255, 227, 81, 1)",
+          "colors": {
+            "colorActive": "rgba(255, 227, 81, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "코랄 핑크",
+          "labelColor": "rgba(242, 107, 94, 1)",
+          "colors": {
+            "colorActive": "rgba(242, 107, 94, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "빌리언트 레드",
+          "labelColor": "rgba(255, 54, 54, 1)",
+          "colors": {
+            "colorActive": "rgba(255, 54, 54, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "위치 퍼플",
+          "labelColor": "rgba(167, 139, 250, 1)",
+          "colors": {
+            "colorActive": "rgba(167, 139, 250, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "일렉트릭 블루",
+          "labelColor": "rgba(37, 99, 235, 1)",
+          "colors": {
+            "colorActive": "rgba(37, 99, 235, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "딥 네이비",
+          "labelColor": "rgba(8, 28, 77, 1)",
+          "colors": {
+            "colorActive": "rgba(8, 28, 77, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(96, 161, 255, 1)",
+          "colors": {
+            "colorActive": "rgba(96, 161, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "바로가기"
+    },
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 8
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "활성화 색상"
+    }
+  ]
+}

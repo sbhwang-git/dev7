@@ -1,0 +1,180 @@
+/* Basic */
+.calendar_G06 {display: flex; flex-wrap: wrap;
+
+  /* size */
+  --title-width: 7rem;
+  --title-height: 2.5rem;
+  --title-radius: 1rem;
+  --item-radius: 1.25rem;
+  --swiper-height: 2.75rem;
+  --arrow-btn-size: 1.6rem;
+  --swiper-between-list: 1.25rem;
+
+  --list-row-gap: 0.9rem;
+  --list-column-gap: 2rem;
+
+  /* color */
+  --titleColor: #fff;
+  --titleColorBackground: #555c77;
+  --colorToday : #1DA278;
+  --colotPoint : #042299;
+  --colorMonthText: #fff;
+}
+.calendar_G06 .month-tit-wrap {width: 100%; display: flex; align-items: center; justify-content: space-between; height: var(--title-height); line-height: var(--title-height);}
+.calendar_G06 .month-tit-wrap h2 {display: block; width: var(--title-width); height: 100%; color: var(--titleColor); text-align: center;  border-radius: var(--title-radius) var(--title-radius) 0 0; background: var(--titleColorBackground); margin-right: 0.5rem; padding: 0 1rem;} 
+.calendar_G06 .month-tit-wrap h2 span {display: block; font-size: 1.1rem; font-weight: 700; white-space: nowrap; overflow: hidden;}
+.calendar_G06 .month-tit-wrap .btn-more {display: inline-flex; align-items: center; justify-content: center; background: #EEEFF3; width: calc(var(--title-height) * 0.7); height: calc(var(--title-height) * 0.7); border: 1px solid transparent; border-radius: 50%; color: #333333; font-size: 1.25rem; transition: 0.3s;}
+
+.calendar_G06 .calendar-list-group {width: 100%; height: calc(100% - var(--title-height)); border: 1px solid #d6d8dd; border-radius: 0 var(--item-radius) var(--item-radius) var(--item-radius); padding: 1.5rem 1.5rem 1.85rem;}
+.calendar_G06 .calendar-box {display: flex; flex-wrap: wrap; width: 100%;} 
+.calendar_G06 .calendar-box p.txt {display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--colorMonthText); background-color: var(--colotPoint); width: var(--swiper-height); height: var(--swiper-height);}
+.calendar_G06 .calendar-box p.txt strong {font-size: 1.15rem; font-weight: 700; display: inline-flex; align-items: baseline; gap: 0.1rem;}
+.calendar_G06 .calendar-box p.txt strong > span {font-size: 0.8rem; font-weight: 400;}
+.calendar_G06 .calendar-box .calendar-wrap {width: calc(100% - var(--swiper-height));}
+.calendar_G06 .calendar-slider {border-radius: 5rem; overflow: hidden; background: #F2F2F2; height: var(--swiper-height); position: relative; padding: 0 3.5rem;}
+.calendar_G06 .calendar-slider .swiper {width: 100%;}
+.calendar_G06 .calendar-slider .swiper-slide {width: auto !important; display: flex; align-items: center; justify-content: center;}
+.calendar_G06 .calendar-slider > button {position: absolute; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: var(--arrow-btn-size); height: var(--arrow-btn-size); line-height: var(--arrow-btn-size); background: #fff; border-radius: 50%; box-shadow: 0px 2px 3px rgba(0,0,0,0.15); color: #000; font-size: 1.25rem;}
+.calendar_G06 .calendar-slider > button.btn-prev {left: 0.75rem;}
+.calendar_G06 .calendar-slider > button.btn-next {right: 0.75rem;}
+.calendar_G06 .calendar-slider > button i {line-height: var(--arrow-btn-size);}
+
+.calendar_G06 .calendar-slider .dateSlider.scroll {transition: 0.3s;
+  mask-image: linear-gradient(to left, transparent, transparent 0.5rem, black 2rem, black calc(100% - 2rem), transparent calc(100% - 0.5rem), transparent);
+  -webkit-mask-position-x: 0;
+  -webkit-mask-position-y: 0;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.calendar_G06 .calendar-slider .dateSlider.scroll-end-left {
+  -webkit-mask-position-x: -2rem;
+  mask-size: calc(100% + 2rem) 100%;
+}
+.calendar_G06 .calendar-slider .dateSlider.scroll-end-right {
+  mask-size: calc(100% + 2rem) 100%;
+}
+.calendar_G06 .calendar-slider .dateSlider .swiper {height: var(--swiper-height);}
+.calendar_G06 .calendar-slider .dateSlider .swiper .swiper-slide .slide-item {padding: 0 0.55rem;}
+.calendar_G06 .calendar-slider .dateSlider .swiper .swiper-slide button.slide-item {cursor: pointer;}
+.calendar_G06 .calendar-slider .dateSlider .swiper .swiper-slide .slide-item span {font-size: 0.8rem; color: #000;}
+.calendar_G06 .calendar-slider .dateSlider .swiper .swiper-slide .slide-item span.today {color: var(--colorToday); font-weight: 700;}
+.calendar_G06 .calendar-slider .dateSlider .swiper .swiper-slide .slide-item span.event {color: var(--colotPoint); font-weight: 700;}
+.calendar_G06 .calendar-slider .dateSlider .swiper .swiper-wrapper {width: auto !important; justify-content: space-between;}
+
+.calendar_G06 .list-wrap {margin-top: var(--swiper-between-list); height: calc(100% - var(--swiper-height) - var(--swiper-between-list)); overflow-y: auto;}
+.calendar_G06 .list-wrap .list {display: flex; gap: var(--list-row-gap) var(--list-column-gap); flex-wrap: wrap;}
+.calendar_G06 .list-wrap .list li {width: calc((100% - var(--list-column-gap)) / 2); height: 0.95rem;}
+.calendar_G06 .list-wrap .list li .list-item {display: flex; align-items: center; position: relative; padding-left: 3.45rem; height: 100%;}
+.calendar_G06 .list-wrap .list li .list-item::before {position: absolute; content: ""; border-radius: 50%; width: 0.3rem; height: 0.3rem; background: #d0d0d0; left: 0; top: 50%; transform: translateY(-50%);}
+.calendar_G06 .list-wrap .list li .list-item span {position: absolute; top: 50%; transform: translateY(-50%); font-weight: 600; color: #000; left: 0.7rem;}
+.calendar_G06 .list-wrap .list li .list-item p {display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #000;}
+
+/* active */
+.calendar_G06 .month-tit-wrap .btn-more:hover,
+.calendar_G06 .month-tit-wrap .btn-more:focus-visible {background: #fff; color: #333; border-color: #333;}
+
+/* No Data */
+.calendar_G06 .list-wrap .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; text-align: center; font-size: var(--font-size-no-data);}
+
+
+
+@media (max-width: 1479px) and (min-width: 1281px) {
+
+  /* Responsive */
+  .calendar_G06.w-25 .calendar-box p.txt {display: none;}
+  .calendar_G06.w-25 .calendar-box .calendar-wrap {width: 100%;}
+}
+
+
+
+@media (min-width: 1281px) {
+
+  /* Responsive */
+  .calendar_G06.w-25 .calendar-list-group {padding: 1.5rem 1rem 1.85rem;}
+  .calendar_G06.w-25 .calendar-slider,
+  .calendar_G06.w-33 .calendar-slider {padding: 0 3rem;}
+  .calendar_G06.w-25 .calendar-slider .dateSlider .swiper .swiper-slide p,
+  .calendar_G06.w-25 .calendar-slider .dateSlider .swiper .swiper-slide button {padding: 0 0.3rem;}
+  .calendar_G06.w-25 .list-wrap .list li,
+  .calendar_G06.w-33 .list-wrap .list li {width: 100%;}
+}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .calendar_G06 {
+
+    /* size */
+    --title-width: 7.6rem;
+    --title-height: 2.25rem;
+    --swiper-height: 2.6rem;
+    --arrow-btn-size: 1.5rem;
+    --swiper-between-list: 1rem;
+    --list-row-gap: 0.6rem;
+  }
+  .calendar_G06 .month-tit-wrap h2 span {font-size: 1rem;}
+
+  .calendar_G06 .calendar-list-group {padding: 1rem;}
+  .calendar_G06 .calendar-box p.txt strong {font-size: 1rem;}
+  .calendar_G06 .calendar-box p.txt strong > span {font-size: 0.75rem;}
+  .calendar_G06 .calendar-slider {padding: 0 2.5rem;}
+  .calendar_G06 .calendar-slider > button {font-size: 1.2rem;}
+
+  .calendar_G06 .list-wrap .list li .list-item {font-size: 0.75rem; padding-left: 3rem;}
+}
+
+
+
+@media (max-width: 1024px) and (min-width: 769px) {
+
+  /* Responsive */
+  .calendar_G06.w-25 .list-wrap .list li,
+  .calendar_G06.w-33 .list-wrap .list li,
+  .calendar_G06.w-66 .list-wrap .list li,
+  .calendar_G06.w-75 .list-wrap .list li {width: 100%;}
+}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .calendar_G06 {
+
+    /* size */
+    --title-width: 6rem;
+    --title-height: 1.75rem;
+    --item-radius: 1rem;
+    --swiper-height: 2rem;
+    --arrow-btn-size: 1.25rem;
+    --swiper-between-list: 0.75rem;
+  }
+  .calendar_G06 .month-tit-wrap h2 span {font-size: 0.75rem;}
+  .calendar_G06 .month-tit-wrap .btn-more {font-size: 1rem;}
+
+  .calendar_G06 .calendar-list-group {height: auto; padding: 0.75rem;}
+  .calendar_G06 .calendar-box p.txt strong {font-size: 0.75rem;}
+  .calendar_G06 .calendar-box p.txt strong > span {font-size: 0.55rem;}
+  .calendar_G06 .calendar-slider {padding: 0 2.5rem;}
+  .calendar_G06 .calendar-slider .dateSlider .swiper .swiper-slide .slide-item {padding: 0 0.35rem;}
+  .calendar_G06 .calendar-slider .dateSlider .swiper .swiper-slide .slide-item span {font-size: 0.6rem;}
+  .calendar_G06 .calendar-slider > button {font-size: 0.8rem;}
+
+  .calendar_G06 .list-wrap {height: 3.85rem;}
+  .calendar_G06 .list-wrap .list li {height: 0.95rem;}
+  .calendar_G06 .list-wrap .list li .list-item {font-size: 0.65rem; padding-left: 2.65rem;}
+}
+
+
+
+@media (max-width: 480px) {
+
+  /* Basic */
+  .calendar_G06 .list-wrap .list li {width: 100%;}
+}
+
+
+
+@media (max-width: 380px) {}

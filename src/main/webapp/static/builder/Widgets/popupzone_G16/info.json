@@ -1,0 +1,20 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "팝업존",
+  "width": "33%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "POP UP"
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "현재 페이지 색상",
+      "default": "rgba(88, 100, 206, 1)"
+    }
+  ]
+}

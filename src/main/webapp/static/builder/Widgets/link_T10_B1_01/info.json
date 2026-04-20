@@ -1,0 +1,104 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "아쿠아 민트",
+          "labelColor": "rgba(230, 239, 243, 1)",
+          "colors": {
+            "colorIconBackground": "rgba(230, 239, 243, 1)",
+            "colorActive": "rgba(34, 171, 189, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "라임 민트",
+          "labelColor": "rgba(242, 249, 230, 1)",
+          "colors": {
+            "colorIconBackground": "rgba(242, 249, 230, 1)",
+            "colorActive": "rgba(120, 187, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "스카이 민트",
+          "labelColor": "rgba(235, 246, 248, 1)",
+          "colors": {
+            "colorIconBackground": "rgba(235, 246, 248, 1)",
+            "colorActive": "rgba(34, 171, 189, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "페일 블루",
+          "labelColor": "rgba(235, 242, 254, 1)",
+          "colors": {
+            "colorIconBackground": "rgba(235, 242, 254, 1)",
+            "colorActive": "rgba(47, 123, 236, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "로지 핑크",
+          "labelColor": "rgba(253, 238, 239, 1)",
+          "colors": {
+            "colorIconBackground": "rgba(253, 238, 239, 1)",
+            "colorActive": "rgba(233, 78, 93, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "라일락 퍼플",
+          "labelColor": "rgba(246, 240, 249, 1)",
+          "colors": {
+            "colorIconBackground": "rgba(246, 240, 249, 1)",
+            "colorActive": "rgba(157, 96, 194, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "피치 오렌지",
+          "labelColor": "rgba(255, 240, 230, 1)",
+          "colors": {
+            "colorIconBackground": "rgba(255, 240, 230, 1)",
+            "colorActive": "rgba(247, 99, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "쿨 그레이 블루",
+          "labelColor": "rgba(236, 240, 245, 1)",
+          "colors": {
+            "colorIconBackground": "rgba(236, 240, 245, 1)",
+            "colorActive": "rgba(59, 96, 150, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "name": "colorIconBackground",
+      "label": "아이콘 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "강조 색상"
+    },
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 4
+    }
+  ]
+}

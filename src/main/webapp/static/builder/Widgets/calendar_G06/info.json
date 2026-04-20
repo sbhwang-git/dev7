@@ -1,0 +1,44 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "행사일정"
+    },
+    {
+      "type": "color",
+      "name": "titleColor",
+      "label": "제목 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "titleColorBackground",
+      "label": "제목 배경 색상",
+      "default": "rgba(85, 92, 119, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorToday",
+      "label": "오늘 날짜 색상",
+      "default": "rgba(29, 162, 120, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colotPoint",
+      "label": "이벤트 텍스트 / 월 표시 배경 색상",
+      "default": "rgba(4, 34, 153, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorMonthText",
+      "label": "월 표시 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    }
+  ]
+}

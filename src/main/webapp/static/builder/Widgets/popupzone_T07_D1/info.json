@@ -1,0 +1,35 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "팝업존",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "테두리 둥글기 O"
+        },
+        {
+          "id": "theme-02",
+          "labelText": "테두리 둥글기 X"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "팝업존"
+    },
+    {
+      "type": "color",
+      "name": "colorPage",
+      "label": "현재 페이지 색상",
+      "default": "rgba(43, 69, 255, 1)"
+    }
+  ]
+}

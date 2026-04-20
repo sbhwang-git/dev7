@@ -1,0 +1,38 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "월간 주간업무"
+    },
+    {
+      "type": "color",
+      "name": "colorYearMonthBackground",
+      "label": "년월 / 요일 배경 색상",
+      "default": "rgba(29, 147, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorYearMonthText",
+      "label": "년월 / 요일 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorButtonBackground",
+      "label": "버튼 배경 색상",
+      "default": "rgba(0, 36, 70, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorButtonText",
+      "label": "버튼 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)"
+    }
+  ]
+}

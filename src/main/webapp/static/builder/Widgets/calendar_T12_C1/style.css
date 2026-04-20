@@ -1,0 +1,180 @@
+/* Basic */
+.calendar_T12_C1 {
+
+  /* size */
+  --title-height: 1.2rem;
+  --between-title-content: 1.4rem;
+  --calender-border: 1.5rem;
+  --weekend-height: 2.9rem;
+
+  /* color */
+  --colorActive: #ff8c27; /* 달 표시, 이벤트 */
+  --colorActiveText: #fff; /* 이벤트 텍스트 */
+  --colorToday: 158, 91, 33; /* 오늘 */
+  --colorWeekend: #f7f7f7; /* 요일 배경 */
+  --colorCalendarBackground: #fff; /* 달력 배경 */
+}
+.calendar_T12_C1 .title-group {display: flex; height: var(--title-height); line-height: var(--title-height);}
+.calendar_T12_C1 .title-group h2 {flex: 1; font-size: 1rem; font-weight: 700; color: #111; white-space: nowrap; overflow: hidden; letter-spacing: 0;}
+.calendar_T12_C1 .title-group .calendar-nav {display: flex; align-items: center; gap: 0.4rem; margin-left: 0.25rem;}
+.calendar_T12_C1 .title-group .calendar-nav .current {font-size: 1rem; letter-spacing: 0;}
+.calendar_T12_C1 .title-group .calendar-nav .current .year {font-weight: 500; color: #5c5c5c;}
+.calendar_T12_C1 .title-group .calendar-nav .current .month {font-weight: 800; color: var(--colorActive);}
+.calendar_T12_C1 .title-group .calendar-nav button {font-size: 1.2rem; color: #000; line-height: 1;}
+.calendar_T12_C1 .title-group .btn-more {display: flex; align-items: center; justify-content: center; height: var(--title-height); font-size: 1.2rem; color: #000; margin-left: 0.35rem;}
+
+.calendar_T12_C1 .calendar-group {display: flex; width: 100%; height: calc(100% - var(--title-height) - var(--between-title-content)); background-color: var(--colorCalendarBackground); border-top-left-radius: var(--calender-border); border-top-right-radius: var(--calender-border);  border-bottom-left-radius: var(--calender-border); border-bottom-right-radius: var(--calender-border); border: 1px solid #ccc; margin-top: var(--between-title-content); overflow: hidden;}
+.calendar_T12_C1 .react-calendar {width: 100%;}
+.calendar_T12_C1 .react-calendar .react-calendar__viewContainer,
+.calendar_T12_C1 .react-calendar .react-calendar__month-view,
+.calendar_T12_C1 .react-calendar .react-calendar__month-view > div,
+.calendar_T12_C1 .react-calendar .react-calendar__month-view > div > div {height: 100%;}
+
+/* viewContainer - 요일 */
+.calendar_T12_C1 .react-calendar__month-view__weekdays {background-color: var(--colorWeekend); height: var(--weekend-height); line-height: var(--weekend-height); padding: 0 0.2rem; text-align: center; text-transform: none; font-size: 0.8rem; font-weight: 800; color: #666; overflow: hidden;}
+.calendar_T12_C1 .react-calendar__month-view__weekdays__weekday:nth-child(1) {color: #e06a6a;}
+.calendar_T12_C1 .react-calendar__month-view__weekdays__weekday:nth-child(7) {color: #91a0d4;}
+.calendar_T12_C1 .react-calendar__month-view__weekdays abbr {text-decoration: none; border: none; cursor: default;}
+
+/* viewContainer - 날짜 */
+.calendar_T12_C1 .react-calendar__month-view__days {height: calc(100% - var(--weekend-height)); padding: 0.55rem 0.2rem;}
+.calendar_T12_C1 .react-calendar__month-view__days .react-calendar__tile {position: relative; color: #333; font-size: 0.8rem; transition: 0.3s; cursor: default;}
+.calendar_T12_C1 .react-calendar__month-view__days .sunday {color: #e06a6a;}
+.calendar_T12_C1 .react-calendar__month-view__days .saturday {color: #91a0d4;}
+.calendar_T12_C1 .react-calendar__month-view__days .event-tile {font-weight: 700; z-index: 0; color: var(--colorActiveText);}
+.calendar_T12_C1 .react-calendar__month-view__days .event-tile.org {cursor: pointer;}
+.calendar_T12_C1 .react-calendar__month-view__days .today-tile {font-weight: 700; z-index: 0; color: rgba(var(--colorToday), 1);}
+.calendar_T12_C1 .react-calendar__month-view__days .event-tile::after,
+.calendar_T12_C1 .react-calendar__month-view__days .today-tile::after {content: ''; height: 1.5em; width: 1.5em; border-radius: 50%; position: absolute; top: calc(50% - 0.5px); left: calc(50% + 0.5px); transform: translate(-50%, -50%); z-index: -1;}
+.calendar_T12_C1 .react-calendar__month-view__days .event-tile::after {background-color: var(--colorActive);}
+.calendar_T12_C1 .react-calendar__month-view__days .today-tile::after {border-width: 1px; border-style: solid; color: rgba(var(--colorToday), 1);}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .calendar_T12_C1 {
+
+    /* size */
+    --title-height: 1rem;
+    --between-title-content: 1.2rem;
+    --calender-border: 1rem;
+    --weekend-height: 2.5rem;
+  }
+  .calendar_T12_C1 .react-calendar__month-view__weekdays {padding: 0 0.75rem;}
+  .calendar_T12_C1 .react-calendar__month-view__days {padding: 0.25rem 0.75rem;}
+  .calendar_T12_C1 .react-calendar__month-view__days .event-tile::after,
+  .calendar_T12_C1 .react-calendar__month-view__days .today-tile::after {height: 1.45em; width: 1.45em;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .calendar_T12_C1
+   {
+
+    /* size */
+    --title-height: var(--mobile-height-title);
+    --calender-border: 0.5rem;
+    --between-title-content: var(--mobile-between-title-content);
+    --weekend-height: 2rem;
+  }
+  .calendar_T12_C1 .title-group h2,
+  .calendar_T12_C1 .title-group .calendar-nav button,
+  .calendar_T12_C1 .title-group .calendar-nav .current {font-size: var(--mobile-font-size-title);}
+  .calendar_T12_C1 .title-group .calendar-nav {gap: 0.7rem;}
+  .calendar_T12_C1 .title-group .btn-more {font-size: var(--mobile-font-size-title); margin-left: 0.5rem;}
+
+  /* viewContainer - 요일 */
+  .calendar_T12_C1 .react-calendar__month-view__weekdays {font-size: var(--mobile-font-size-subTitle);}
+
+  /* viewContainer - 날짜 */
+  .calendar_T12_C1 .react-calendar__month-view__days .react-calendar__tile {min-height: 1.2rem; font-size: var(--mobile-font-size-description);}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {
+
+  /* Basic */
+  .calendar_T12_C1 .title-group .calendar-nav {gap: 0.4rem;}
+  .calendar_T12_C1 .title-group .btn-more {margin-left: 0.25rem;}
+}
+
+
+
+/* theme-01 */
+[theme="theme-01"] .calendar_T12_C1 .title-group .calendar-nav .current .month {color: rgba(var(--colorToday), 1);}
+[theme="theme-01"] .calendar_T12_C1 .calendar-group {border: 1px solid rgba(var(--colorToday), 1);}
+[theme="theme-01"] .calendar_T12_C1 .react-calendar__month-view__days .event-tile::after {background-color: var(--colorActive);}
+
+
+
+/* theme-02 */
+[theme="theme-02"] .calendar_T12_C1 .calendar-group {border: none;}
+[theme="theme-02"] .calendar_T12_C1 .react-calendar__month-view__weekdays {color: var(--colorActiveText);}
+[theme="theme-02"] .calendar_T12_C1 .react-calendar__month-view__weekdays__weekday:nth-child(1) {color: var(--colorActiveText);}
+[theme="theme-02"] .calendar_T12_C1 .react-calendar__month-view__weekdays__weekday:nth-child(7) {color: var(--colorActiveText);}
+
+
+
+/* theme-03 */
+[theme="theme-03"] .calendar_T12_C1 .calendar-group {border: 1px solid var(--colorWeekend);}
+[theme="theme-03"] .calendar_T12_C1 .react-calendar__month-view__weekdays {color: var(--colorActiveText);}
+[theme="theme-03"] .calendar_T12_C1 .react-calendar__month-view__days .today-tile {color: var(--colorActive);}
+[theme="theme-03"] .calendar_T12_C1 .react-calendar__month-view__days .today-tile::after {border: none; background-color: rgba(var(--colorToday), 1);}
+
+
+
+/* theme-04 */
+[theme="theme-04"] .calendar_T12_C1 .calendar-group {border: none;}
+[theme="theme-04"] .calendar_T12_C1 .react-calendar__month-view__weekdays {color: var(--colorActiveText);}
+[theme="theme-04"] .calendar_T12_C1 .react-calendar__month-view__days .today-tile {color: var(--colorActiveText);}
+[theme="theme-04"] .calendar_T12_C1 .react-calendar__month-view__days .today-tile::after {border: none; background-color: rgba(var(--colorToday), 1);}
+
+
+
+/* theme-06 */
+[theme="theme-06"] .calendar_T12_C1 .calendar-group {border-width: 3px; border-color: #d2d2d2; border-bottom-right-radius: 0;}
+[theme="theme-06"] .calendar_T12_C1 .react-calendar__month-view__days .today-tile {color: #000000;}
+[theme="theme-06"] .calendar_T12_C1 .react-calendar__month-view__days .today-tile::after {border: none; background-color: rgba(var(--colorToday), 1);}
+
+
+
+/* theme-07 */
+[theme="theme-07"] .calendar_T12_C1 {
+
+  /* size */
+  --calender-border: 0.75rem;
+}
+[theme="theme-07"] .calendar_T12_C1 .title-group .calendar-nav .current .month {color: rgba(var(--colorToday), 1);}
+[theme="theme-07"] .calendar_T12_C1 .calendar-group {border: 1px solid rgba(var(--colorToday), 1);}
+[theme="theme-07"] .calendar_T12_C1 .react-calendar__month-view__weekdays {color: var(--colorActiveText);}  
+[theme="theme-07"] .calendar_T12_C1 .react-calendar__month-view__days .today-tile {color: #000000;}
+[theme="theme-07"] .calendar_T12_C1 .react-calendar__month-view__days .event-tile::after {background-color: var(--colorActive);}
+
+
+
+/* theme-08 */
+[theme="theme-08"] .calendar_T12_C1 .calendar-group {border: 1px solid rgba(var(--colorToday), 0.25);}
+[theme="theme-08"] .calendar_T12_C1 .react-calendar__month-view__weekdays {color: #000;}
+

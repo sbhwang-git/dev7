@@ -1,0 +1,505 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sch_st_visit">
+    
+	<!-- 방문수 -->
+    <select id="sch_st_visit.selectVisitCount" parameterType="egovMap" resultType="egovMap">
+		<![CDATA[
+		WITH RECURSIVE DATE_RANGE AS (
+		    -- 초기값 (시작 날짜)
+		    SELECT 
+		        TO_DATE(#{beginDt}, 'YYYY/MM/DD') AS GEN_DATE,
+		        1 AS LEVEL
+		    
+		    UNION ALL
+		    
+		    -- 재귀 부분
+		    SELECT 
+		        GEN_DATE + 1 AS GEN_DATE,
+		        LEVEL + 1
+		    FROM 
+		        DATE_RANGE
+		    WHERE 
+		        GEN_DATE + 1 BETWEEN TO_DATE(#{beginDt}, 'YYYY/MM/DD') + 1 AND TO_DATE(#{endDt}, 'YYYY/MM/DD')
+		)
+		]]>
+    	SELECT D.GEN_DATE AS VISIT_DE
+		        ,SUM(CASE WHEN B.VISIT_DE IS NULL THEN 0 ELSE 1 END) AS VISIT_CO
+		FROM
+		(
+			SELECT 
+			    TO_CHAR(GEN_DATE, 'YYYY/MM/DD') AS GEN_DATE
+			FROM 
+			    DATE_RANGE
+			ORDER BY 
+			    GEN_DATE
+		) D
+		LEFT OUTER JOIN
+		(
+			SELECT TO_CHAR(VISIT_DE, 'YYYY/MM/dd') VISIT_DE
+<!-- 			FROM TAP_ST_VISIT_STATS -->
+			<!-- 				2019-07-18 오늘 통계 및 전체통계 구분 -->
+			FROM (SELECT * FROM TAP_ST_VISIT_STATS WHERE SYS_ID = #{sysId} UNION All SELECT * FROM TAP_ST_VISIT_STATS_TODAY WHERE SYS_ID = #{sysId}) SUB
+			WHERE 1=1
+			<![CDATA[
+			   AND TO_CHAR(VISIT_DE, 'YYYY/MM/DD') >= #{beginDt}
+			   AND TO_CHAR(VISIT_DE, 'YYYY/MM/DD') <= #{endDt}
+			]]>
+			ORDER BY VISIT_DE
+		) B ON D.GEN_DATE = B.VISIT_DE
+		GROUP BY D.GEN_DATE
+		ORDER BY D.GEN_DATE
+    </select>
+    
+    <select id="selectVisitDayCount" parameterType="egovMap" resultType="egovMap">
+    	SELECT 
+		      B.SYS_ID
+		    , B.SYS_NM
+		    , D.YY
+		    , COALESCE(B.jan, 0) AS jan
+		    , COALESCE(B.feb, 0) AS feb
+		    , COALESCE(B.mar, 0) AS mar
+		    , COALESCE(B.apr, 0) AS apr
+		    , COALESCE(B.may, 0) AS may
+		    , COALESCE(B.jun, 0) AS jun
+		    , COALESCE(B.jul, 0) AS jul
+		    , COALESCE(B.aug, 0) AS aug
+		    , COALESCE(B.sep, 0) AS sep
+		    , COALESCE(B.oct, 0) AS oct
+		    , COALESCE(B.nov, 0) AS nov
+		    , COALESCE(B.dec, 0) AS dec
+		    , COALESCE(B.total, 0) AS total
+		FROM 
+		    (
+		        SELECT generate_series(
+		            to_char(to_date(#{endDt}, 'YYYY/MM/DD'), 'YYYY')::int,
+		            to_char(to_date(#{beginDt}, 'YYYY/MM/DD'), 'YYYY')::int,
+		            -1
+		        ) AS YY
+		    ) D
+		LEFT OUTER JOIN
+		(
+			SELECT SM.SYS_ID
+				,SM.SYS_NM 
+				,TO_CHAR(VT.VISIT_DE, 'YYYY') AS YY
+				,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '01' THEN 1 ELSE 0 END) AS JAN
+				,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '02' THEN 1 ELSE 0 END) AS FEB
+				,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '03' THEN 1 ELSE 0 END) AS MAR
+				,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '04' THEN 1 ELSE 0 END) AS APR
+				,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '05' THEN 1 ELSE 0 END) AS MAY
+				,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '06' THEN 1 ELSE 0 END) AS JUN
+				,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '07' THEN 1 ELSE 0 END) AS JUL
+				,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '08' THEN 1 ELSE 0 END) AS AUG
+				,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '09' THEN 1 ELSE 0 END) AS SEP
+				,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '10' THEN 1 ELSE 0 END) AS OCT
+				,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '11' THEN 1 ELSE 0 END) AS NOV
+				,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '12' THEN 1 ELSE 0 END) AS DEC
+				,COUNT(*) AS TOTAL
+<!-- 			FROM TAP_ST_VISIT_STATS VT, TAP_SM_SYS_MANAGE SM -->
+			<!-- 				2019-07-18 오늘 통계 및 전체통계 구분 -->
+			FROM (SELECT * FROM TAP_ST_VISIT_STATS WHERE SYS_ID = #{sysId} UNION All SELECT * FROM TAP_ST_VISIT_STATS_TODAY WHERE SYS_ID = #{sysId}) VT, TAP_SM_SYS_MANAGE SM
+			WHERE VT.SYS_ID = SM.SYS_ID
+			<![CDATA[
+			AND TO_CHAR(VISIT_DE, 'YYYY/MM/DD') >= #{beginDt}
+			AND TO_CHAR(VISIT_DE, 'YYYY/MM/DD') <= #{endDt}
+			]]>
+			GROUP BY SM.SYS_ID, SM.SYS_NM,TO_CHAR(VT.VISIT_DE, 'YYYY')
+			ORDER BY YY
+		) B ON D.YY = B.YY
+		ORDER BY D.YY
+    </select>
+    
+	<!-- 방문수 (년도) [SYS_ID, VISIT_YY] -->
+    <select id="sch_st_visit.selectVisitYearCount" parameterType="egovMap" resultType="egovMap">
+    	<![CDATA[
+			  SELECT SM.SYS_ID
+			        ,SM.SYS_NM
+			        ,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '01' THEN 1 ELSE 0 END) AS "JAN"
+			        ,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '02' THEN 1 ELSE 0 END) AS "FEB"
+			        ,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '03' THEN 1 ELSE 0 END) AS "MAR"
+			        ,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '04' THEN 1 ELSE 0 END) AS "APR"
+			        ,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '05' THEN 1 ELSE 0 END) AS "MAY"
+			        ,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '06' THEN 1 ELSE 0 END) AS "JUN"
+			        ,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '07' THEN 1 ELSE 0 END) AS "JUL"
+			        ,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '08' THEN 1 ELSE 0 END) AS "AUG"
+			        ,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '09' THEN 1 ELSE 0 END) AS "SEP"
+			        ,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '10' THEN 1 ELSE 0 END) AS "OCT"
+			        ,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '11' THEN 1 ELSE 0 END) AS "NOV"
+			        ,SUM(CASE WHEN TO_CHAR(VT.VISIT_DE, 'MM') = '12' THEN 1 ELSE 0 END) AS "DEC"
+			        ,COUNT(*) AS "TOTAL"
+			    FROM (SELECT * FROM TAP_ST_VISIT_STATS WHERE SYS_ID = #{sysId} UNION All SELECT * FROM TAP_ST_VISIT_STATS_TODAY WHERE SYS_ID = #{sysId}) VT, TAP_SM_SYS_MANAGE SM
+	           WHERE VT.SYS_ID = SM.SYS_ID
+	             AND VT.SYS_ID = #{sysId}
+	             AND TO_CHAR(VT.VISIT_DE, 'YYYY') = #{visitYy}
+	        GROUP BY SM.SYS_ID, SM.SYS_NM
+        ]]>
+    </select>    
+    
+    <!-- 방문통계 추가 -->
+    <insert id="sch_st_visit.insertVisitInfo" parameterType="egovMap">
+		INSERT INTO TAP_ST_VISIT_STATS_TODAY
+		(
+		     VISIT_SEQ 
+		    ,VISIT_DE  
+		    ,SYS_ID    
+		    ,VISIT_IP  
+		    ,VISIT_BRWSR
+		    ,VISIT_BRWSR_VER
+		    ,VISIT_OS  
+		    ,VISIT_OS_VER
+		    ,VISIT_TRMNL
+		    ,VISIT_CONECT_URL
+		    ,VISIT_REFER_URL
+		    ,SESSION_ID
+		)
+		VALUES
+		(
+		     nextval('seq_visit_seq')
+		    ,CURRENT_TIMESTAMP
+		    ,#{sysId}
+		    ,#{visitIp}
+		    ,#{visitBrwsr}
+		    ,#{visitBrwsrVer}
+		    ,#{visitOs}
+		    ,#{visitOsVer}
+		    ,#{visitTrmnl}
+		    ,#{visitConectUrl}
+		    ,NULLIF(LEFT(#{visitReferUrl}, 1000), '')
+		    ,#{sessionId}
+		);
+    </insert>
+    
+    <!-- 방문통계 추가 -->
+    <insert id="sch_st_visit.insertVisitOldInfo" parameterType="egovMap">
+		INSERT INTO TAP_ST_VISIT_STATS
+		(
+			 VISIT_SEQ 
+			,VISIT_DE  
+			,SYS_ID    
+			,VISIT_IP  
+			,VISIT_BRWSR
+			,VISIT_BRWSR_VER
+			,VISIT_OS  
+			,VISIT_OS_VER
+			,VISIT_TRMNL
+			,VISIT_CONECT_URL
+			,VISIT_REFER_URL
+			,SESSION_ID
+		)
+		VALUES
+		(
+			 SEQ_VISIT_SEQ.NEXTVAL
+			,CURRENT_TIMESTAMP  
+			,#{sysId}
+			,#{visitIp}
+			,#{visitBrwsr}
+			,#{visitBrwsrVer}
+			,#{visitOs}  
+			,#{visitOsVer}
+			,#{visitTrmnl}
+			,#{visitConectUrl}
+			,#{visitReferUrl}
+			,#{sessionId}
+		)    	
+    </insert>
+    
+    <!-- 검색 년도 조회  -->
+    <select id="sch_st_visit.selectVisitStatsYearList" resultType="egovMap">
+		<![CDATA[
+			  SELECT TO_CHAR(VT.VISIT_DE, 'YYYY') VISIT_YY 
+			    FROM (SELECT * FROM TAP_ST_VISIT_STATS WHERE SYS_ID = #{sysId} UNION All SELECT * FROM TAP_ST_VISIT_STATS_TODAY WHERE SYS_ID = #{sysId}) VT
+			GROUP BY TO_CHAR(VT.VISIT_DE, 'YYYY')
+			ORDER BY TO_CHAR(VT.VISIT_DE, 'YYYY') DESC
+		]]>
+    </select>
+    
+    <!-- 검색 월 (범위) 조회  -->
+    <select id="sch_st_visit.selectVisitStatsMonthList" resultType="egovMap">
+    	<![CDATA[
+			  SELECT TO_CHAR(VT.VISIT_DE, 'MM') VISIT_MM
+			    FROM (SELECT * FROM TAP_ST_VISIT_STATS WHERE SYS_ID = #{sysId} UNION All SELECT * FROM TAP_ST_VISIT_STATS_TODAY WHERE SYS_ID = #{sysId}) VT
+			 WHERE TO_CHAR(VT.VISIT_DE, 'YYYY/MM/DD') >= #{beginDt}
+			   AND TO_CHAR(VT.VISIT_DE, 'YYYY/MM/DD') <= #{endDt}
+			GROUP BY TO_CHAR(VT.VISIT_DE, 'MM')
+			ORDER BY TO_CHAR(VT.VISIT_DE, 'MM')
+		]]>
+    </select>
+    
+    <!-- 방문통계 총관리자 리스트 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+    <!-- 방문통계 시스템 리스트 통계 sql -->
+	<sql id="selectVisitState">
+		SELECT COUNT(*) 
+		FROM (SELECT * FROM TAP_ST_VISIT_STATS UNION All SELECT * FROM TAP_ST_VISIT_STATS_TODAY ) ST
+		WHERE ST.SYS_ID = SM.SYS_ID
+	</sql>
+	
+	<!-- 방문통계 시스템 리스트 sql -->
+	<sql id="selectVisitSmList">
+		SELECT IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.UPPER_INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+			  ,SM.SYS_NM 
+			  FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			  
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+			 
+			 ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	
+	<!-- 방문통계 시스템 리스트 sql
+	<sql id="selectVisitSmList">
+		SELECT IT.INSTT_CODE
+	          ,IT.INSTT_NM
+	          ,IT.INSTT_TY
+	          ,SM.SYS_ID
+			  ,SM.SYS_NM 
+			  ,( <include refid="selectVisitState" /> ) AS TOTAL_CNT                                                                
+			  ,( <include refid="selectVisitState" /> AND TO_CHAR(VISIT_DE,'YYYY/MM') = to_char(add_months(CURRENT_TIMESTAMP,-1),'YYYY/MM')) AS L_MONTH
+			  ,( <include refid="selectVisitState" /> AND TO_CHAR(VISIT_DE,'YYYY/MM') = TO_CHAR(CURRENT_TIMESTAMP,'YYYY/MM')) AS T_MONTH
+			  ,( <include refid="selectVisitState" /> AND TO_CHAR(VISIT_DE, 'YYYY/MM/DD') =TO_CHAR(CURRENT_TIMESTAMP, 'YYYY/MM/DD')) AS T_CNT
+			  FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+			 
+			 ORDER BY   IT.INSTT_CODE, IT.INSTT_LEVEL DESC
+	</sql>
+	-->
+	 
+	<!-- 방문통계 시스템 리스트 -->
+	<select id="selectVisitSmList" parameterType="map" resultType="egovMap">
+		<include refid="selectVisitSmList"/>
+	</select>
+	
+	<!-- 방문통계 시스템 페이징 -->
+	<select id="selectVisitSmListPaging" parameterType="map" resultType="egovMap">
+		SELECT
+    		PL.*
+    	FROM (
+        	SELECT 
+        		PO.*
+        		,ROW_NUMBER() OVER() as rsn
+        		,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+			FROM (
+	    		<include refid="selectVisitSmList" /> 
+				) PO
+		) PL
+		WHERE
+		<![CDATA[
+			rsn <= #{maxSn} 
+			AND rsn > #{minSn}
+		]]>
+	</select>
+	
+	<!-- 방문통계 시스템 페이징 카운트 -->
+	<select id="selectVisitSmListPagingCount" parameterType="map" resultType="int">
+		SELECT 
+			COUNT(*)
+			FROM TAP_IM_INSTT_MANAGE IT, TAP_SM_SYS_MANAGE SM 
+			  WHERE IT.INSTT_CODE = SM.INSTT_CODE
+			  AND SM.SYS_STTUS = 'O'
+			
+			<if test='@MybatisUtils@isEmpty(author) || author != "master"'>
+	         AND SM.SYS_ID NOT IN ('apple')
+	        </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(insttCode)">
+		     AND   ( IT.INSTT_CODE =  #{insttCode}
+		     
+	                    OR  IT.UPPER_INSTT_CODE = #{upperInsttCode}
+	                    OR  IT.BSIS_INSTT_CODE = #{bsisInsttCode}
+	                    
+	               	)
+	         </if>
+	         
+		     <if test="@MybatisUtils@isNotEmpty(insttGrad)">
+		     AND   ( IT.INSTT_GRAD IS NULL
+		     
+		     		 <if test="@MybatisUtils@isNotEmpty(dtnt)">
+		                OR IT.INSTT_GRAD = #{dtnt}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(elesch)">
+		                OR IT.INSTT_GRAD = #{elesch}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(mskul)">    
+		                OR IT.INSTT_GRAD = #{mskul}
+		             </if> 
+		             <if test="@MybatisUtils@isNotEmpty(hgschl)">
+		                OR IT.INSTT_GRAD = #{hgschl}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(kndrgr)">     
+		                OR IT.INSTT_GRAD = #{kndrgr}
+		             </if>
+		             <if test="@MybatisUtils@isNotEmpty(spcl)">
+		                OR IT.INSTT_GRAD = #{spcl}
+		             </if>
+		             
+		           )
+		     </if>
+	        
+	        <if test="@MybatisUtils@isNotEmpty(mberId)">
+		      AND SM.SYS_ID IN (
+					SELECT SYS_ID
+					  FROM TAP_AU_AUTHOR_MBER 
+					 WHERE MBER_ID = #{mberId}
+						   AND SYS_ID != 'apple'
+					   AND AUTHOR_CODE IN (1,2)	
+	        	)
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(sysTy)">
+		      AND   SM.SYS_TY = #{sysTy}
+		     </if>
+		     
+		     <if test="@MybatisUtils@isNotEmpty(srchTxt)">
+		       AND  (  		 
+       				 SM.SYS_NM like '%'||#{srchTxt}||'%'
+              	  OR SM.SYS_TY like '%'||#{srchTxt}||'%' 
+		              	 
+		       )
+		    </if>
+	</select>
+    <!-- 방문통계 총관리자 리스트 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+	
+	<!--  금일방문자수  -->
+	<select id="getTodayVisit" parameterType="map" resultType="java.lang.Integer">	
+		<![CDATA[
+			SELECT count(*) FROM TAP_ST_VISIT_STATS_TODAY
+			WHERE
+				SYS_ID = #{sysId}
+			    AND VISIT_DE BETWEEN  TO_TIMESTAMP(TO_CHAR(CURRENT_TIMESTAMP,'YYYY/MM/DD')||' 00:00:00', 'YYYY/MM/DD HH24:MI:SS') AND 
+   				TO_TIMESTAMP(TO_CHAR(CURRENT_TIMESTAMP,'YYYY/MM/DD')||' 23:59:59', 'YYYY/MM/DD HH24:MI:SS')
+		]]>
+	</select>
+	
+	<!--  총방문자수  -->
+	<select id="getTotalVisit" parameterType="map" resultType="java.lang.Integer">	
+             SELECT COALESCE(SUM(TOTAL_CNT), 0) AS TOTAL
+			 FROM   TAP_TS_TOTAL_STATS_CNT
+			 WHERE  STATS_TY='VISIT'
+			 AND SYS_ID= #{sysId}
+	</select>
+	
+</mapper>

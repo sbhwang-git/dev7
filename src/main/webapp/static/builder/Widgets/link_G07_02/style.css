@@ -1,0 +1,124 @@
+/* Basic */
+.link_G07_02 {
+
+  /* size */
+  --gap-column: 0.4rem;
+  --font-size: 0.9rem;
+  --content-radius: 0.5rem;
+
+  /* color */
+  --colorText: #666666;
+  --colorActiveBackground: #028DFF;
+  --colorActiveText: #fff;
+  --colorBackground: #F1F5F8;
+}
+.link_G07_02 ul {display: flex; flex-direction: column; height: 100%; gap: var(--gap-column); align-content: flex-start;}
+.link_G07_02 ul li {flex: 1;}
+.link_G07_02 ul li .link-wrap {display: flex; align-items: center; gap: 0.5em; width: 100%; height: 100%; color:var(--colorText); padding: 0 1rem; background-color:var(--colorBackground); border-top-left-radius: var(--content-radius); border-top-right-radius: var(--content-radius); border-bottom-left-radius: var(--content-radius); border-bottom-right-radius: var(--content-radius); font-size: var(--font-size); position: relative; transition: 0.3s; z-index: 0; letter-spacing: 0;}
+.link_G07_02 ul li .link-wrap .title {flex: 1; min-width: 0px; max-height: 2.4em; font-weight: 500; line-height: 1.2;word-break: break-all; overflow: hidden;}
+.link_G07_02 ul li .link-wrap i {display: inline-flex; justify-content: center; align-items: center; width: var(--font-size); height: var(--font-size); color: #878787;}
+
+/* No Data */
+.link_G07_02 .no-data {display: flex; justify-content: center; align-items: center; height: 100%; border-radius: var(--content-radius); background-color: var(--colorBackground); font-size: var(--font-size-no-data); text-align: center;}
+
+/* Active */
+.link_G07_02 ul li .link-wrap:hover,
+.link_G07_02 ul li .link-wrap:focus-visible { font-weight: 600; background-color: var(--colorActiveBackground); color:var(--colorActiveText);}
+.link_G07_02 ul li .link-wrap:hover i,
+.link_G07_02 ul li .link-wrap:focus-visible i { color:var(--colorActiveText);}
+
+
+
+@media (min-width: 1281px) {
+
+  .link_G07_02.w-100 ul,
+  .link_G07_02.w-75 ul,
+  .link_G07_02.w-66 ul,
+  .link_G07_02.w-50 ul{ flex-direction: row; flex-wrap: wrap;}
+  .link_G07_02.w-100 ul li,
+  .link_G07_02.w-75 ul li,
+  .link_G07_02.w-66 ul li{ flex: none; width:calc((100% - (var(--gap-column) * 2)) / 3); height: calc((100% - (var(--gap-column) * 1)) / 2);}
+  .link_G07_02.w-50 ul li{ flex: none; width:calc((100% - (var(--gap-column) * 1)) / 2); height: calc((100% - (var(--gap-column) * 2)) / 3);}
+  .link_G07_02.w-25 ul li .link-wrap .title,
+  .link_G07_02.w-33 ul li .link-wrap .title {white-space: nowrap; max-height: unset;}
+}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .link_G07_02 {
+
+    /* size */
+    --gap-column: 0.7rem;
+    --content-radius: 0.75rem;
+  }
+  .link_G07_02 ul{ flex-direction: row; flex-wrap: wrap;}
+  .link_G07_02 ul li{ flex: none; width:calc((100% - (var(--gap-column) * 2)) / 3); height: calc((100% - (var(--gap-column) * 1)) / 2);}
+}
+
+
+
+@media (max-width: 1280px) and (min-width: 769px) {
+
+  /* Responsive */
+  .link_G07_02.w-25 ul li,
+  .link_G07_02.w-33 ul li,
+  .link_G07_02.w-66 ul li,
+  .link_G07_02.w-75 ul li{ width:calc((100% - (var(--gap-column) * 1)) / 2); height: calc((100% - (var(--gap-column) * 2)) / 3);}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .link_G07_02 {
+
+    /* size */
+    --gap-column: 0.5rem;
+    --gap-row: 0.4rem;
+    --font-size: 0.65rem;
+    --content-radius: 0.5rem;
+  }
+  .link_G07_02 ul {row-gap: var(--gap-row); column-gap: var(--gap-column);}
+  .link_G07_02 ul li{ width:calc((100% - (var(--gap-column) * 1)) / 2); height: calc((100% - (var(--gap-row) * 2)) / 3);}
+  .link_G07_02 ul li .link-wrap{ min-height: 1.8rem; padding: 0.5rem;}
+
+  /* No Data */
+  .link_G07_02 .no-data {height: calc(1.8rem * 3 + var(--gap-row) * 2); padding: 0.8rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {
+
+  /* Basic */
+  .link_G07_02 {
+
+    /* size */
+    --gap-row: 0.25rem;
+    --content-radius: 0.25rem;
+  }
+  .link_G07_02 ul li {width: 100% !important; height:auto !important;}
+
+  /* No Data */
+  .link_G07_02 .no-data {height: calc(1.8rem * 6 + var(--gap-row) * 5); padding: 0.4rem;}
+}

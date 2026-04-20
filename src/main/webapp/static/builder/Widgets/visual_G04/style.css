@@ -1,0 +1,92 @@
+/* Animation */
+@keyframes progress {
+  0% {transform: scaleX(0);}
+  100% {transform: scaleX(1);}
+}
+
+/* Basic */
+.visual_G04 {height: 100%; position: relative; overflow: hidden; z-index: 0;
+
+  /* size */
+  --control-width: 5rem;
+
+  /* color */
+  --colorBackground: #f4f5f9;
+  --colorActive: #005ECA;
+}
+.visual_G04 .slider-wrap {height: 100%;}
+.visual_G04 .slick-slider,
+.visual_G04 .slick-slider div {height: 100%;}
+.visual_G04 .slick-slide {font-size: 0; line-height: 0;}
+.visual_G04 .slick-slide div:has(> img) {display: inline-flex !important; justify-content: center; align-items: center; background-color: var(--colorBackground);}
+.visual_G04 .slick-slide img {max-width: 100%; max-height: 100%; object-fit: contain;}
+.visual_G04 .control-group {width: var(--control-width); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.3em; font-size: 0.8rem; padding: 3rem 0 1rem 1.7rem; background :url('/static/builder/Widgets/visual_G04/image/bg_control.svg') no-repeat right bottom/100% 100%; position: absolute; right: 0; bottom: 0; }
+.visual_G04 .control-group .page-wrap { text-align: center; color: #666;}
+.visual_G04 .control-group .page-wrap .current{ min-width: 1.4em; font-weight: 700; line-height: 1; color: var(--colorActive);}
+.visual_G04 .control-group .page-wrap .total{ white-space: nowrap; line-height:1; font-weight: 400;}
+.visual_G04 .control-group .page-wrap .total:before{ content:""; display: block; width: 4px; height: 4px; margin: 0.5rem auto; background: #999; border-radius: 50%; }
+.visual_G04 .control-group .page-wrap .bar {width: 9.5em; height: 2px; background-color: rgba(255,255,255,0.6);}
+.visual_G04 .control-group .page-wrap .bar span {display: block; width: 100%; height: 100%; background-color: #fff; transform: scaleX(0); transform-origin: left center; animation: none;}
+.visual_G04 .control-group .button-wrap {display: flex; flex-direction: column; align-items: center; row-gap: 0.3em; font-size: 1.5em;}
+.visual_G04 .control-group .button-wrap button {transition: 0.3s;}
+.visual_G04 .control-group .button-wrap button.btn-pause-play { display: flex; align-items: center; justify-content: center;}
+
+/* No Data */
+.visual_G04 .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; border-top-left-radius: var(--radius-big); border-top-right-radius: var(--radius-big); border-bottom-right-radius: var(--radius-big); border-bottom-left-radius: var(--radius-big); background-color: var(--color-no-data); box-shadow: 0.25rem 0.25rem 0.5rem rgba(0, 77, 178, 0.15); overflow: hidden;}
+
+/* Active */
+.visual_G04 .control-group .button-wrap button:hover,
+.visual_G04 .control-group .button-wrap button:focus-visible {color: var(--colorActive);}
+
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .visual_G04 {height: calc((100vw - (var(--container-gap) / 3 * 4)) / 100 * 91.176) !important;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .visual_G04 {height: calc((100vw - var(--container-gap)) / 100 * 91.176) !important;
+
+    /* size */
+    --control-width: 3rem;
+  }
+  .visual_G04 .control-group{gap: 0.5em; padding: 2.4rem 0 0.5rem 1rem; font-size: 0.7rem;}
+  .visual_G04 .control-group .button-wrap {row-gap: 0.1em;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {
+
+  .visual_G04 {
+    
+    /* size */
+    --control-width: 2.5rem;
+  }
+  .visual_G04 .control-group {row-gap: 0.2em; padding: 1.7rem 0 0rem 0.9rem;}
+  .visual_G04 .control-group .button-wrap {row-gap: 0;}
+  .visual_G04 .control-group .page-wrap .total:before {width: 3px; height: 3px; margin: 0.3rem auto;}
+}

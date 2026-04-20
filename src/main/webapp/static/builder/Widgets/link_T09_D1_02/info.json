@@ -1,0 +1,110 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "100%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "라이트 민트",
+          "labelColor": "rgba(217, 249, 209, 1)",
+          "colors": {
+            "colorBackground": "rgba(217, 249, 209, 1)",
+            "colorActive": "rgba(86, 163, 67, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "페일 핑크",
+          "labelColor": "rgba(255, 227, 235, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 227, 235, 1)",
+            "colorActive": "rgba(255, 136, 170, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "아쿠아 민트",
+          "labelColor": "rgba(109, 192, 164, 1)",
+          "colors": {
+            "colorBackground": "rgba(109, 192, 164, 1)",
+            "colorActive": "rgba(0, 128, 84, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "브라이트 옐로우",
+          "labelColor": "rgba(255, 211, 37, 1)",
+          "colors": {
+            "colorBackground": "rgba(255, 211, 37, 1)",
+            "colorActive": "rgba(88, 88, 88, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "페일 그레이",
+          "labelColor": "rgba(242, 242, 242, 1)",
+          "colors": {
+            "colorBackground": "rgba(242, 242, 242, 1)",
+            "colorActive": "rgba(68, 118, 250, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "라이트 블루",
+          "labelColor": "rgba(119, 211, 232, 1)",
+          "colors": {
+            "colorBackground": "rgba(119, 211, 232, 1)",
+            "colorActive": "rgba(20, 136, 163, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "페일 스카이",
+          "labelColor": "rgba(239, 244, 250, 1)",
+          "colors": {
+            "colorBackground": "rgba(239, 244, 250, 1)",
+            "colorActive": "rgba(12, 65, 119, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "소프트 민트",
+          "labelColor": "rgba(200, 238, 232, 1)",
+          "colors": {
+            "colorBackground": "rgba(200, 238, 232, 1)",
+            "colorActive": "rgba(43, 119, 107, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "name": "colorBackground",
+      "label": "배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "강조 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveText",
+      "label": "강조 텍스트 색상",
+      "default": "rgba((255, 255, 255, 1)"
+    },
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 6
+    }
+  ]
+}

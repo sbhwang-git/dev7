@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 주제게시판 관리 -->
+<mapper namespace="sch_bm_bbs_subject">
+
+	<!-- 주제게시판 아이디 획득 -->
+	<select id="selectSeqBbsSubjectId" resultType="string">
+        SELECT NEXTVAL('SEQ_BBS_SUBJECT_ID')
+    </select>
+    
+    <!-- 시스템별 리스트 -->
+    <sql id ="subjectBBSId">
+        SELECT B.BBS_ID,
+               B.BBS_SJ,
+               C.SYS_NM,
+               C.SYS_ID
+        FROM   TAP_BM_BBS_SUBJECT_MANAGE A,
+               TAP_BM_BBS_MANAGE B,
+               TAP_SM_SYS_MANAGE C
+        WHERE  A.BBS_ID = B.BBS_ID
+        AND    A.SYS_ID = C.SYS_ID
+        AND    B.SYS_ID = C.SYS_ID
+        <if test="@MybatisUtils@isNotEmpty(sysId)">
+        AND    C.SYS_ID = #{sysId}
+        </if>
+        <if test="@MybatisUtils@isNotEmpty(searchValue)">
+        AND    C.SYS_NM like '%'||#{searchValue}||'%'
+        </if>
+        GROUP BY B.BBS_ID, B.BBS_SJ, C.SYS_NM, C.SYS_ID
+    </sql>
+    
+    <!-- 시스템별 페이징리스트 -->
+    <select id="subjectBBSIdPaging" parameterType="map" resultType="egovMap">
+        SELECT
+            PL.*
+        FROM (
+            SELECT 
+                PO.*
+                ,ROW_NUMBER() OVER() as rsn
+                ,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+            FROM (
+                <include refid="subjectBBSId" /> 
+                ORDER BY SYS_NM DESC
+                ) PO
+        ) PL
+        WHERE
+        <![CDATA[
+            rsn <= #{maxSn} 
+            AND rsn > #{minSn}
+        ]]>
+    </select>
+    
+    <!-- 시스템별 페이징 카운트 -->
+    <select id="subjectBBSIdPagingCount" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM   TAP_BM_BBS_SUBJECT_MANAGE A,
+               TAP_BM_BBS_MANAGE B,
+               TAP_SM_SYS_MANAGE C
+        WHERE  A.BBS_ID = B.BBS_ID
+        AND    A.SYS_ID = C.SYS_ID
+        AND    B.SYS_ID = C.SYS_ID
+       <if test="@MybatisUtils@isNotEmpty(searchValue)">
+        AND    C.SYS_NM like '%'||#{searchValue}||'%'
+        </if>
+    </select>
+    
+    
+
+
+    <!-- 시스템별 주제게시판 상세 리스트 조회 -->
+    <sql id="selectBbsSubjectListSql" >
+        SELECT 
+            A.BBS_ID,
+            A.SYS_ID,
+            A.SUBJECT_TY,
+            A.SUBJECT_ID,
+            A.SUBJECT_SJ,
+            A.REG_NM,
+            A.REG_ID,
+            A.REG_DATE,
+            A.SUBJECT_USEAT,
+            B.BBS_SJ,
+            C.SYS_NM
+            FROM   TAP_BM_BBS_SUBJECT_MANAGE A,
+                   TAP_BM_BBS_MANAGE B,
+                   TAP_SM_SYS_MANAGE C
+            WHERE  A.BBS_ID = B.BBS_ID
+            AND    A.SYS_ID = C.SYS_ID
+            AND    B.SYS_ID = C.SYS_ID
+            AND A.BBS_ID = #{bbsId}::NUMERIC
+            AND A.SUBJECT_USEAT = 'Y'
+            <if test="@MybatisUtils@isNotEmpty(searchValue2)">
+            AND    A.SUBJECT_SJ like '%'||#{searchValue2}||'%'
+            </if>
+    </sql>
+    
+    <!-- 주제별 게시판 리스트 페이징 -->
+    <select id="selectBbsSubjectListSqlPaging" parameterType="map" resultType="egovMap">
+        SELECT
+            PL.*
+        FROM (
+            SELECT 
+                PO.*
+                ,ROW_NUMBER() OVER() as rsn
+                ,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+            FROM (
+                <include refid="selectBbsSubjectListSql" /> 
+                ORDER BY SUBJECT_ID DESC
+                ) PO
+        ) PL
+        WHERE
+        <![CDATA[
+            rsn <= #{maxSn} 
+            AND rsn > #{minSn}
+        ]]>
+    </select>
+    
+    <!-- 주제별 게시판 리스트 조회(페이징 전체 카운트) -->
+    <select id="selectBbsSubjectListSqlPagingCount" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM   TAP_BM_BBS_SUBJECT_MANAGE A,
+                   TAP_BM_BBS_MANAGE B,
+                   TAP_SM_SYS_MANAGE C
+            WHERE  A.BBS_ID = B.BBS_ID
+            AND    A.SYS_ID = C.SYS_ID
+            AND    B.SYS_ID = C.SYS_ID
+            AND    BBS_ID = #{bbsId}::NUMERIC
+            <if test="@MybatisUtils@isNotEmpty(searchValue)">
+                AND    A.SUBJECT_SJ like '%'||#{searchValue}||'%'
+            </if>
+    </select>
+    
+    <!-- 단일건 주제 게시판 view -->
+    <select id="selectBbsSubjectView" parameterType="map" resultType="egovMap">
+        SELECT 
+            A.BBS_ID,
+            A.SYS_ID,
+            A.SUBJECT_TY,
+            A.SUBJECT_ID,
+            A.SUBJECT_SJ,
+            A.REG_NM,
+            A.REG_ID,
+            A.REG_DATE,
+            A.SUBJECT_USEAT,
+            B.BBS_SJ,
+            C.SYS_NM
+            FROM   TAP_BM_BBS_SUBJECT_MANAGE A,
+                   TAP_BM_BBS_MANAGE B,
+                   TAP_SM_SYS_MANAGE C
+            WHERE  A.BBS_ID = B.BBS_ID
+            AND    A.SYS_ID = C.SYS_ID
+            AND    B.SYS_ID = C.SYS_ID
+            AND    A.SUBJECT_ID = #{subjectId}::NUMERIC
+            AND    A.BBS_ID = #{bbsId}::NUMERIC
+            AND    A.SUBJECT_USEAT = 'Y'
+    </select>
+    
+    <!-- 단일건 주제 게시판 수정 : 주제별 제목만 수정 가능해야 함 -->
+    <update id="selectBbsSubjectUpdate" parameterType="map">
+        UPDATE TAP_BM_BBS_SUBJECT_MANAGE
+        SET SUBJECT_SJ = #{subjectSj}
+        WHERE SUBJECT_ID = #{subjectId}::NUMERIC
+        AND BBS_ID = #{bbsId}::NUMERIC
+    </update>
+    
+    <!-- 주제별 게시판 등록 -->
+    <insert id = "selectBbsSubjectInsert">
+        INSERT INTO TAP_BM_BBS_SUBJECT_MANAGE
+        (
+            BBS_ID,
+            SYS_ID,
+            SUBJECT_TY,
+            SUBJECT_ID,
+            SUBJECT_SJ,
+            SCHOOL_CODE,
+            REG_NM,
+            REG_ID,
+            REG_IP,
+            REG_DATE
+        )
+        VALUES 
+        (
+            #{bbsId}::NUMERIC,
+            #{sysId},
+            #{subjectTy},
+            #{subjectId}::NUMERIC,
+            #{subjectSj},
+            #{schoolCode},
+            #{regNm},
+            #{regId},
+            #{regIp},
+            CURRENT_TIMESTAMP
+        )
+    </insert>
+    
+    
+    <!-- 사용자에서 사용될 리스트 -->
+    <sql id="selectBbsSubjectListSql2" >
+       SELECT 
+            A.BBS_ID,
+            A.SYS_ID,
+            A.SUBJECT_TY,
+            A.SUBJECT_ID,
+            A.SUBJECT_SJ,
+            A.REG_NM,
+            A.REG_ID,
+            A.REG_DATE,
+            B.BBS_SJ,
+            A.SUBJECT_USEAT,
+            C.SYS_NM,
+            '/'||A.SYS_ID||'/na/ntt/selectNttList.do' || CHR(63) || 'bbsId='||A.BBS_ID AS BBS_URL
+            FROM   TAP_BM_BBS_SUBJECT_MANAGE A,
+                   TAP_BM_BBS_MANAGE B,
+                   TAP_SM_SYS_MANAGE C
+            WHERE  A.BBS_ID = B.BBS_ID
+            AND    A.SYS_ID = C.SYS_ID
+            AND    B.SYS_ID = C.SYS_ID
+            AND A.BBS_ID = #{bbsId}::NUMERIC
+            AND A.SYS_ID = #{sysId}
+            AND    A.SUBJECT_USEAT = 'Y'
+    </sql>
+    
+        <!-- 사용자에서 사용될 리스트 -->
+<!--     <sql id="selectBbsSubjectListSql2" >
+
+        SELECT 
+            A.BBS_ID,
+            A.SYS_ID,
+            A.SUBJECT_TY,
+            A.SUBJECT_ID,
+            A.SUBJECT_SJ,
+            A.REG_NM,
+            A.REG_ID,
+            A.REG_DATE,
+            B.BBS_SJ,
+            C.SYS_NM,
+            '/'||A.SYS_ID||'/na/ntt/selectNttList.do?bbsId='||A.BBS_ID AS BBS_URL,
+            (select max(reg_dt) as reg_dt from TCO_NA_NTT_MANAGE F where A.BBS_ID = F.BBS_ID and F.SUBJECT_BBS_ID = A.SUBJECT_ID) AS reg_dt,
+            (select count(*) from TCO_NA_NTT_MANAGE F WHERE F.BBS_ID = A.BBS_ID AND F.SUBJECT_BBS_ID = A.SUBJECT_ID ) As ntt_count,
+            D.MENU_ID
+            FROM   TAP_BM_BBS_SUBJECT_MANAGE A,
+                   TAP_BM_BBS_MANAGE B,
+                   TAP_SM_SYS_MANAGE C,
+                   TAP_MN_MENU_MANAGE D
+            WHERE  A.BBS_ID = B.BBS_ID
+            AND    A.SYS_ID = C.SYS_ID
+            AND    B.SYS_ID = C.SYS_ID
+            AND    A.SYS_ID = D.SYS_ID(+)
+            AND    A.BBS_ID = D.CNTNTS_ID(+)
+            AND A.BBS_ID = #{bbsId}
+            AND A.SYS_ID = #{sysId}
+
+    </sql> -->
+    
+    
+    <!-- 주제별 게시판 리스트 페이징 -->
+    <select id="selectBbsSubjectListSql2Paging" parameterType="map" resultType="egovMap">
+        SELECT
+            PL.*
+        FROM (
+            SELECT 
+                PO.*
+            	,F.MAX_REG_DT AS REG_DT
+    			,COALESCE(F.NTT_COUNT, 0) AS NTT_COUNT
+                ,ROW_NUMBER() OVER() as rsn
+                ,CASE WHEN ROW_NUMBER() OVER() = #{minSn}+1 THEN COUNT(*) OVER() ELSE 0 END AS LIST_TOTAL_COUNT
+            FROM (
+                <include refid="selectBbsSubjectListSql2" /> 
+                ORDER BY SUBJECT_ID DESC
+                ) PO
+                LEFT JOIN (
+				    SELECT 
+				        BBS_ID,
+				        SUBJECT_BBS_ID,
+				        MAX(REG_DT) AS MAX_REG_DT,
+				        COUNT(CASE WHEN NTT_USE_AT = 'Y' THEN 1 END) AS NTT_COUNT
+				    FROM TCO_NA_NTT_MANAGE
+				    WHERE BBS_ID = #{bbsId}::NUMERIC
+				    GROUP BY BBS_ID, SUBJECT_BBS_ID
+				) F
+				ON CAST(F.BBS_ID as VARCHAR) = CAST(PO.BBS_ID AS VARCHAR) 
+				   AND CAST(F.SUBJECT_BBS_ID as VARCHAR) = CAST(PO.SUBJECT_ID AS VARCHAR)
+                ORDER BY SUBJECT_ID DESC
+        ) PL
+        WHERE
+        <![CDATA[
+            rsn <= #{maxSn} 
+            AND rsn > #{minSn}
+        ]]>
+    </select>
+    
+       	<!--주제별 게시판 삭제-->
+   <!-- 게시판 삭제 -->
+    <update id="selectBbsSubjectDelete" parameterType="map">
+    	UPDATE TAP_BM_BBS_SUBJECT_MANAGE 
+    	SET SUBJECT_USEAT = 'N'
+    	WHERE SUBJECT_ID = #{subjectId}::NUMERIC
+    	AND BBS_ID = #{bbsId}::NUMERIC
+    </update>
+    
+    <!-- 주제별 게시판 리스트 조회(페이징 전체 카운트) -->
+    <select id="selectBbsSubjectListSql2PagingCount" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM   TAP_BM_BBS_SUBJECT_MANAGE A,
+                   TAP_BM_BBS_MANAGE B,
+                   TAP_SM_SYS_MANAGE C
+            WHERE  A.BBS_ID = B.BBS_ID
+            AND    A.SYS_ID = C.SYS_ID
+            AND    B.SYS_ID = C.SYS_ID
+            AND    BBS_ID = #{bbsId}::NUMERIC
+            <if test="@MybatisUtils@isNotEmpty(searchValue)">
+                AND    A.SUBJECT_SJ like '%'||#{searchValue}||'%'
+            </if>
+    </select>
+    
+    
+    <select id="selectBbsSubjectView2" parameterType="map" resultType="egovMap">
+        SELECT 
+            B.BBS_ID,
+            B.SYS_ID,
+            B.BBS_SJ,
+            B.BBS_TY,
+            C.SYS_NM
+            FROM   TAP_BM_BBS_MANAGE B,
+                   TAP_SM_SYS_MANAGE C
+            
+            WHERE  B.SYS_ID = C.SYS_ID
+            AND    B.BBS_ID = #{bbsId}::NUMERIC
+            
+    </select>
+
+</mapper>

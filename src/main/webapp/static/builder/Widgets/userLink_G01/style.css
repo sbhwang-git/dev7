@@ -1,0 +1,185 @@
+/* Basic */
+.userLink_G01 {border-top-left-radius: var(--content-radius); border-top-right-radius: var(--content-radius); border-bottom-right-radius: var(--content-radius); border-bottom-left-radius: var(--content-radius); background-color: var(--colorLeftBackground); overflow: hidden;
+
+  /* size */
+  --content-radius: 2rem;
+  --tab-con-padding: 3rem;
+  --item-gap: 1.2rem;
+  --item-icon-size: 2.4rem;
+
+  /* color */
+  --colorLeftBackground: #0a6dde;
+  --colorLeftText: #fff;
+  --colorRightBackground: #e7f3f6;
+  --colorRightArrow: #d0e8ee;
+  --colorRightActive: #072d7f;
+}
+.userLink_G01 .tab-btn-wrap button {height: 2.5rem; border-radius: 1.25rem; font-size: 0.9rem; color: #646464; font-weight: 500; text-align: left; position: relative; z-index: 0; transition: 0.3s;}
+.userLink_G01 .tab-btn-wrap button::before {content: ""; display: block; width: 0; height: 0; border-radius: 1.25rem; background-color: var(--colorRightActive); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: -1; transition: 0.3s;}
+.userLink_G01 .tab-btn-wrap button i {font-weight: 400; transform: scale(0); transition: 0.3s;}
+.userLink_G01 .tab-con {height: 100%; padding-right: var(--tab-con-padding); padding-left: var(--tab-con-padding); position: relative;}
+.userLink_G01 .tab-con button {display: inline-flex; justify-content: center; align-items: center; width: 2em; height: 2em; border-radius: 50%; background-color: var(--colorRightArrow); font-size: 1.15rem; color: var(--colorRightActive); position: absolute; top: 50%; z-index: 2; transition: 0.3s;}
+.userLink_G01 .tab-con button.btn-prev {left: var(--tab-con-padding); transform: translate(-50%, -50%);}
+.userLink_G01 .tab-con button.btn-next {right: var(--tab-con-padding); transform: translate(50%, -50%);}
+.userLink_G01 .tab-con .swiper {width: calc(100% + var(--item-gap)); height: 100%; margin-right: calc(var(--item-gap) * -0.5); margin-left: calc(var(--item-gap) * -0.5);}
+.userLink_G01 .tab-con .swiper-slide {padding-right: calc(var(--item-gap) * 0.5); padding-left: calc(var(--item-gap) * 0.5);}
+.userLink_G01 .tab-con .swiper-slide .link-wrap {display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.4rem; height: 100%; border-radius: 1.5rem; background-color: #fff; padding: 1rem; text-align: center;}
+.userLink_G01 .tab-con .swiper-slide .link-wrap .img {display: inline-flex; justify-content: center; align-items: center; width: var(--item-icon-size); height: var(--item-icon-size);}
+.userLink_G01 .tab-con .swiper-slide .link-wrap .img img {max-width: 100%; max-height: 100%; object-fit: contain;}
+.userLink_G01 .tab-con .swiper-slide .link-wrap .txt {display: inline-flex; align-items: center; height: 3em; font-size: 0.9rem; color: #1d1d1d; font-weight: 500;}
+.userLink_G01 .tab-con .swiper-slide .link-wrap .txt span {max-height: 100%; word-break: break-all; overflow: hidden;}
+
+/* Basic - Type1 */
+.userLink_G01.isType1 {display: flex;
+
+  /* size */
+  --title-width: 13.75rem;
+  --tab-btn-width: 8rem;
+}
+.userLink_G01.isType1 .title-wrap {display: flex; flex-direction: column; justify-content: center; gap: 1rem; width: var(--title-width); padding-right: 1.5rem; padding-left: 3rem; color: var(--colorLeftText);}
+.userLink_G01.isType1 .title-wrap .title {font-size: 1.6rem; font-weight: 700;}
+.userLink_G01.isType1 .title-wrap .description {font-size: 0.8rem; font-weight: 500;}
+.userLink_G01.isType1 .tab-btn-wrap {width: var(--tab-btn-width); position: relative; z-index: 0;}
+.userLink_G01.isType1 .tab-btn-wrap::before {content: ""; width: calc(100% - 1.25rem); height: 100%; border-top-left-radius: calc(var(--content-radius) / 2 * 3); background-color: var(--colorRightBackground); position: absolute; right: 0; top: 0; z-index: -1;}
+.userLink_G01.isType1 .tab-btn-wrap button {display: flex; justify-content: center; align-items: center; gap: 0.8rem; width: 100%; height: auto; padding: 0.8rem 0.5rem;}
+.userLink_G01.isType1 .tab-btn-wrap button span {display: block; width: calc(100% - 2.8rem); max-height: 2em; line-height: 1; word-break: break-all; overflow: hidden;}
+.userLink_G01.isType1 .tab-con-wrap {width: calc(100% - var(--title-width) - var(--tab-btn-width)); background-color: var(--colorRightBackground);}
+.userLink_G01.isType1 .tab-btn-wrap ul {display: flex; flex-direction: column; justify-content: center; gap: 0.6rem; height: 100%;}
+.userLink_G01.isType1 .tab-con {padding-top: calc(var(--tab-con-padding) * 0.92); padding-bottom: calc(var(--tab-con-padding) * 0.92); position: relative;}
+.userLink_G01.isType1 .tab-con button {position: absolute; top: 50%; z-index: 2;}
+.userLink_G01.isType1 .tab-con button.btn-prev {left: var(--tab-con-padding); transform: translate(-50%, -50%);}
+.userLink_G01.isType1 .tab-con button.btn-next {right: var(--tab-con-padding); transform: translate(50%, -50%);}
+
+/* Basic - Type2 */
+.userLink_G01.isType2 {
+
+  /* size */
+  --title-height: 3.6rem;
+}
+.userLink_G01.isType2 .title-wrap {display: none;}
+.userLink_G01.isType2 .tab-btn-wrap {padding-left: var(--content-radius); padding-right: var(--content-radius);}
+.userLink_G01.isType2 .tab-btn-wrap .swiper-tab-wrap {display: flex; align-items: center; height: var(--title-height);}
+.userLink_G01.isType2 .tab-btn-wrap .swiper-tab-wrap.scroll {transition: 0.3s;
+  mask-image: linear-gradient(to left, transparent, transparent 0.5rem, black 2rem, black calc(100% - 2rem), transparent calc(100% - 0.5rem), transparent);
+  -webkit-mask-position-x: 0;
+  -webkit-mask-position-y: 0;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.userLink_G01.isType2 .tab-btn-wrap .swiper-tab-wrap.scroll-end-left {
+  -webkit-mask-position-x: -2rem;
+  mask-size: calc(100% + 2rem) 100%;
+}
+.userLink_G01.isType2 .tab-btn-wrap .swiper-tab-wrap.scroll-end-right {
+  mask-size: calc(100% + 2rem) 100%;
+}
+.userLink_G01.isType2 .tab-btn-wrap button {padding: 0 0.5rem; color: #fff;}
+.userLink_G01.isType2 .tab-btn-wrap button span {display: inline-block; position: relative; transition: 0.3s;}
+.userLink_G01.isType2 .tab-btn-wrap button span i {position: absolute; left: 0; top: 50%; transform: translateY(-50%) scale(0);}
+.userLink_G01.isType2 .tab-btn-wrap .swiper-slide {width: auto;}
+.userLink_G01.isType2 .tab-btn-wrap .swiper-slide + .swiper-slide {margin-left: 0.6rem;}
+.userLink_G01.isType2 .tab-con-wrap {height: calc(100% - var(--title-height)); border-top-left-radius: var(--content-radius); border-top-right-radius: var(--content-radius); background-color: var(--colorRightBackground);}
+.userLink_G01.isType2 .tab-con {display: flex; align-items: center; padding-top: 1.5rem; padding-bottom: 1.5rem;}
+
+/* No Data */
+.userLink_G01 .tab-con .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; border-radius: 1.5rem; background-color: #fff; font-size: 0.9rem; color: #1d1d1d; font-weight: 500; text-align: center;}
+
+/* Active */
+.userLink_G01 .tab-btn-wrap button:hover,
+.userLink_G01 .tab-btn-wrap button:focus-visible {font-weight: 700;}
+.userLink_G01 .tab-btn-wrap .active button {font-size: 1rem; color: #fff !important; font-weight: 700;}
+.userLink_G01 .tab-btn-wrap .active button::before {width: 100%; height: 100%;}
+.userLink_G01 .tab-btn-wrap .active button i {transform: scale(1);}
+.userLink_G01 .tab-con button:hover,
+.userLink_G01 .tab-con button:focus-visible {background-color: var(--colorRightActive); color: #fff;}
+
+/* Active - Type1 */
+.userLink_G01.isType1 .tab-btn-wrap button:hover,
+.userLink_G01.isType1 .tab-btn-wrap button:focus-visible {color: #000;}
+
+/* Active - Type2 */
+.userLink_G01.isType2 .tab-btn-wrap .active button {padding: 0 1.2rem;}
+.userLink_G01.isType2 .tab-btn-wrap .active button span {padding-left: 1.6rem;}
+.userLink_G01.isType2 .tab-btn-wrap .active button span i {transform: translateY(-50%) scale(1);}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .userLink_G01 {
+
+    /* size */
+    --content-radius: 1.5rem;
+    --tab-con-padding: 2rem;
+    --item-gap: 0.6rem;
+    --item-icon-size: 1.8rem;
+  }
+  .userLink_G01 .tab-btn-wrap button {height: 2rem; font-size: 0.8rem;}
+  .userLink_G01 .tab-con {justify-content: space-between;}
+  .userLink_G01 .tab-con button {position: static; transform: unset !important;}
+  .userLink_G01 .tab-con:has(> button) .swiper {width: calc(100% - 7.8rem + var(--item-gap));}
+  .userLink_G01 .tab-con .swiper-slide .link-wrap {gap: 0.5rem; background-color: transparent; transition: 0.3s;}
+  .userLink_G01 .tab-con .swiper-slide .link-wrap .txt {font-size: 0.8rem;}
+
+  /* Basic - Type2 */
+  .userLink_G01.isType2 .tab-con {padding-top: 1rem; padding-bottom: 1rem;}
+
+  /* Active */
+  .userLink_G01 .tab-btn-wrap .active button {font-size: 0.9rem;}
+  .userLink_G01 .tab-con .swiper-slide .link-wrap:hover,
+  .userLink_G01 .tab-con .swiper-slide .link-wrap:focus-visible {background-color: #fff;}
+}
+
+
+
+@media (max-width: 1024px) {}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .userLink_G01 {
+
+    /* size */
+    --tab-con-padding: 0.7rem;
+    --tab-con-icon-size: 1.8rem;
+    --item-icon-size: 1.5rem;
+  }
+  .userLink_G01 .title-wrap {display: none !important;}
+  .userLink_G01 .tab-btn-wrap {font-size: var(--mobile-font-size-subTitle);}
+  .userLink_G01 .tab-btn-wrap button {font-size: inherit;}
+  .userLink_G01 .tab-btn-wrap button i {font-size: 1.25em;}
+  .userLink_G01 .tab-con button {width: var(--tab-con-icon-size); height: var(--tab-con-icon-size); font-size: 1rem;}
+  .userLink_G01 .tab-con:has(> button) .swiper {width: calc(100% - 0.9rem - (var(--tab-con-icon-size) * 2) + var(--item-gap)); height: calc(100% + var(--item-gap)); margin-top: calc(var(--item-gap) * -0.5); margin-bottom: calc(var(--item-gap) * -0.5);}
+  .userLink_G01 .tab-con .swiper-slide {padding-top: calc(var(--item-gap) * 0.5); padding-bottom: calc(var(--item-gap) * 0.5);}
+  .userLink_G01 .tab-con .swiper-slide .link-wrap {border-radius: 1.2rem; padding: 0 0.75rem;}
+  .userLink_G01 .tab-con .swiper-slide .link-wrap .txt {font-size: var(--mobile-font-size-description);}
+
+  /* Basic - Type2 */
+  .userLink_G01.isType2 .tab-btn-wrap button {padding-right: 0.45rem; padding-left: 0.45rem;}
+  .userLink_G01.isType2 .tab-con {height: 14rem; padding-top: 1.2rem; padding-bottom: 1.2rem;}
+
+  /* Active */
+  .userLink_G01 .tab-btn-wrap .active button {font-size: inherit;}
+
+  /* Active - Type2 */
+  .userLink_G01.isType2 .tab-btn-wrap .active button {padding-right: 1.15rem; padding-left: 1.15rem;}
+}
+
+
+
+@media (max-width: 680px) {}
+
+
+
+@media (max-width: 580px) {}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

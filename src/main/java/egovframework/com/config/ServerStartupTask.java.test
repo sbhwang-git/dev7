@@ -1,0 +1,77 @@
+package egovframework.com.config;
+
+import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+import org.apache.log4j.Logger;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+@Component
+public class ServerStartupTask {
+
+	Logger log = Logger.getLogger(this.getClass());
+    private boolean executed = false;  // 1회 실행 여부를 추적하는 변수
+
+    @Scheduled(initialDelay = 5000, fixedDelay = Long.MAX_VALUE)  // 5초 후에 1회만 실행    
+    public void init() {
+    	if (!executed) {
+	        try {
+	        	/* 성능부하테스트 임시 적용. 성능부하테스트 후 삭제????? */
+	        	System.out.println("Spring Boot 서버 구동 후 외부 Tomcat에서 특정 URL 호출 시작");
+	        	
+	        	callUrl("http://localhost:8080/dreameon/main.do");
+	        	
+	        	callUrl("http://localhost:8080/gagopa-p/main.do");
+	            callUrl("http://localhost:8080/gagopa-p/gt/grt/selectGrtView.do?mi=138013");
+	            callUrl("http://localhost:8080/gagopa-p/na/ntt/selectNttList.do?mi=139663&bbsId=119319");
+	            
+	            callUrl("http://localhost:8080/gamgye-m/main.do");
+	            callUrl("http://localhost:8080/gamgye-m/gt/grt/selectGrtView.do?mi=243441");
+	            callUrl("http://localhost:8080/gamgye-m/na/ntt/selectNttList.do?mi=243444&bbsId=222591");
+	            
+	            callUrl("http://localhost:8080/gntour-h/main.do");
+	            callUrl("http://localhost:8080/gntour-h/gt/grt/selectGrtView.do?mi=101677");
+	            callUrl("http://localhost:8080/gntour-h/na/ntt/selectNttList.do?mi=101680&bbsId=86476");
+	            
+	            System.out.println("특정 URL 호출 요청 완료");
+	        } catch (IOException e) {
+	        	log.error("호출 실패", e);
+	        }
+	        executed = true;  // 1회 실행 후 상태 변경
+    	}
+    }
+    
+    private void callUrl(String urlString) throws IOException {
+        URL url = new URL(urlString);
+        HttpURLConnection con = (HttpURLConnection) url.openConnection();
+        
+        con.setRequestMethod("GET");
+        con.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+
+        try {
+            // 응답 코드 확인
+            int responseCode = con.getResponseCode();
+            
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+            	System.out.println("url : " + urlString + " responseCode : " + responseCode);
+                // 응답을 BufferedReader로 읽기
+                /*try (BufferedReader br = new BufferedReader(new InputStreamReader(con.getInputStream(), "utf-8"))) {
+                    String inputLine;
+                    StringBuilder response = new StringBuilder();
+
+                    while ((inputLine = br.readLine()) != null) {
+                        response.append(inputLine);
+                    }
+                    System.out.println("결과 : " + response.toString());
+                }*/
+            } else {
+                // 응답 코드가 OK가 아닐 경우, 에러 메시지를 출력하거나 예외를 던질 수 있음
+                System.out.println("Error: " + responseCode);
+            }
+        } finally {
+            con.disconnect();  // HTTP 연결 해제
+        }        
+	}
+}

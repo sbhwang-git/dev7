@@ -1,0 +1,62 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "학사일정",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "행사일정"
+    },
+    {
+      "type": "color",
+      "name": "colorCalendar",
+      "label": "달력 배경 색상",
+      "default": "rgba(254, 250, 238,1)"
+    },
+    {
+      "type": "color",
+      "name": "colorCalendarText",
+      "label": "달력 텍스트 색상",
+      "default": "rgba(0, 0, 0, 1)"
+    },
+    {
+      "type": "color",
+      "name": "colorWeekend",
+      "label": "요일 배경 색상",
+      "default": "rgba(255, 242, 202,1)"
+    },
+    {
+      "type": "color",
+      "name": "colorWeekendText",
+      "label": "요일 텍스트 색상",
+      "default": "rgba(0, 0, 0,1)"
+    },
+    {
+      "type": "color",
+      "name": "colorActive",
+      "label": "행사 배경 색상",
+      "default": "rgba(255, 210, 61,1)"
+    },
+    {
+      "type": "color",
+      "name": "colorActiveText",
+      "label": "행사 텍스트 색상",
+      "default": "rgba(0, 0, 0,1)"
+    },
+    {
+      "type": "color",
+      "name": "colorHoliday",
+      "label": "휴일 배경 색상",
+      "default": "rgba(255, 40, 40,1)"
+    },
+    {
+      "type": "color",
+      "name": "colorHolidayText",
+      "label": "휴일 텍스트 색상",
+      "default": "rgba(255, 255, 255,1)"
+    }
+  ]
+}

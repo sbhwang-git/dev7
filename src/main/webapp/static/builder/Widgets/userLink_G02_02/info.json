@@ -1,0 +1,29 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "공통",
+  "secondaryCategory": "사용자별 메뉴",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "form-list-userLink-noText",
+      "name": "target",
+      "label": "사용자별 메뉴",
+      "options": [],
+      "maxGroupLength": 2
+    },
+    {
+      "type": "color",
+      "name": "colorActiveBackground",
+      "label": "활성화 배경 색상",
+      "default": "rgba(70, 113, 181, 1)",
+      "reference": "태블릿보다 작은 너비에서 적용되는 색상입니다."
+    },
+    {
+      "type": "color",
+      "name": "colorActiveText",
+      "label": "활성화 텍스트 색상",
+      "default": "rgba(255, 255, 255, 1)",
+      "reference": "태블릿보다 작은 너비에서 적용되는 색상입니다."
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "33%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "라이트 라벤더 그레이",
+          "labelColor": "rgba(241, 239, 242, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(160, 205, 96, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "페일 모브",
+          "labelColor": "rgba(249, 240, 248, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(0, 153, 199, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "페일 스카이",
+          "labelColor": "rgba(243, 243, 252, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(252, 203, 32, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "민트 아이스",
+          "labelColor": "rgba(237, 247, 246, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(132, 94, 194, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "베이비 핑크",
+          "labelColor": "rgba(254, 243, 247, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(255, 200, 212, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "페일 민트",
+          "labelColor": "rgba(238, 246, 244, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(39, 59, 101, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "파우더 블루",
+          "labelColor": "rgba(239, 243, 245, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(0, 237, 227, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "페일 라일락",
+          "labelColor": "rgba(245, 244, 250, 1)",
+          "colors": {
+            "colorActiveBackground": "rgba(44, 76, 173, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 6
+    },
+    {
+      "type": "color",
+      "name": "colorActiveBackground",
+      "label": "강조 색상"
+    }
+  ]
+}

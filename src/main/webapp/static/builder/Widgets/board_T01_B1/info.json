@@ -1,0 +1,103 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "게시판",
+  "width": "66%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "인디고 퍼플",
+          "labelColor": "rgba(56, 24, 76, 1)",
+          "colors": {
+            "colorMain": "rgba(56, 24, 76, 1)",
+            "colorSub": "rgba(231, 227, 233, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "마젠타 핑크",
+          "labelColor": "rgba(159, 40, 144, 1)",
+          "colors": {
+            "colorMain": "rgba(159, 40, 144, 1)",
+            "colorSub": "rgba(243, 229, 241, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "일렉트릭 블루",
+          "labelColor": "rgba(19, 105, 234, 1)",
+          "colors": {
+            "colorMain": "rgba(19, 105, 234, 1)",
+            "colorSub": "rgba(220, 233, 252, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "시 그린",
+          "labelColor": "rgba(0, 143, 122, 1)",
+          "colors": {
+            "colorMain": "rgba(0, 143, 122, 1)",
+            "colorSub": "rgba(224, 241, 239, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "핫 핑크",
+          "labelColor": "rgba(240, 76, 128, 1)",
+          "colors": {
+            "colorMain": "rgba(240, 76, 128, 1)",
+            "colorSub": "rgba(253, 233, 239, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "포레스트 그린",
+          "labelColor": "rgba(0, 125, 86, 1)",
+          "colors": {
+            "colorMain": "rgba(0, 125, 86, 1)",
+            "colorSub": "rgba(224, 239, 234, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "네이비 블루",
+          "labelColor": "rgba(25, 75, 105, 1)",
+          "colors": {
+            "colorMain": "rgba(25, 75, 105, 1)",
+            "colorSub": "rgba(227, 233, 237, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "라벤더 그레이",
+          "labelColor": "rgba(100, 83, 177, 1)",
+          "colors": {
+            "colorMain": "rgba(100, 83, 177, 1)",
+            "colorSub": "rgba(236, 234, 246, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "form-list-multi-board",
+      "name": "target",
+      "label": "게시판",
+      "options": []
+    },
+    {
+      "type": "color",
+      "name": "colorMain",
+      "label": "메인 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorSub",
+      "label": "서브 색상"
+    }
+  ]
+}

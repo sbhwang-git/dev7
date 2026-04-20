@@ -1,0 +1,30 @@
+{
+  "target": "행정기관",
+  "primaryCategory": "맞춤형",
+  "secondaryCategory": "schedu",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "text",
+      "name": "title",
+      "label": "제목",
+      "default": "홍보영상"
+    },
+    {
+      "type": "form-image",
+      "name": "image",
+      "label": "썸네일 관리"
+    },
+    {
+      "type": "form-video",
+      "name": "video",
+      "label": "동영상 관리"
+    },
+    {
+      "type": "textarea",
+      "name": "description",
+      "label": "동영상 대체텍스트",
+      "default": "푸른 지리산 자락 아래 맑은 물이 흐르는 곳. 전통과 미래의 공존! 모두가 행복한 산청교육. 경상남도 산청군 학교분포도 : 유치원(병설유치원 포함) 11개, 초등학교 13개, 중학교 4개, 고등학교 7개, 산청도서관, 산청지리산도서관, 산청학생야영수련원, 산청교육지원청. 배움 중심의 새로운 산청교육."
+    }
+  ]
+}

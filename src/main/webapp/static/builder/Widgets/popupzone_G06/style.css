@@ -1,0 +1,84 @@
+/* Basic */
+.popupzone_G06 {display: flex; flex-direction: column;
+
+  /* size */
+  --title-width: 7rem;
+  --title-height: 2.5rem;
+  --item-radius: 1.25rem;
+
+  /* color */
+  --colorBackground: #DFF3FF;
+  --titleColor: #fff;
+  --titleColorBackground: #555c77;
+  --colorPage: #042299;
+}
+
+.popupzone_G06 .titWrap {display: flex; align-items: center; justify-content: space-between;}
+.popupzone_G06 .titWrap h2.heading {width: var(--title-width); height: var(--title-height); line-height: var(--title-height); border-radius: 1rem 1rem 0 0; background-color: var(--titleColorBackground);  padding: 0 1rem; margin-right: 0.5rem; color: var(--titleColor); white-space: nowrap; overflow: hidden; font-size: 1.1rem; font-weight: 700;}
+.popupzone_G06 .titWrap h2.heading span {display: block; overflow: hidden; width: 100%; text-align: center;}
+.popupzone_G06 .control-group {display: flex; align-items: center; gap: 0.5rem; flex: 1; justify-content: flex-end;}
+.popupzone_G06 .control-group .page {align-items: center; font-size: 0.8rem; display: flex;}
+.popupzone_G06 .control-group .page strong {color: var(--colorPage); font-weight: 700;}
+.popupzone_G06 .control-group .page span {padding-top: 0; position: relative; padding-left: 0.65rem; margin-left: 0.6rem;}
+.popupzone_G06 .control-group .page span::before {width: 0.1rem; height: 0.5rem; left:0; top: 50%; transform: translateY(-50%) rotate(45deg); position: absolute; content: ""; background-color: #C3C3C3;}
+.popupzone_G06 .control-group .control {display: flex; justify-content: center; gap: 0.25rem; font-size: 1rem; line-height: 1; color: var(--colorButton);}
+.popupzone_G06 .control-group .control button {display: inline-flex; align-items: center; justify-content: center; width: 1.2rem; height: 1.2rem; color: #000; font-size: 1.2rem;}
+.popupzone_G06 .control-group .control button.btn-pause-play {color: #8F8F8F; font-size: 1rem;}
+.popupzone_G06 .control-group .control button.btn-more {font-size: 0.75rem;}
+.popupzone_G06 .control-group .control button i {transition: 0.3s;}
+.popupzone_G06 .slick-slider {width: 100%; height: calc(100% - 1.1rem - 0.5rem); border-radius: 0 var(--item-radius) var(--item-radius) var(--item-radius); background-color: var(--colorBackground); overflow: hidden;}
+.popupzone_G06 .slick-slider div {height: 100%;}
+.popupzone_G06 .slick-slide {font-size: 0; line-height: 0;}
+.popupzone_G06 .slick-slide a {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; outline: none; position: relative;}
+.popupzone_G06 .slick-slide a:focus-visible::after {content: ""; position: absolute; inset: 0; border: 2px solid #111; border-radius: 0 var(--item-radius) var(--item-radius) var(--item-radius); pointer-events: none;}
+.popupzone_G06 .slick-slide a img {width: 100%; height: 100%;}
+
+/* No Data */
+.popupzone_G06 .no-data {display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; background-color: var(--color-no-data); font-size: var(--font-size-no-data); text-align: center; border-radius: var(--item-radius);}
+
+
+
+@media (max-width: 1280px) {
+
+  /* Basic */
+  .popupzone_G06 {
+
+    /* size */
+    --title-width: 7.6rem;
+    --title-height: 2.25rem;
+  }
+  .popupzone_G06 .titWrap h2.heading {font-size: 1rem;}
+}
+
+
+
+@media (max-width: 768px) {
+
+  /* Basic */
+  .popupzone_G06 {
+
+    /* size */
+    --title-width: 6rem;
+    --title-height: 1.75rem;
+    --item-radius: 1rem;
+  }
+  .popupzone_G06 .titWrap h2.heading {font-size: 0.75rem;}
+  .popupzone_G06 .control-group .page {font-size: 0.65rem;}
+  .popupzone_G06 .control-group .page span {padding-left: 0.5rem; margin-left: 0.45rem;}
+  .popupzone_G06 .control-group .control button {width: 1rem; height: 1rem; font-size: 1rem;}
+  .popupzone_G06 .control-group .control button.btn-pause-play {font-size: 0.8rem;} 
+  .popupzone_G06 .control-group .control button.btn-more {font-size: 0.65rem;}
+  .popupzone_G06 .control-group .control {gap: 0;}
+  .popupzone_G06 .slick-slide a img {height: 8rem;} 
+
+  /* No Data */
+  .popupzone_G06 .no-data {height: calc(8rem + var(--title-height));}
+}
+
+
+
+@media (max-width: 480px) {}
+
+
+
+@media (max-width: 380px) {}

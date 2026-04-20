@@ -1,0 +1,86 @@
+{
+  "target": "초등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "50%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "라일락 퍼플",
+          "labelColor": "rgba(233, 223, 255, 1)"
+        },
+        {
+          "id": "theme-02",
+          "labelText": "리프 그린",
+          "labelColor": "rgba(122, 177, 32, 1)"
+        },
+        {
+          "id": "theme-03",
+          "labelText": "민트 그린",
+          "labelColor": "rgba(220, 245, 217, 1)"
+        },
+        {
+          "id": "theme-04",
+          "labelText": "파우더 블루",
+          "labelColor": "rgba(226, 241, 255, 1)"
+        },
+        {
+          "id": "theme-05",
+          "labelText": "소프트 라벤더",
+          "labelColor": "rgba(227, 232, 255, 1)"
+        },
+        {
+          "id": "theme-06",
+          "labelText": "스카이 블루",
+          "labelColor": "rgba(194, 230, 255, 1)"
+        },
+        {
+          "id": "theme-07",
+          "labelText": "스노우 화이트",
+          "labelColor": "rgba(255, 255, 255, 1)"
+        },
+        {
+          "id": "theme-08",
+          "labelText": "머스터드 옐로",
+          "labelColor": "rgba(255, 236, 185, 1)"
+        }
+      ]
+    },
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 4
+    },
+    {
+      "type": "text",
+      "name": "subTitle1",
+      "label": "첫 번째 부제목",
+      "default": "학생 중심, 미래 지향의 교육과정 운영"
+    },
+    {
+      "type": "text",
+      "name": "subTitle2",
+      "label": "두 번째 부제목",
+      "default": "다양한 학습자료를 쉽게 찾아볼 수 있는 공간"
+    },
+    {
+      "type": "text",
+      "name": "subTitle3",
+      "label": "세 번째 부제목",
+      "default": "사랑을 심어 주고 꿈을 키워 주는 우리학교"
+    },
+    {
+      "type": "text",
+      "name": "subTitle4",
+      "label": "네 번째 부제목",
+      "default": "꿈과 끼를 발견하는 재미있는 방과후 활동"
+    }
+  ]
+}

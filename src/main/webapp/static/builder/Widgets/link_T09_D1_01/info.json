@@ -1,0 +1,143 @@
+{
+  "target": "고등학교",
+  "primaryCategory": "공통",
+  "secondaryCategory": "바로가기",
+  "width": "25%",
+  "traits": [
+    {
+      "type": "theme",
+      "name": "theme",
+      "label": "테마",
+      "options": [
+        {
+          "id": "theme-01",
+          "labelText": "파스텔 핑크",
+          "labelColor": "rgba(255, 197, 213, 1)",
+          "colors": {
+            "colorBackground01": "rgba(255, 197, 213, 1)",
+            "colorBackground02": "rgba(255, 238, 211, 1)",
+            "colorCircle01": "rgba(0, 0, 0, 1)",
+            "colorCircle02": "rgba(0, 0, 0, 1)",
+            "colorText": "rgba(0, 0, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-02",
+          "labelText": "라이트 퍼플",
+          "labelColor": "rgba(177, 177, 255, 1)",
+          "colors": {
+            "colorBackground01": "rgba(177, 177, 255, 1)",
+            "colorBackground02": "rgba(202, 222, 255, 1)",
+            "colorCircle01": "rgba(0, 0, 0, 1)",
+            "colorCircle02": "rgba(0, 0, 0, 1)",
+            "colorText": "rgba(0, 0, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-03",
+          "labelText": "페일 민트",
+          "labelColor": "rgba(207, 245, 207, 1)",
+          "colors": {
+            "colorBackground01": "rgba(207, 245, 207, 1)",
+            "colorBackground02": "rgba(255, 227, 235, 1)",
+            "colorCircle01": "rgba(0, 0, 0, 1)",
+            "colorCircle02": "rgba(0, 0, 0, 1)",
+            "colorText": "rgba(0, 0, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-04",
+          "labelText": "라이트 스카이 블루",
+          "labelColor": "rgba(132, 198, 255, 1)",
+          "colors": {
+            "colorBackground01": "rgba(132, 198, 255, 1)",
+            "colorBackground02": "rgba(181, 162, 255, 1)",
+            "colorCircle01": "rgba(0, 0, 0, 1)",
+            "colorCircle02": "rgba(0, 0, 0, 1)",
+            "colorText": "rgba(0, 0, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-05",
+          "labelText": "페일 그레이",
+          "labelColor": "rgba(227, 227, 227, 1)",
+          "colors": {
+            "colorBackground01": "rgba(227, 227, 227, 1)",
+            "colorBackground02": "rgba(255, 172, 93, 1)",
+            "colorCircle01": "rgba(0, 0, 0, 1)",
+            "colorCircle02": "rgba(0, 0, 0, 1)",
+            "colorText": "rgba(0, 0, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-06",
+          "labelText": "소프트 그레이",
+          "labelColor": "rgba(162, 161, 163, 1)",
+          "colors": {
+            "colorBackground01": "rgba(162, 161, 163, 1)",
+            "colorBackground02": "rgba(255, 156, 62, 1)",
+            "colorCircle01": "rgba(0, 0, 0, 1)",
+            "colorCircle02": "rgba(0, 0, 0, 1)",
+            "colorText": "rgba(0, 0, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-07",
+          "labelText": "페일 블루",
+          "labelColor": "rgba(216, 233, 255, 1)",
+          "colors": {
+            "colorBackground01": "rgba(216, 233, 255, 1)",
+            "colorBackground02": "rgba(219, 244, 220, 1)",
+            "colorCircle01": "rgba(165, 205, 254, 1)",
+            "colorCircle02": "rgba(162, 227, 164, 1)",
+            "colorText": "rgba(0, 0, 0, 1)"
+          }
+        },
+        {
+          "id": "theme-08",
+          "labelText": "포레스트 그린",
+          "labelColor": "rgba(0, 128, 84, 1)",
+          "colors": {
+            "colorBackground01": "rgba(0, 128, 84, 1)",
+            "colorBackground02": "rgba(80, 106, 153, 1)",
+            "colorCircle01": "rgba(255, 255, 255, 1)",
+            "colorCircle02": "rgba(255, 255, 255, 1)",
+            "colorText": "rgba(255, 255, 255, 1)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "name": "colorText",
+      "label": "텍스트 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground01",
+      "label": "첫번째 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorBackground02",
+      "label": "두번째 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorCircle01",
+      "label": "첫번째 원 배경 색상"
+    },
+    {
+      "type": "color",
+      "name": "colorCircle02",
+      "label": "두번째 원 배경 색상"
+    },
+    {
+      "type": "form-list-link",
+      "name": "target",
+      "label": "바로가기",
+      "options": [],
+      "maxSelectionLength": 2
+    }
+  ]
+}
